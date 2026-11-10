@@ -4,9 +4,9 @@ import ProbMetricDimProof.PDim.PolynomialFormula
 /-!
 # The standard tree recurrence value from terminal-branch data
 
-This completes the coefficient-functional part of Theorem 4.13 for a graph
-equipped with a terminal-branch model.  Constructing the model from `IsTree`
-remains a separate graph-theoretic task.
+This is the coefficient-functional part of Theorem 4.13 for a graph equipped
+with a terminal-branch model. `Tree.CanonicalModel` constructs the model from
+`IsTree` and the non-path hypothesis and derives the graph-facing formula.
 -/
 
 namespace ProbMetricDimProof.Tree.Graph

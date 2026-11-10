@@ -7,6 +7,8 @@ import ProbMetricDimProof.PDim.RecurrenceSolution
 import ProbMetricDimProof.PDim.RequiredCoupons
 import ProbMetricDimProof.PDim.FiniteSampling
 import ProbMetricDimProof.PDim.SamplingProbability
+import ProbMetricDimProof.PDim.HittingTime
+import ProbMetricDimProof.PDim.InfiniteSampling
 import ProbMetricDimProof.PDim.Extremal
 import ProbMetricDimProof.Graph.Resolving
 import ProbMetricDimProof.Graph.CoSingleton
@@ -19,6 +21,9 @@ import ProbMetricDimProof.Tree.StandardResolvingPolynomial
 import ProbMetricDimProof.Tree.GraphResolving
 import ProbMetricDimProof.Tree.LeafGeometry
 import ProbMetricDimProof.Tree.StandardCriterion
+import ProbMetricDimProof.Tree.EdgeResolving
+import ProbMetricDimProof.Tree.CanonicalModel
 import ProbMetricDimProof.Tree.MixedResolving
 import ProbMetricDimProof.Tree.StandardPDim
 import ProbMetricDimProof.Tree.SamplingProbability
+import ProbMetricDimProof.Tree.Expectations

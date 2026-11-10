@@ -130,4 +130,27 @@ theorem mixed_dist_triangle (G : SimpleGraph V) (hconn : G.Connected)
     have hv : G.dist s v ≤ G.dist s x + G.dist x v := hconn.dist_triangle
     omega
 
+theorem full_mixed_resolving [Fintype V] (G : SimpleGraph V) (hconn : G.Connected) :
+    MixedResolving G Finset.univ := by
+  classical
+  intro X Y hXY
+  by_contra hsep
+  apply hXY
+  apply mixed_codes_injective G hconn
+  intro s
+  by_contra hdist
+  exact hsep ⟨s, Finset.mem_univ s, hdist⟩
+
+theorem full_vertex_resolving [Fintype V] (G : SimpleGraph V) (hconn : G.Connected) :
+    (vertexSystem G).Resolving Finset.univ := by
+  intro x y hxy
+  exact full_mixed_resolving G hconn (.vertex x) (.vertex y)
+    (fun heq => hxy (ResolverSystem.MixedObj.vertex.inj heq))
+
+theorem full_edge_resolving [Fintype V] (G : SimpleGraph V) (hconn : G.Connected) :
+    (edgeSystem G).Resolving Finset.univ := by
+  intro e f hef
+  exact full_mixed_resolving G hconn (.edge e) (.edge f)
+    (fun heq => hef (ResolverSystem.MixedObj.edge.inj heq))
+
 end ProbMetricDimProof.Graph

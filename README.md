@@ -9,6 +9,9 @@ Completed Lean components:
 - Uniform finite draw strings, their capped resolution times, and actual
   probability-space integrals. These expectations increase to the rational
   recurrence value; the expectation recurrence is derived rather than assumed.
+- The infinite i.i.d. sample space, the actual first hitting time, its almost
+  sure finiteness and integrability, and the equality of its expectation with
+  `pdimClosedForm` (the full probability-space statement of Theorem 3.1).
 - Positive profile comparisons, strict comparisons, equality under a profile
   comparison, and mixed dominance (paper Proposition 3.2 and Lemma 6.1, on the
   closed-form side).
@@ -30,18 +33,26 @@ Completed Lean components:
 - Both directions of the standard tree resolving-set criterion (Lemma 4.11),
   proved from `IsTree` and existence of a major vertex. A wrapper takes the
   equivalent non-path hypothesis of at least three leaves.
+- Equality of the entire standard and edge resolving families of a tree of
+  order at least three (Proposition 4.12), including their polynomials and
+  closed-form values.
+- The canonical terminal-branch partition and `TerminalBranchModel` constructed
+  from an actual tree. The standard/edge tree polynomial and closed formulas
+  in Theorem 4.13 no longer assume an externally supplied model.
 - A shared graph API for vertex, unordered-edge, and mixed distance systems.
 - The graph-facing mixed-tree characterization: a set is mixed resolving if
   and only if it contains all leaves (Lemma 4.14), proved from `SimpleGraph.IsTree`.
 - The mixed-tree recurrence formula `n * harmonic ℓ` (Theorem 4.15), its resolving
   polynomial, and convergence of capped probability-space expectations to that
   formula. No terminal-branch model is assumed for these mixed results.
+- Standard, edge, and mixed tree formulas as integrals of actual unbounded
+  hitting times on one infinite sampling space (`Tree.Expectations`).
 - Co-singleton standard and edge resolution, and the maximal-neighbor criterion
   for mixed resolution (Lemma 2.3).
 - The mixed upper bound `n * harmonic n` with its maximal-neighbor equality
   characterization (Proposition 6.4), including the mixed complete-graph formula.
 
-## Recurrence vs Probability
+## Probability and Recurrence
 
 `PDim.GeneralClosedFormula` proves the algebraic recurrence-to-closed-form
 theorem. `PDim.RecurrenceSolution` now constructs that rational recurrence
@@ -59,15 +70,18 @@ times. Its theorem `tendsto_integral_truncatedTime_pdimClosedForm` shows that
 these actual probability-space expectations converge to `pdimClosedForm` for
 every upward-closed family containing the full vertex set.
 
-The remaining probability-layer task is to construct one infinite i.i.d.
-sample space, define the unbounded hitting time there, and identify its
-integral with the limit of the capped integrals by monotone convergence.
-The present results use finite sample spaces for each horizon; they do not
-yet claim this final infinite-product-space theorem.
+`PDim.HittingTime` defines the unbounded marking time on infinite streams.
+It equals the first absorption index when absorption occurs and infinity when
+it never occurs. `PDim.InfiniteSampling` constructs one infinite product
+probability space whose finite prefixes have exactly the uniform draw laws.
+Monotone convergence identifies the integral of that first hitting time with
+the rational recurrence value. The file also proves almost sure absorption
+and integrability. The theorem `integral_hittingTime_eq_pdimClosedForm` is the
+general closed formula for the actual unbounded stopping-time expectation.
 
-In particular, the Lean name `mixedPDim` denotes this closed-form recurrence
-value for the mixed resolving family.  It should not be read as a direct
-definition of an expected value in a formal probability space.
+The Lean names `mixedPDim` and `pdimClosedForm` remain rational definitions.
+The probability bridge now proves that these values equal the corresponding
+expectations; the random process and its expected value are defined separately.
 
 ## Standard Tree Status
 
@@ -78,32 +92,29 @@ non-pathness by existence of a major vertex; a wrapper derives that hypothesis
 from at least three leaves. Sufficiency is proved for arbitrary vertex pairs
 by passing to the components at major vertices and using a geodesic median.
 
-The abstract resolving-polynomial formula is proved as an all-but-one product
-indexed by exterior major vertices. A branch is marked when the chosen set
-contains some vertex on that branch, not necessarily its leaf. The remaining
-step for the unconditional standard-tree polynomial is to construct the
-terminal-branch partition and vertex equivalence in `TerminalBranchModel`
-directly from `IsTree`; its resolving-characterization field can now be filled
-by the proved theorem.
-The mixed-tree characterization and formula are complete independently of that
-remaining standard-tree task.
+`Tree.CanonicalModel` proves that terminal branches are disjoint, partitions
+the actual vertex type into those branches and the free vertices, and builds
+the equivalence required by `TerminalBranchModel`. Consequently the polynomial
+product and closed formula are graph-facing theorems from `IsTree` and the
+non-path hypothesis, without assumed characterization or partition fields.
+Branch marking means that some vertex along the branch is selected, not
+necessarily the leaf. `Tree.EdgeResolving` proves equality of the standard and
+edge families for every tree of order at least three, including paths.
+The mixed-tree characterization and formula are proved independently of the
+standard-tree construction.
 
 ## Dependency Order for Remaining Work
 
-1. Complete the infinite-sampling-space bridge described above. The finite
-   probability expectations, their limits, and the general closed formula are
-   already available.
-2. Build `TerminalBranchModel` from a non-path tree by constructing its
-   terminal-branch partition and vertex equivalence. Both directions of the
-   resolving characterization and all abstract polynomial counting are proved.
-3. Establish equality of the standard and edge resolving families of a tree
-   (Proposition 4.12), then transfer the standard tree product and formula.
-4. Add the remaining path, complete, standard/edge cycle, and multipartite
+1. Add the remaining path, complete, standard/edge cycle, and multipartite
    profiles. Reuse the general profile and polynomial functionals.
-5. Prove the remaining extremal bounds and equality cases. The strict profile
+2. Prove the remaining extremal bounds and equality cases. The strict profile
    comparison and the mixed maximum are already available.
-6. Add disjoint unions (including infinity-valued distances and the trivial-
+3. Add disjoint unions (including infinity-valued distances and the trivial-
    component qualification), without-replacement sampling, and variance.
+
+See [STATUS.md](STATUS.md) for the remaining paper-level gaps. The standard
+tree converse, terminal-branch-model construction, edge-family equality, and
+infinite-sampling probability bridge are all proved.
 
 Conjecture 7.1 is still open in the manuscript: it asserts that cycles uniquely
 minimize the mixed expectation among connected graphs of fixed order at least
