@@ -27,6 +27,9 @@ Completed Lean components:
 - Resolving polynomial infrastructure, including relabeling invariance.
 - Standard tree resolving-polynomial product proof in the abstract
   terminal-branch model, and its closed-form coefficient-functional consequence.
+- Both directions of the standard tree resolving-set criterion (Lemma 4.11),
+  proved from `IsTree` and existence of a major vertex. A wrapper takes the
+  equivalent non-path hypothesis of at least three leaves.
 - A shared graph API for vertex, unordered-edge, and mixed distance systems.
 - The graph-facing mixed-tree characterization: a set is mixed resolving if
   and only if it contains all leaves (Lemma 4.14), proved from `SimpleGraph.IsTree`.
@@ -68,14 +71,20 @@ definition of an expected value in a formal probability space.
 
 ## Standard Tree Status
 
-The abstract standard tree resolving-polynomial formula is proved as an
-all-but-one terminal-branch product indexed by exterior major vertices.  A
-branch is marked when the resolving set contains some vertex on that terminal
-branch, not necessarily the leaf.  The graph-facing API packages the
-Slater/Chartrand-style tree characterization as an explicit
-`TerminalBranchModel` field, with a separate all-major formulation available
-for the common stronger statement.  The remaining graph-theoretic task is to
-derive that model from `SimpleGraph.IsTree` rather than assuming it as input.
+The standard tree resolving-set characterization is proved in
+`Tree.StandardCriterion`: the all-but-one terminal-branch condition is both
+necessary and sufficient for a finite non-path tree. The proof expresses
+non-pathness by existence of a major vertex; a wrapper derives that hypothesis
+from at least three leaves. Sufficiency is proved for arbitrary vertex pairs
+by passing to the components at major vertices and using a geodesic median.
+
+The abstract resolving-polynomial formula is proved as an all-but-one product
+indexed by exterior major vertices. A branch is marked when the chosen set
+contains some vertex on that branch, not necessarily its leaf. The remaining
+step for the unconditional standard-tree polynomial is to construct the
+terminal-branch partition and vertex equivalence in `TerminalBranchModel`
+directly from `IsTree`; its resolving-characterization field can now be filled
+by the proved theorem.
 The mixed-tree characterization and formula are complete independently of that
 remaining standard-tree task.
 
@@ -84,10 +93,9 @@ remaining standard-tree task.
 1. Complete the infinite-sampling-space bridge described above. The finite
    probability expectations, their limits, and the general closed formula are
    already available.
-2. Complete the standard tree characterization for arbitrary pairs, and build
-   `TerminalBranchModel` from a non-path tree. The forward implication,
-   substantial separation lemmas, and all abstract polynomial counting are
-   proved. `Tree.LeafGeometry` supplies additional geodesic-extension lemmas.
+2. Build `TerminalBranchModel` from a non-path tree by constructing its
+   terminal-branch partition and vertex equivalence. Both directions of the
+   resolving characterization and all abstract polynomial counting are proved.
 3. Establish equality of the standard and edge resolving families of a tree
    (Proposition 4.12), then transfer the standard tree product and formula.
 4. Add the remaining path, complete, standard/edge cycle, and multipartite

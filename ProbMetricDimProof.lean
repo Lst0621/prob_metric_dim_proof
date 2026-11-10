@@ -18,6 +18,7 @@ import ProbMetricDimProof.Cycle.Asymptotics
 import ProbMetricDimProof.Tree.StandardResolvingPolynomial
 import ProbMetricDimProof.Tree.GraphResolving
 import ProbMetricDimProof.Tree.LeafGeometry
+import ProbMetricDimProof.Tree.StandardCriterion
 import ProbMetricDimProof.Tree.MixedResolving
 import ProbMetricDimProof.Tree.StandardPDim
 import ProbMetricDimProof.Tree.SamplingProbability
