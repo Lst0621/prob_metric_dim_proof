@@ -21,6 +21,8 @@ Completed Lean components:
   (Proposition 3.3, `PDim.WithoutReplacement`).
 - The second-moment profile formula, square integrability, and actual
   probability-space variance (Proposition 3.5, `PDim.SecondMoment`).
+- Actual standard/edge variances for paths, complete graphs, odd cycles, and
+  even cycles (Corollary 3.6, `Graph.Variance`).
 - Positive profile comparisons, strict comparisons, equality under a profile
   comparison, and mixed dominance (paper Proposition 3.2 and Lemma 6.1, on the
   closed-form side).
@@ -34,6 +36,9 @@ Completed Lean components:
   of cycles:
   - `mixedPDim_odd_cycle`
   - `mixedPDim_even_cycle`
+- Standard/edge cycle classifications, profiles, and closed formulas
+  (Proposition 4.5). The cycle coordinate distances and edge indices are
+  identified with Mathlib's actual `cycleGraph` (`Cycle.GraphModel`).
 - The mixed-cycle limit `5` as the order tends to infinity.
 - Reusable cyclic block-counting lemmas factored into `Cycle.ShapeCounts`.
 - Resolving polynomial infrastructure, including relabeling invariance.
@@ -129,12 +134,12 @@ standard-tree construction.
 
 ## Dependency Order for Remaining Work
 
-1. Add the remaining standard/edge cycle and multipartite
-   profiles. Reuse the general profile and polynomial functionals.
+1. Add the remaining multipartite profiles. Reuse the general profile and
+   polynomial functionals.
 2. Prove the remaining extremal bounds and equality cases. The strict profile
    comparison and the mixed maximum are already available.
 3. Add disjoint unions (including infinity-valued distances and the trivial-
-   component qualification) and the remaining variance examples.
+   component qualification).
 
 See [STATUS.md](STATUS.md) for the remaining paper-level gaps. The standard
 tree converse, terminal-branch-model construction, edge-family equality, and

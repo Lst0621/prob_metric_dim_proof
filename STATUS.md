@@ -14,12 +14,14 @@ The root Lean module imports every project proof module.
 | Subset-lattice absorbing matrix, power convergence, and fundamental matrix, Section 2.3 | `PDim.MarkovMatrix` |
 | Sampling without replacement, Proposition 3.3 | `PDim.WithoutReplacement` (uniform permutations and actual first hitting times) |
 | Second moments and variance, Proposition 3.5 | `PDim.SecondMoment` (actual infinite-sampling moments and variance) |
+| Standard/edge variance examples for paths, complete graphs, and odd/even cycles, Corollary 3.6 | `Graph.Variance` (actual graph-distance stopping times) |
 | Mixed dominance, Proposition 3.2, and strict profile comparison, Lemma 6.1 | `PDim.ProfileComparison`, with the general expectation bridge |
 | Polynomial coefficient counts, relabeling, decomposition, and harmonic-minus-functional formula, Section 3.2 | `PDim.ResolvingPolynomial`, `PolynomialFormula` |
 | Standard/edge and mixed path profiles and formulas, Propositions 4.2–4.3 | `Graph.Path` |
 | Complete-graph standard/edge and mixed profiles and formulas, Proposition 4.4 | `Graph.Complete`, `Graph.CoSingleton` |
+| Standard/edge cycle families, profiles, and formulas, Proposition 4.5 | `Cycle.StandardResolving`, `Cycle.GraphModel` |
 | Complete bipartite standard/edge/mixed families and formulas, bipartite part of Theorem 4.8 and Theorem 4.9 | `Graph.Bipartite` |
-| Mixed-cycle block criterion, profiles, exact formulas, and limit five, Lemma 4.6 / Theorem 4.7 | `Cycle.MixedResolving`, `ShapeCounts`, `MixedPDim`, `Asymptotics` |
+| Mixed-cycle block criterion, profiles, exact formulas, and limit five, block form of Lemma 4.6 / Theorem 4.7 | `Cycle.MixedResolving`, `ShapeCounts`, `MixedPDim`, `Asymptotics`, `GraphModel` |
 | Full standard non-path tree resolving criterion, Lemma 4.11 | `Tree.StandardCriterion` |
 | Equality of standard and edge resolving families for trees of order at least three, Proposition 4.12 | `Tree.EdgeResolving` |
 | Actual-tree terminal-branch product and standard/edge closed formulas, Theorem 4.13 | `Tree.CanonicalModel`, `StandardPDim`, `Expectations` |
@@ -33,14 +35,18 @@ hypothesis. Standard/edge tree expectations and the mixed-tree expectation
 are also stated as integrals of actual first hitting times on the infinite
 i.i.d. sample space.
 
+The cycle coordinate distances are proved equal to shortest-path distances
+in Mathlib's `cycleGraph`, and its unordered edges are enumerated bijectively
+by the clockwise indices used in the calculations. Standard, edge, and mixed
+cycle families and formulas therefore also apply to the actual graph model.
+
 ## Remaining paper results
 
 | Paper result | Gap |
 | --- | --- |
 | Integral representation in Section 3.2 | The polynomial integral over `[0, ∞)` is not formalized; the finite coefficient functional is proved. |
-| Variance examples, Corollary 3.6 | Family-specific variance evaluations are not yet all instantiated; the general moment/variance theorem is proved. |
 | Subdivision lemma, Lemma 4.1 | General subdivision distance identities are not formalized. |
-| Standard/edge cycles, Proposition 4.5 | Their full resolving-set classifications and profile evaluations are not formalized. Mixed cycles are proved. |
+| Cyclic gaps/geodesic triples, geometric form of Lemma 4.6 | The equivalent block criterion is proved and used for all mixed-cycle formulas; the paper's explicit gap/triple equivalences are not separately formalized. |
 | General multipartite graphs, remaining part of Theorem 4.8 and Theorem 4.10 | Graphs with at least three parts remain; all complete bipartite cases are proved. |
 | Stars and spiders, Corollary 4.16 | Specialized graph constructions and evaluations of the general tree formulas are not formalized. |
 | Disjoint unions, Lemma 5.1 through Theorem 5.5 | Infinity-valued cross-component distances, the qualified product rule, bounds, and examples are not formalized. |

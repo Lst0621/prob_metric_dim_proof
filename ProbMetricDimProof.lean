@@ -24,6 +24,9 @@ import ProbMetricDimProof.Cycle.MixedResolving
 import ProbMetricDimProof.Cycle.ShapeCounts
 import ProbMetricDimProof.Cycle.MixedPDim
 import ProbMetricDimProof.Cycle.Asymptotics
+import ProbMetricDimProof.Cycle.StandardResolving
+import ProbMetricDimProof.Cycle.GraphModel
+import ProbMetricDimProof.Graph.Variance
 import ProbMetricDimProof.Tree.StandardResolvingPolynomial
 import ProbMetricDimProof.Tree.GraphResolving
 import ProbMetricDimProof.Tree.LeafGeometry
