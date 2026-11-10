@@ -9,9 +9,14 @@ import ProbMetricDimProof.PDim.FiniteSampling
 import ProbMetricDimProof.PDim.SamplingProbability
 import ProbMetricDimProof.PDim.HittingTime
 import ProbMetricDimProof.PDim.InfiniteSampling
+import ProbMetricDimProof.PDim.MarkovMatrix
+import ProbMetricDimProof.PDim.WithoutReplacement
 import ProbMetricDimProof.PDim.Extremal
 import ProbMetricDimProof.Graph.Resolving
 import ProbMetricDimProof.Graph.CoSingleton
+import ProbMetricDimProof.Graph.Automorphism
+import ProbMetricDimProof.Graph.Complete
+import ProbMetricDimProof.Graph.Path
 import ProbMetricDimProof.Cycle.ShapeChain
 import ProbMetricDimProof.Cycle.MixedResolving
 import ProbMetricDimProof.Cycle.ShapeCounts

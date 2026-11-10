@@ -12,6 +12,13 @@ Completed Lean components:
 - The infinite i.i.d. sample space, the actual first hitting time, its almost
   sure finiteness and integrability, and the equality of its expectation with
   `pdimClosedForm` (the full probability-space statement of Theorem 3.1).
+- The subset-lattice absorbing Markov matrix, transient matrix powers tending
+  to zero, convergence of the full matrix powers to an absorbing stochastic
+  limit, the convergent fundamental matrix, and the matrix hitting-time
+  equation with its unique solution (`PDim.MarkovMatrix`).
+- Uniform permutation sampling without replacement, its actual first hitting
+  time, uniform subset marginals, and the profile expectation formula
+  (Proposition 3.3, `PDim.WithoutReplacement`).
 - Positive profile comparisons, strict comparisons, equality under a profile
   comparison, and mixed dominance (paper Proposition 3.2 and Lemma 6.1, on the
   closed-form side).
@@ -40,6 +47,12 @@ Completed Lean components:
   from an actual tree. The standard/edge tree polynomial and closed formulas
   in Theorem 4.13 no longer assume an externally supplied model.
 - A shared graph API for vertex, unordered-edge, and mixed distance systems.
+- Automorphism invariance of distance codes and the fixed-landmark obstruction
+  to vertex, edge, and mixed resolution (Lemma 2.2).
+- Complete standard, edge, and mixed path classifications, polynomials, and
+  closed formulas (Propositions 4.2–4.3).
+- Standard and edge complete-graph classifications, profiles, and expectations
+  `n * (harmonic n - 1)` (Proposition 4.4; the mixed case is also proved).
 - The graph-facing mixed-tree characterization: a set is mixed resolving if
   and only if it contains all leaves (Lemma 4.14), proved from `SimpleGraph.IsTree`.
 - The mixed-tree recurrence formula `n * harmonic ℓ` (Theorem 4.15), its resolving
@@ -79,6 +92,13 @@ the rational recurrence value. The file also proves almost sure absorption
 and integrability. The theorem `integral_hittingTime_eq_pdimClosedForm` is the
 general closed formula for the actual unbounded stopping-time expectation.
 
+`PDim.MarkovMatrix` uses all subsets as states and makes absorbing subsets
+stay fixed. Its transient block `Q` satisfies `Q^t → 0`. The full matrix
+powers converge to a stochastic limit supported on absorbing columns.
+The series `N = ∑' t, Q^t` converges and is a two-sided inverse of `I - Q`;
+`N *ᵥ 1` equals the actual expected hitting-time vector. Thus the matrix
+formulation and the infinite-sampling formulation give the same expectation.
+
 The Lean names `mixedPDim` and `pdimClosedForm` remain rational definitions.
 The probability bridge now proves that these values equal the corresponding
 expectations; the random process and its expected value are defined separately.
@@ -105,12 +125,12 @@ standard-tree construction.
 
 ## Dependency Order for Remaining Work
 
-1. Add the remaining path, complete, standard/edge cycle, and multipartite
+1. Add the remaining standard/edge cycle and multipartite
    profiles. Reuse the general profile and polynomial functionals.
 2. Prove the remaining extremal bounds and equality cases. The strict profile
    comparison and the mixed maximum are already available.
 3. Add disjoint unions (including infinity-valued distances and the trivial-
-   component qualification), without-replacement sampling, and variance.
+   component qualification) and variance.
 
 See [STATUS.md](STATUS.md) for the remaining paper-level gaps. The standard
 tree converse, terminal-branch-model construction, edge-family equality, and
