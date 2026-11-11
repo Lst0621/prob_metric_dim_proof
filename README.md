@@ -82,9 +82,11 @@ Completed Lean components:
 - Path recognition from small resolving sets, general standard/edge extrema
   and their equality cases, and the mixed low-level counts (Section 6).
 - Tree extrema with path/star equality cases, the exact co-two-set count,
-  arbitrary spider polynomials, balanced spider formulas, and star formulas.
+  arbitrary spider polynomials and ordered-leg expectation sums, balanced
+  spider formulas, and star formulas.
 - Extended graph distances, qualified disjoint-union products, strict component
-  expectation bounds, isolated-vertex factors, and the union counterexample.
+  expectation bounds, the without-replacement slowing factors, isolated-vertex
+  factors, the union counterexample, and the quoted numerical union values.
 - The full hypercube equalizer count and cycle profile crossing (Proposition 7.2).
 - The polynomial improper-integral formula with integrability, general
   subdivision identities, and the cyclic-gap/span/geodesic-triple criteria.
@@ -150,14 +152,13 @@ edge families for every tree of order at least three, including paths.
 The mixed-tree characterization and formula are proved independently of the
 standard-tree construction.
 
-## Dependency Order for Remaining Work
+## Remaining scope
 
-1. Unroll the weighted leg-collector recurrence into the ordered-tuple
-   expectation formula for arbitrary unbalanced spiders.
-2. Complete the without-replacement union slowing factors and the final
-   `P6 ⊔ K6` numerical evaluation.
+The five requested theorem groups are proved. The reported exhaustive graph
+enumerations and some illustrative numerical examples outside Section 5
+are not separately certified.
 
-See [STATUS.md](STATUS.md) for the remaining paper-level gaps. The standard
+See [STATUS.md](STATUS.md) for theorem coverage and the remaining computational scope. The standard
 tree converse, terminal-branch-model construction, edge-family equality, and
 infinite-sampling probability bridge are all proved.
 

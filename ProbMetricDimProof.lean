@@ -35,6 +35,8 @@ import ProbMetricDimProof.Graph.Extremal
 import ProbMetricDimProof.Graph.Subdivision
 import ProbMetricDimProof.Graph.ExtendedResolving
 import ProbMetricDimProof.Graph.DisjointUnion
+import ProbMetricDimProof.Graph.UnionWithoutReplacement
+import ProbMetricDimProof.Graph.UnionExamples
 import ProbMetricDimProof.PDim.PolynomialIntegral
 import ProbMetricDimProof.Hypercube.GraphModel
 import ProbMetricDimProof.Hypercube.Affine
@@ -59,3 +61,4 @@ import ProbMetricDimProof.Tree.Extremal
 import ProbMetricDimProof.Tree.CoTwoCount
 import ProbMetricDimProof.Tree.SpiderCoupons
 import ProbMetricDimProof.Tree.StarsSpiders
+import ProbMetricDimProof.Tree.SpiderOrderedExpectation

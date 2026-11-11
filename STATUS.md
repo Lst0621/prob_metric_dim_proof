@@ -36,8 +36,10 @@ The root Lean module imports every project proof module.
 | Subdivision distance identities and edge-resolution reduction, Lemma 4.1 | `Graph.Subdivision` |
 | Polynomial integral representation and convergence, Section 3.2 | `PDim.PolynomialIntegral` |
 | Cyclic-gap, minimal span, and geodesic-triple formulations, Lemma 4.6 | `Cycle.GeodesicGaps` (including actual `cycleGraph` statements) |
-| Extended-distance blockwise criterion, qualified union product, with-replacement component bounds and strictness, Section 5 | `Graph.ExtendedResolving`, `Graph.DisjointUnion` |
-| Balanced spiders, stars, and arbitrary spider polynomial, Corollary 4.16 | `Tree.SpiderCoupons`, `Tree.StarsSpiders` |
+| Extended-distance blockwise criterion, qualified union product, component bounds and strictness, Section 5 | `Graph.ExtendedResolving`, `Graph.DisjointUnion` |
+| Without-replacement union slowing factors and component bounds, Section 5 | `Graph.UnionWithoutReplacement` (with actual permutation-space expectations) |
+| Union counterexample and quoted numerical evaluations, Section 5 | `Graph.DisjointUnion`, `Graph.UnionExamples` |
+| Arbitrary, balanced, and star spider formulas, Corollary 4.16 | `Tree.SpiderCoupons`, `Tree.StarsSpiders`, `Tree.SpiderOrderedExpectation` (including the ordered-prefix product-and-sum formula on an actual tree) |
 
 The non-path tree hypothesis is represented by existence of a degree-at-least-
 three vertex; the criterion also has a wrapper using at least three leaves.
@@ -51,19 +53,19 @@ in Mathlib's `cycleGraph`, and its unordered edges are enumerated bijectively
 by the clockwise indices used in the calculations. Standard, edge, and mixed
 cycle families and formulas therefore also apply to the actual graph model.
 
-## Remaining paper results
+## Scope outside the five completed gaps
 
-| Paper result | Gap |
-| --- | --- |
-| Unbalanced spider ordered-tuple formula, Corollary 4.16(i) | The actual spider family, its polynomial, and balanced/star evaluations are proved; the weighted ordered-leg sum is being added. |
-| Without-replacement union scaling and final numerical example, Section 5 | The general union theorems, strict bounds, isolated-vertex factor and counterexample are proved; the without-replacement slowing factors and `P6 ⊔ K6` evaluation are being added. |
+All five requested theorem groups are now proved: general extrema and graph
+recognition; tree extrema and spider formulas; disjoint unions; the hypercube
+comparison; and the integral, subdivision, and cyclic-gap/geodesic-triple
+identities. Disconnected graphs use actual extended graph distances, with
+infinity between components. The union counterexample, `P3 ⊔ P3`, and
+`P6 ⊔ K6` evaluations are separately certified.
 
-The graph recognition, tree leaf bounds/equality cases, and exact co-two-set
-counts needed for the extrema are proved. Disconnected graphs use actual
-extended graph distances, with infinity between components.
-
-The numerical examples, order reversals, and reported exhaustive graph checks
-are not separately certified in Lean.
+Other illustrative numerical examples (including the sampling-order reversal
+and the seven-vertex mixed-profile example), the reported exhaustive graph
+checks, and cited characterizations not used in the proved results are not
+separately certified here.
 
 Conjecture 7.1 (the mixed-cycle minimum) remains open in the manuscript itself;
 it is not an existing proof awaiting translation into Lean.
