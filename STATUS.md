@@ -3,6 +3,13 @@
 The reference manuscript is `../pdim/journal/main.tex` and its included files.
 The root Lean module imports every project proof module.
 
+Coverage below concerns the statements used in this manuscript, not every
+theorem in each cited reference. Some classical dimension statements are
+expressed by equivalent resolving-set criteria rather than a separately
+defined minimum-dimension function. A completed main theorem does not imply
+that every accompanying example or unnumbered consequence has its own Lean
+statement; those distinctions are recorded below.
+
 ## Completed main results
 
 | Paper result | Lean implementation |
@@ -53,7 +60,70 @@ in Mathlib's `cycleGraph`, and its unordered edges are enumerated bijectively
 by the clockwise indices used in the calculations. Standard, edge, and mixed
 cycle families and formulas therefore also apply to the actual graph model.
 
-## Scope outside the five completed gaps
+## Proof methods compared with the manuscript
+
+"Same" means the same mathematical strategy, rather than a line-by-line
+translation. Every result in this table is proved in Lean.
+
+| Paper result | Comparison with the paper's proof |
+| --- | --- |
+| Upward closure, automorphism obstruction, and co-singletons, Propositions/Lemmas 2.1–2.3 | Same separation and distance-code arguments. |
+| Subset-lattice Markov chain, Section 2.3 | Different: transient matrix powers converge using hitting-time estimates, rather than invoking triangular-matrix theory. Matrix entries are identified with actual state probabilities. |
+| General expectation, Theorem 3.1 | Follows the paper's Boolean-lattice level-sum derivation, with an explicit bridge to infinite i.i.d. sampling and the expectation of the stopping time. |
+| Mixed dominance and strict profile comparison, Proposition 3.2 / Lemma 6.1 | Same positivity argument, including the without-replacement functional. |
+| Polynomial coefficient functional, Section 3.2 | Same counting and algebra. |
+| Improper-integral representation, Section 3.2 | Different: a recurrence for explicit primitives and calculus on the half-line replace the beta-integral substitution. Integrability is proved as well. |
+| Sampling without replacement, Proposition 3.3 | Same uniform-subset and tail-sum argument, implemented on an explicit uniform-permutation probability space. |
+| Second moment and variance, Proposition 3.5 / Corollary 3.6 | Different: a second-moment recurrence and level sums replace the decomposition into independent geometric waiting times. The family examples evaluate the resulting formulas. |
+| Subdivision, Lemma 4.1 | Direct walk and distance arguments establish the subdivision identities. |
+| Paths and complete graphs, Propositions 4.2–4.4 | Mostly the same elementary geometry and counting; some direct distance arguments replace the paper's subdivision or automorphism arguments. |
+| Standard/edge cycles, Proposition 4.5 | Same midpoint and antipodal classification, including the edge-midpoint model. |
+| Mixed-cycle criterion, Lemma 4.6 | Different dependency: direct distance separation proves the block criterion, followed by gap/span/geodesic-triple equivalences; the general unicyclic theorem is not imported. |
+| Mixed-cycle expectation and limit, Theorem 4.7 | Different: profile counts and telescoping establish the expectation without importing the general lumpability theorem. Shape-chain algebra is also formalized. |
+| Complete bipartite/multipartite graphs, Theorems 4.8–4.10 | Same partwise obstructions and product counting, with direct distance-code proofs where the paper invokes twins or automorphisms. |
+| Tree terminal-branch criterion, Lemma 4.11 | Different: both directions are proved from tree geometry rather than importing the cited minimal-basis characterization. |
+| Standard/edge tree family equality, Proposition 4.12 | Different: distance parity and tree geometry replace the cited general bipartite implication and branch argument. |
+| Tree polynomial and standard/edge expectations, Theorem 4.13 | Same branch-product counting; the canonical branch partition is constructed from the actual tree. |
+| Mixed trees, Lemma 4.14 / Theorem 4.15 | The leaf criterion is proved directly; a coupon recurrence establishes the expectation rather than assuming geometric-waiting-time facts. |
+| Spiders and stars, Corollary 4.16 | The same ordered-leg formula is obtained by unrolling a finite recurrence and proving the probability-product identity. |
+| Union criterion and polynomial product, Lemma 5.1 / Proposition 5.2 / Corollary 5.3 | Same componentwise argument using actual extended distances. |
+| Union counterexample, Example 5.4 | Explicit graphs, distances, polynomials, and rational evaluations are certified by finite calculation. |
+| Union bounds and strictness, Theorem 5.5 | Different: recurrence scaling and profile comparisons replace the independent-stream construction and Wald's identity. |
+| Without-replacement union bounds, Section 5 | Different: polynomial-integral identities prove the slowing factors and bounds. |
+| General extrema, Theorem 6.2 / Propositions 6.3–6.5 | Same profile-comparison strategy; the needed path/complete recognition facts are proved directly. |
+| Tree extrema, Theorem 6.7 | Same leaf/terminal-branch comparisons, with explicit path and star recognition. |
+| Hypercube comparison, Proposition 7.2 | Different: affine sections and coordinate-flip injections replace the probabilistic binomial calculation of equalizer sizes. |
+
+## Results cited from other sources
+
+"Not formalized" here means not established as a general theorem in this
+project. It does not assert that no such theorem exists elsewhere in Lean
+or Mathlib. Avoided reference theorems are not assumptions or custom axioms.
+
+| Cited mathematical result | Coverage in this project |
+| --- | --- |
+| Classical metric-dimension path and complete-graph characterizations (Chartrand et al.; Khuller et al.) | Equivalent resolving-set characterizations are proved independently. |
+| Edge dimension one iff path, and mixed dimension two iff path (Kelenc et al.) | Equivalent singleton/pair recognition statements are proved independently. |
+| Resolving sets are determining sets (Boutin; Erwin–Harary; Cáceres et al.) | The needed automorphism obstruction is proved, including its edge extension. |
+| Uniform coupon-collector expectation, without-replacement, and variance formulas (Wild–Janson–Wagner–Laurie) | Proved for arbitrary upward-closed families. The reference's full nonuniform theory is not formalized. |
+| Tree minimal resolving-set characterization (Slater, as stated by Boutin) | The equivalent terminal-branch resolving-family criterion is proved. A separate theorem classifying minimal bases is not packaged. |
+| Every resolving set in a connected bipartite graph is edge resolving (Kelenc et al.) | The tree specialization is proved; the general bipartite theorem is not formalized here. |
+| General branch-resolving result (Chakraborty–Foucaud–Hakanen) | The needed tree-family consequence is proved; the broader reference theorem is not formalized. |
+| Mixed resolving criterion for general unicyclic graphs (Sedlar–Škrekovski) | The cycle specialization is proved independently. The general unicyclic theorem is not formalized. |
+| General Markov-chain lumpability theorem (Kemeny–Snell) | Not formalized or used as an assumption; the mixed-cycle expectation is proved by a different route. |
+| Wald's identity used in the paper's union argument | Not formalized or used as an assumption; the union bounds are proved by a different route. |
+| Neighbourhood characterization of edge dimension n−1 (Zubrilina) | Not formalized. The edge-expectation maximum is characterized by the resolving-set cardinality threshold instead. |
+| Multipartite metric/edge dimension facts (Saputro et al.; Peterin–Yero) | Stronger resolving-family criteria are proved under the manuscript's hypotheses. |
+| General twin-vertex theory (Hernando et al.) | The needed multipartite equal-code obstruction is proved; broader twin theory is not formalized. |
+| Multipartite N−r edge/mixed claims attributed to Hayat–Khan–Zhong | The manuscript disputes these claims. Lean proves the manuscript's N−1 correction, rather than assuming the disputed claims. |
+| Subdivision distance identities (Yan et al.; Ghalavand et al.) | The needed identities and edge-resolution reduction are proved for the actual subdivision graph in the connected setting. |
+| Resolving-polynomial literature (Salman et al.; Ali et al.; Khasraw) | The polynomial framework and the manuscript's qualified union product are proved; other families from these references are not covered wholesale. |
+| Probabilistic family formulas and upper bounds (Worley) | The corresponding formulas and bounds appearing as main results in this manuscript are proved; this is not a formalization of the entire thesis. |
+
+Historical, application, and survey citations do not introduce additional
+specific theorem claims audited by this table.
+
+## Remaining examples, consequences, and open problems
 
 All five requested theorem groups are now proved: general extrema and graph
 recognition; tree extrema and spider formulas; disjoint unions; the hypercube
@@ -62,13 +132,16 @@ identities. Disconnected graphs use actual extended graph distances, with
 infinity between components. The union counterexample, `P3 ⊔ P3`, and
 `P6 ⊔ K6` evaluations are separately certified.
 
-Other illustrative numerical examples (including the sampling-order reversal
-and the seven-vertex mixed-profile example), the reported exhaustive graph
-checks, and cited characterizations not used in the proved results are not
-separately certified here.
-
-Conjecture 7.1 (the mixed-cycle minimum) remains open in the manuscript itself;
-it is not an existing proof awaiting translation into Lean.
+| Manuscript item | Status |
+| --- | --- |
+| Example 3.4: sampling-order reversal for the displayed graphs | Not certified. |
+| Example 6.6: mixed profiles and expectations of P4 versus C4 | Follows from the proved general formulas; no dedicated example theorem. |
+| Without-replacement standard extrema and equality cases following Theorem 6.2 | The general formula and strict comparison tools are proved; this graph-specific corollary is not separately instantiated. |
+| K_n minus an edge as an edge/mixed maximizer; two universal vertices as a sufficient condition for the mixed maximum | Not separately instantiated. The general maximal-neighbour criterion is proved. |
+| Seven-vertex graph G7 in Section 7: polynomial and expectation difference 23/60 | Not certified. |
+| Exhaustive connected-graph checks for orders four through nine | Not certified in Lean. |
+| Conjecture 7.1: cycles uniquely minimize the mixed expectation | Open in the manuscript and unproved in Lean; this is not an existing paper proof awaiting translation. |
+| Questions 7.3–7.6: grids, local operations, simpler tree formulas, variance extrema | Open questions rather than proved results. |
 
 ## Validation
 
