@@ -28,6 +28,16 @@ The root Lean module imports every project proof module.
 | Actual-tree terminal-branch product and standard/edge closed formulas, Theorem 4.13 | `Tree.CanonicalModel`, `StandardPDim`, `Expectations` |
 | Mixed-tree leaf criterion and expectation `n H_ℓ`, Lemma 4.14 / Theorem 4.15 | `Tree.MixedResolving`, `PDim.RequiredCoupons`, `Tree.Expectations` |
 | Mixed maximum and maximal-neighbor equality case, Proposition 6.4 | `Graph.CoSingleton`, `PDim.Extremal` |
+| Path recognition from standard/edge singletons and mixed pairs | `Graph.PathRecognition`, with isomorphism/profile transport in `Graph.Isomorphism` |
+| Standard and edge general extrema and equality cases, Theorem 6.2 / Proposition 6.3 | `Graph.Extremal` |
+| Mixed low-level profiles, Proposition 6.5 | `Graph.Extremal` |
+| Tree extrema and path/star equality cases, Theorem 6.7 | `Tree.Extremal`, `Tree.AlmostAllCoupons` |
+| Hypercube equalizers, exact half-order count, and profile crossing, Proposition 7.2 | `Hypercube.GraphModel`, `Affine`, `Words`, `Shapes`, `MixedResolving`, `Triples`, `Comparison` |
+| Subdivision distance identities and edge-resolution reduction, Lemma 4.1 | `Graph.Subdivision` |
+| Polynomial integral representation and convergence, Section 3.2 | `PDim.PolynomialIntegral` |
+| Cyclic-gap, minimal span, and geodesic-triple formulations, Lemma 4.6 | `Cycle.GeodesicGaps` (including actual `cycleGraph` statements) |
+| Extended-distance blockwise criterion, qualified union product, with-replacement component bounds and strictness, Section 5 | `Graph.ExtendedResolving`, `Graph.DisjointUnion` |
+| Balanced spiders, stars, and arbitrary spider polynomial, Corollary 4.16 | `Tree.SpiderCoupons`, `Tree.StarsSpiders` |
 
 The non-path tree hypothesis is represented by existence of a degree-at-least-
 three vertex; the criterion also has a wrapper using at least three leaves.
@@ -45,22 +55,12 @@ cycle families and formulas therefore also apply to the actual graph model.
 
 | Paper result | Gap |
 | --- | --- |
-| Integral representation in Section 3.2 | The polynomial integral over `[0, ∞)` is not formalized; the finite coefficient functional is proved. |
-| Subdivision lemma, Lemma 4.1 | General subdivision distance identities are not formalized. |
-| Cyclic gaps/geodesic triples, geometric form of Lemma 4.6 | The equivalent block criterion is proved and used for all mixed-cycle formulas; the paper's explicit gap/triple equivalences are not separately formalized. |
-| Stars and spiders, Corollary 4.16 | Specialized graph constructions and evaluations of the general tree formulas are not formalized. |
-| Disjoint unions, Lemma 5.1 through Theorem 5.5 | Infinity-valued cross-component distances, the qualified product rule, bounds, and examples are not formalized. |
-| Standard/edge extrema, Theorem 6.2 / Proposition 6.3 | Graph-specific lower bounds and equality characterizations are not formalized. |
-| Mixed low levels, Proposition 6.5 | General resolving-pair classification and low-level counts are not formalized. |
-| Tree extrema, Theorem 6.7 | The extremal profile comparisons and path/star equality characterizations are not formalized. |
-| Hypercube profile comparison, Proposition 7.2 | The equalizer classification and its counting proof are not formalized. |
+| Unbalanced spider ordered-tuple formula, Corollary 4.16(i) | The actual spider family, its polynomial, and balanced/star evaluations are proved; the weighted ordered-leg sum is being added. |
+| Without-replacement union scaling and final numerical example, Section 5 | The general union theorems, strict bounds, isolated-vertex factor and counterexample are proved; the without-replacement slowing factors and `P6 ⊔ K6` evaluation are being added. |
 
-For the extremal results, the main missing dependency is graph recognition:
-singleton standard/edge resolving sets and mixed resolving pairs force the
-graph to be a path. Tree extrema also need the leaf bounds with their equality
-cases and the co-two-set branch counts. Disjoint unions first need an
-extended-distance observation system, since the current graph-facing natural
-distance is intended for connected graphs.
+The graph recognition, tree leaf bounds/equality cases, and exact co-two-set
+counts needed for the extrema are proved. Disconnected graphs use actual
+extended graph distances, with infinity between components.
 
 The numerical examples, order reversals, and reported exhaustive graph checks
 are not separately certified in Lean.

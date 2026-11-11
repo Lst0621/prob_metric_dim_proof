@@ -79,6 +79,15 @@ Completed Lean components:
   for mixed resolution (Lemma 2.3).
 - The mixed upper bound `n * harmonic n` with its maximal-neighbor equality
   characterization (Proposition 6.4), including the mixed complete-graph formula.
+- Path recognition from small resolving sets, general standard/edge extrema
+  and their equality cases, and the mixed low-level counts (Section 6).
+- Tree extrema with path/star equality cases, the exact co-two-set count,
+  arbitrary spider polynomials, balanced spider formulas, and star formulas.
+- Extended graph distances, qualified disjoint-union products, strict component
+  expectation bounds, isolated-vertex factors, and the union counterexample.
+- The full hypercube equalizer count and cycle profile crossing (Proposition 7.2).
+- The polynomial improper-integral formula with integrability, general
+  subdivision identities, and the cyclic-gap/span/geodesic-triple criteria.
 
 ## Probability and Recurrence
 
@@ -143,15 +152,10 @@ standard-tree construction.
 
 ## Dependency Order for Remaining Work
 
-1. Prove the graph recognition results needed for the general extremal bounds
-   and equality cases: singleton standard/edge resolution and mixed resolving
-   pairs characterize paths. Strict profile comparisons are already available.
-2. Prove tree extremal profiles, leaf bounds and equality cases, with the
-   specialized star/spider evaluations.
-3. Add extended distances for disconnected graphs, then the disjoint-union
-   criteria, polynomial products, and expectation bounds.
-4. Add hypercube Hamming-distance equalizer counts, the polynomial integral
-   identity, subdivision identities, and the explicit cyclic-gap/triple form.
+1. Unroll the weighted leg-collector recurrence into the ordered-tuple
+   expectation formula for arbitrary unbalanced spiders.
+2. Complete the without-replacement union slowing factors and the final
+   `P6 ⊔ K6` numerical evaluation.
 
 See [STATUS.md](STATUS.md) for the remaining paper-level gaps. The standard
 tree converse, terminal-branch-model construction, edge-family equality, and
