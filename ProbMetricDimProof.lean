@@ -11,6 +11,7 @@ import ProbMetricDimProof.PDim.HittingTime
 import ProbMetricDimProof.PDim.InfiniteSampling
 import ProbMetricDimProof.PDim.MarkovMatrix
 import ProbMetricDimProof.PDim.MarkovLaw
+import ProbMetricDimProof.PDim.Lumping
 import ProbMetricDimProof.PDim.WithoutReplacement
 import ProbMetricDimProof.PDim.SecondMoment
 import ProbMetricDimProof.PDim.Extremal
@@ -28,6 +29,14 @@ import ProbMetricDimProof.Cycle.MixedPDim
 import ProbMetricDimProof.Cycle.Asymptotics
 import ProbMetricDimProof.Cycle.StandardResolving
 import ProbMetricDimProof.Cycle.GraphModel
+import ProbMetricDimProof.Cycle.SpanGeometry
+import ProbMetricDimProof.Cycle.SpanTransitionCounts
+import ProbMetricDimProof.Cycle.SpanTransitions
+import ProbMetricDimProof.Cycle.OppositeTransitions
+import ProbMetricDimProof.Cycle.MarkovAlgebra
+import ProbMetricDimProof.Cycle.MarkovPotentials
+import ProbMetricDimProof.Cycle.MarkovLumping
+import ProbMetricDimProof.Cycle.MarkovProof
 import ProbMetricDimProof.Graph.Variance
 import ProbMetricDimProof.Graph.Isomorphism
 import ProbMetricDimProof.Graph.PathRecognition

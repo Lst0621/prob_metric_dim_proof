@@ -1,6 +1,7 @@
-# Probabilistic Metric Dimension Proofs
+# Probabilistic Metric Dimension: Lean Formalization
 
-Lean formalization workspace for probabilistic metric dimension.
+Lean 4 and Mathlib formalization of results from *Probabilistic metric
+dimension of graphs*.
 
 Completed Lean components:
 
@@ -43,6 +44,12 @@ Completed Lean components:
   (Proposition 4.5). The cycle coordinate distances and edge indices are
   identified with Mathlib's actual `cycleGraph` (`Cycle.GraphModel`).
 - The mixed-cycle limit `5` as the order tends to infinity.
+- A separate proof of the mixed-cycle formulas following the paper's Markov
+  argument: shortest-arc endpoints, exact span-class transitions, the even
+  singleton/antipodal exceptions, the lumped transition matrices and their
+  actual sampling laws, and the expected remaining times from every subset
+  (`Cycle.MarkovProof`, `Cycle.MarkovLumping`). The profile-counting proof in
+  `Cycle.MixedPDim` is retained.
 - Reusable cyclic block-counting lemmas factored into `Cycle.ShapeCounts`.
 - Resolving polynomial infrastructure, including relabeling invariance.
 - Standard tree resolving-polynomial product proof in the abstract
@@ -131,6 +138,22 @@ draws. Thus the matrix power limit is a limit of actual sampling probabilities.
 The Lean names `mixedPDim` and `pdimClosedForm` remain rational definitions.
 The probability bridge now proves that these values equal the corresponding
 expectations; the random process and its expected value are defined separately.
+
+## Two mixed-cycle proofs
+
+`Cycle.MixedPDim` proves the cycle formulas by counting non-resolving subsets
+and evaluating the general profile formula. `Cycle.MarkovProof` independently
+follows the paper's span-state first-step equations, using proved geometric
+transition counts and recurrence uniqueness. Its main results are
+`mixedPDim_odd_cycle_markov` and `mixedPDim_even_cycle_markov`; it also proves
+the expected remaining time from every initial landmark set.
+`Cycle.MarkovLumping` identifies powers of the reduced transition matrices
+with actual span-class probabilities. The general uniform-draw lumping
+infrastructure is in `PDim.Lumping`.
+
+Run `lake env lean scripts/check_cycle_markov.lean` to inspect the axioms of
+both proofs and verify that the new formulas do not transitively depend on
+the old cycle expectation proofs.
 
 ## Standard Tree Status
 

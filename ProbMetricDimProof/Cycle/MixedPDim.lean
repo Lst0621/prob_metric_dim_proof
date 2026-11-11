@@ -6,13 +6,15 @@ import ProbMetricDimProof.Cycle.ShapeChain
 # Mixed probabilistic metric dimension of cycles
 
 This file evaluates the recurrence closed-form value `pdimClosedForm` for the
-mixed resolving family of a cycle.  The local cycle geometry and reduced
-cyclic-block counting lemmas are proved in the imported cycle files.
+mixed resolving family of a cycle by profile counting and telescoping. The
+local cycle geometry and cyclic-block counting lemmas are proved in the
+imported cycle files. An independent formalization of the paper's span-state
+Markov proof is provided in `Cycle.MarkovProof` and `Cycle.MarkovLumping`.
 
 Despite the historical name, `mixedPDim` below is the closed-form recurrence
 value attached to the mixed resolving family.  It is not itself a formal
-probability-space expectation; a probability-layer theorem can later identify
-it with the expected hitting time of a concrete random sampling process.
+probability-space expectation; the probability-layer theorems identify it
+with the expected hitting time of a concrete random sampling process.
 -/
 
 namespace ProbMetricDimProof
@@ -995,8 +997,8 @@ theorem mixedPDim_even_shape_bridge
       by_contra hnres
       exact hnotShape ((even_nonResolving_iff_block_or_small hk S).mp hnres)
 
-/-- Odd-cycle reduced shape-chain result.  This theorem is pure finite Markov
-chain algebra once `odd_nonResolving_iff_block` is available. -/
+/-- Odd-cycle profile-counting result, using the block criterion and finite
+telescoping. The historical theorem name is retained. -/
 theorem odd_shape_chain_closed_form
     {k : Nat} (hk : 1 ≤ k) :
     mixedPDim (2 * k + 1) (odd_len_pos k) =
@@ -1004,7 +1006,7 @@ theorem odd_shape_chain_closed_form
   exact mixedPDim_odd_cycle_from_shape_bridge hk
     (mixedPDim_odd_shape_bridge hk)
 
-/-- Even-cycle reduced shape-chain result. -/
+/-- Even-cycle profile-counting result. The historical theorem name is retained. -/
 theorem even_shape_chain_closed_form
     {k : Nat} (hk : 2 ≤ k) :
     mixedPDim (2 * k) (even_len_pos hk) =

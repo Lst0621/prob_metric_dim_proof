@@ -30,6 +30,7 @@ statement; those distinctions are recorded below.
 | Complete bipartite standard/edge/mixed families and formulas, bipartite part of Theorem 4.8 and Theorem 4.9 | `Graph.Bipartite` |
 | General multipartite standard families, polynomial product, elementary-symmetric formula, and edge/mixed threshold formulas, Theorems 4.8 and 4.10 | `Graph.Multipartite` (including actual hitting-time expectations) |
 | Mixed-cycle block criterion, profiles, exact formulas, and limit five, block form of Lemma 4.6 / Theorem 4.7 | `Cycle.MixedResolving`, `ShapeCounts`, `MixedPDim`, `Asymptotics`, `GraphModel` |
+| Independent span-state Markov proof of Theorem 4.7, with exact transition counts and actual quotient-chain probabilities | `Cycle.SpanGeometry`, `SpanTransitions`, `SpanTransitionCounts`, `OppositeTransitions`, `MarkovAlgebra`, `MarkovPotentials`, `MarkovProof`, `MarkovLumping`, and `PDim.Lumping` |
 | Full standard non-path tree resolving criterion, Lemma 4.11 | `Tree.StandardCriterion` |
 | Equality of standard and edge resolving families for trees of order at least three, Proposition 4.12 | `Tree.EdgeResolving` |
 | Actual-tree terminal-branch product and standard/edge closed formulas, Theorem 4.13 | `Tree.CanonicalModel`, `StandardPDim`, `Expectations` |
@@ -79,7 +80,7 @@ translation. Every result in this table is proved in Lean.
 | Paths and complete graphs, Propositions 4.2–4.4 | Mostly the same elementary geometry and counting; some direct distance arguments replace the paper's subdivision or automorphism arguments. |
 | Standard/edge cycles, Proposition 4.5 | Same midpoint and antipodal classification, including the edge-midpoint model. |
 | Mixed-cycle criterion, Lemma 4.6 | Different dependency: direct distance separation proves the block criterion, followed by gap/span/geodesic-triple equivalences; the general unicyclic theorem is not imported. |
-| Mixed-cycle expectation and limit, Theorem 4.7 | Different: profile counts and telescoping establish the expectation without importing the general lumpability theorem. Shape-chain algebra is also formalized. |
+| Mixed-cycle expectation and limit, Theorem 4.7 | Both proofs are available: the profile-counting/telescoping proof, and an independent span-state Markov proof following the paper's transition counts and first-step equations. Actual class probabilities are identified with powers of the reduced matrices. |
 | Complete bipartite/multipartite graphs, Theorems 4.8–4.10 | Same partwise obstructions and product counting, with direct distance-code proofs where the paper invokes twins or automorphisms. |
 | Tree terminal-branch criterion, Lemma 4.11 | Different: both directions are proved from tree geometry rather than importing the cited minimal-basis characterization. |
 | Standard/edge tree family equality, Proposition 4.12 | Different: distance parity and tree geometry replace the cited general bipartite implication and branch argument. |
@@ -110,7 +111,7 @@ or Mathlib. Avoided reference theorems are not assumptions or custom axioms.
 | Every resolving set in a connected bipartite graph is edge resolving (Kelenc et al.) | The tree specialization is proved; the general bipartite theorem is not formalized here. |
 | General branch-resolving result (Chakraborty–Foucaud–Hakanen) | The needed tree-family consequence is proved; the broader reference theorem is not formalized. |
 | Mixed resolving criterion for general unicyclic graphs (Sedlar–Škrekovski) | The cycle specialization is proved independently. The general unicyclic theorem is not formalized. |
-| General Markov-chain lumpability theorem (Kemeny–Snell) | Not formalized or used as an assumption; the mixed-cycle expectation is proved by a different route. |
+| Markov-chain lumpability theorem (Kemeny–Snell) | The needed uniform-draw finite-chain lumping statement is proved directly, including matrix-power and actual probability laws. An arbitrary-transition-matrix version of the general reference theorem is not separately formalized. |
 | Wald's identity used in the paper's union argument | Not formalized or used as an assumption; the union bounds are proved by a different route. |
 | Neighbourhood characterization of edge dimension n−1 (Zubrilina) | Not formalized. The edge-expectation maximum is characterized by the resolving-set cardinality threshold instead. |
 | Multipartite metric/edge dimension facts (Saputro et al.; Peterin–Yero) | Stronger resolving-family criteria are proved under the manuscript's hypotheses. |
@@ -148,3 +149,6 @@ infinity between components. The union counterexample, `P3 ⊔ P3`, and
 `lake build` checks every module. Main result axioms are inspected with
 `#print axioms`; they use only `propext`, `Classical.choice`, and `Quot.sound`.
 There are no `sorry`, `admit`, or custom axiom declarations in project sources.
+`lake env lean scripts/check_cycle_markov.lean` additionally audits both
+mixed-cycle proofs and checks that the Markov proof does not transitively
+depend on the existing cycle expectation proofs.
