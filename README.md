@@ -16,6 +16,9 @@ Completed Lean components:
   to zero, convergence of the full matrix powers to an absorbing stochastic
   limit, the convergent fundamental matrix, and the matrix hitting-time
   equation with its unique solution (`PDim.MarkovMatrix`).
+- Matrix-power entries equal the actual state probabilities of the frozen
+  marking process, on both finite uniform draws and the infinite i.i.d.
+  sample space (`PDim.MarkovLaw`).
 - Uniform permutation sampling without replacement, its actual first hitting
   time, uniform subset marginals, and the profile expectation formula
   (Proposition 3.3, `PDim.WithoutReplacement`).
@@ -62,6 +65,9 @@ Completed Lean components:
   `n * (harmonic n - 1)` (Proposition 4.4; the mixed case is also proved).
 - Complete bipartite standard/edge and mixed classifications, polynomials,
   profiles, and actual hitting-time expectations (`Graph.Bipartite`).
+- Complete multipartite standard classifications and polynomial formulas, and
+  the standard/edge/mixed distinctions for at least three parts
+  (`Graph.Multipartite`, Theorems 4.8 and 4.10).
 - The graph-facing mixed-tree characterization: a set is mixed resolving if
   and only if it contains all leaves (Lemma 4.14), proved from `SimpleGraph.IsTree`.
 - The mixed-tree recurrence formula `n * harmonic ℓ` (Theorem 4.15), its resolving
@@ -107,6 +113,9 @@ powers converge to a stochastic limit supported on absorbing columns.
 The series `N = ∑' t, Q^t` converges and is a two-sided inverse of `I - Q`;
 `N *ᵥ 1` equals the actual expected hitting-time vector. Thus the matrix
 formulation and the infinite-sampling formulation give the same expectation.
+`PDim.MarkovLaw` also proves that each entry `(P^t) S T` is the probability
+that the operational frozen state, started at `S`, equals `T` after `t`
+draws. Thus the matrix power limit is a limit of actual sampling probabilities.
 
 The Lean names `mixedPDim` and `pdimClosedForm` remain rational definitions.
 The probability bridge now proves that these values equal the corresponding
@@ -134,12 +143,15 @@ standard-tree construction.
 
 ## Dependency Order for Remaining Work
 
-1. Add the remaining multipartite profiles. Reuse the general profile and
-   polynomial functionals.
-2. Prove the remaining extremal bounds and equality cases. The strict profile
-   comparison and the mixed maximum are already available.
-3. Add disjoint unions (including infinity-valued distances and the trivial-
-   component qualification).
+1. Prove the graph recognition results needed for the general extremal bounds
+   and equality cases: singleton standard/edge resolution and mixed resolving
+   pairs characterize paths. Strict profile comparisons are already available.
+2. Prove tree extremal profiles, leaf bounds and equality cases, with the
+   specialized star/spider evaluations.
+3. Add extended distances for disconnected graphs, then the disjoint-union
+   criteria, polynomial products, and expectation bounds.
+4. Add hypercube Hamming-distance equalizer counts, the polynomial integral
+   identity, subdivision identities, and the explicit cyclic-gap/triple form.
 
 See [STATUS.md](STATUS.md) for the remaining paper-level gaps. The standard
 tree converse, terminal-branch-model construction, edge-family equality, and

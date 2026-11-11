@@ -11,7 +11,7 @@ The root Lean module imports every project proof module.
 | Automorphism obstruction, Lemma 2.2 | `Graph.Automorphism` |
 | Co-singleton standard/edge resolution and mixed maximal-neighbor criterion, Lemma 2.3 | `Graph.CoSingleton` |
 | General expectation formula, Theorem 3.1 | `PDim.GeneralClosedFormula`, `RecurrenceSolution`, `FiniteSampling`, `HittingTime`, `InfiniteSampling` |
-| Subset-lattice absorbing matrix, power convergence, and fundamental matrix, Section 2.3 | `PDim.MarkovMatrix` |
+| Subset-lattice absorbing matrix, power convergence, and fundamental matrix, Section 2.3 | `PDim.MarkovMatrix`, `PDim.MarkovLaw` (matrix entries equal actual state probabilities) |
 | Sampling without replacement, Proposition 3.3 | `PDim.WithoutReplacement` (uniform permutations and actual first hitting times) |
 | Second moments and variance, Proposition 3.5 | `PDim.SecondMoment` (actual infinite-sampling moments and variance) |
 | Standard/edge variance examples for paths, complete graphs, and odd/even cycles, Corollary 3.6 | `Graph.Variance` (actual graph-distance stopping times) |
@@ -21,6 +21,7 @@ The root Lean module imports every project proof module.
 | Complete-graph standard/edge and mixed profiles and formulas, Proposition 4.4 | `Graph.Complete`, `Graph.CoSingleton` |
 | Standard/edge cycle families, profiles, and formulas, Proposition 4.5 | `Cycle.StandardResolving`, `Cycle.GraphModel` |
 | Complete bipartite standard/edge/mixed families and formulas, bipartite part of Theorem 4.8 and Theorem 4.9 | `Graph.Bipartite` |
+| General multipartite standard families, polynomial product, elementary-symmetric formula, and edge/mixed threshold formulas, Theorems 4.8 and 4.10 | `Graph.Multipartite` (including actual hitting-time expectations) |
 | Mixed-cycle block criterion, profiles, exact formulas, and limit five, block form of Lemma 4.6 / Theorem 4.7 | `Cycle.MixedResolving`, `ShapeCounts`, `MixedPDim`, `Asymptotics`, `GraphModel` |
 | Full standard non-path tree resolving criterion, Lemma 4.11 | `Tree.StandardCriterion` |
 | Equality of standard and edge resolving families for trees of order at least three, Proposition 4.12 | `Tree.EdgeResolving` |
@@ -47,13 +48,19 @@ cycle families and formulas therefore also apply to the actual graph model.
 | Integral representation in Section 3.2 | The polynomial integral over `[0, ∞)` is not formalized; the finite coefficient functional is proved. |
 | Subdivision lemma, Lemma 4.1 | General subdivision distance identities are not formalized. |
 | Cyclic gaps/geodesic triples, geometric form of Lemma 4.6 | The equivalent block criterion is proved and used for all mixed-cycle formulas; the paper's explicit gap/triple equivalences are not separately formalized. |
-| General multipartite graphs, remaining part of Theorem 4.8 and Theorem 4.10 | Graphs with at least three parts remain; all complete bipartite cases are proved. |
 | Stars and spiders, Corollary 4.16 | Specialized graph constructions and evaluations of the general tree formulas are not formalized. |
 | Disjoint unions, Lemma 5.1 through Theorem 5.5 | Infinity-valued cross-component distances, the qualified product rule, bounds, and examples are not formalized. |
 | Standard/edge extrema, Theorem 6.2 / Proposition 6.3 | Graph-specific lower bounds and equality characterizations are not formalized. |
 | Mixed low levels, Proposition 6.5 | General resolving-pair classification and low-level counts are not formalized. |
 | Tree extrema, Theorem 6.7 | The extremal profile comparisons and path/star equality characterizations are not formalized. |
 | Hypercube profile comparison, Proposition 7.2 | The equalizer classification and its counting proof are not formalized. |
+
+For the extremal results, the main missing dependency is graph recognition:
+singleton standard/edge resolving sets and mixed resolving pairs force the
+graph to be a path. Tree extrema also need the leaf bounds with their equality
+cases and the co-two-set branch counts. Disjoint unions first need an
+extended-distance observation system, since the current graph-facing natural
+distance is intended for connected graphs.
 
 The numerical examples, order reversals, and reported exhaustive graph checks
 are not separately certified in Lean.

@@ -10,6 +10,7 @@ import ProbMetricDimProof.PDim.SamplingProbability
 import ProbMetricDimProof.PDim.HittingTime
 import ProbMetricDimProof.PDim.InfiniteSampling
 import ProbMetricDimProof.PDim.MarkovMatrix
+import ProbMetricDimProof.PDim.MarkovLaw
 import ProbMetricDimProof.PDim.WithoutReplacement
 import ProbMetricDimProof.PDim.SecondMoment
 import ProbMetricDimProof.PDim.Extremal
@@ -19,6 +20,7 @@ import ProbMetricDimProof.Graph.Automorphism
 import ProbMetricDimProof.Graph.Complete
 import ProbMetricDimProof.Graph.Path
 import ProbMetricDimProof.Graph.Bipartite
+import ProbMetricDimProof.Graph.Multipartite
 import ProbMetricDimProof.Cycle.ShapeChain
 import ProbMetricDimProof.Cycle.MixedResolving
 import ProbMetricDimProof.Cycle.ShapeCounts
