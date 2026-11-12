@@ -17,10 +17,13 @@ import ProbMetricDimProof.PDim.SecondMoment
 import ProbMetricDimProof.PDim.Extremal
 import ProbMetricDimProof.Graph.Resolving
 import ProbMetricDimProof.Graph.CoSingleton
+import ProbMetricDimProof.Graph.CoTwoEdges
+import ProbMetricDimProof.Graph.Leaves
 import ProbMetricDimProof.Graph.Automorphism
 import ProbMetricDimProof.Graph.Complete
 import ProbMetricDimProof.Graph.Path
 import ProbMetricDimProof.Graph.Bipartite
+import ProbMetricDimProof.Graph.BipartiteResolving
 import ProbMetricDimProof.Graph.Multipartite
 import ProbMetricDimProof.Cycle.ShapeChain
 import ProbMetricDimProof.Cycle.MixedResolving
@@ -41,6 +44,7 @@ import ProbMetricDimProof.Graph.Variance
 import ProbMetricDimProof.Graph.Isomorphism
 import ProbMetricDimProof.Graph.PathRecognition
 import ProbMetricDimProof.Graph.Extremal
+import ProbMetricDimProof.Graph.EdgeMaximum
 import ProbMetricDimProof.Graph.Subdivision
 import ProbMetricDimProof.Graph.ExtendedResolving
 import ProbMetricDimProof.Graph.DisjointUnion

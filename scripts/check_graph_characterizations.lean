@@ -1,0 +1,15 @@
+import ProbMetricDimProof.Graph.Leaves
+import ProbMetricDimProof.Graph.BipartiteResolving
+import ProbMetricDimProof.Graph.EdgeMaximum
+
+/-! Axiom audit for the general graph results cited in the journal manuscript. -/
+
+#print axioms ProbMetricDimProof.Graph.leaf_mem_of_mixedResolving
+#print axioms ProbMetricDimProof.Graph.leaves_subset_of_mixedResolving
+#print axioms ProbMetricDimProof.Graph.mixedPDim_ge_requiredLeaves
+#print axioms ProbMetricDimProof.Graph.integral_mixedHittingTime_ge_requiredLeaves
+#print axioms ProbMetricDimProof.Graph.edge_resolving_of_vertex_resolving_bipartite
+#print axioms ProbMetricDimProof.Graph.edge_pdim_le_vertex_of_bipartite
+#print axioms ProbMetricDimProof.Graph.edge_pair_of_coTwo_codes
+#print axioms ProbMetricDimProof.Graph.edge_cardinality_threshold_iff_neighborhood_property
+#print axioms ProbMetricDimProof.Graph.edge_pdim_eq_complete_iff_neighborhood_property

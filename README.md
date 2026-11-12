@@ -64,6 +64,16 @@ Completed Lean components:
   from an actual tree. The standard/edge tree polynomial and closed formulas
   in Theorem 4.13 no longer assume an externally supplied model.
 - A shared graph API for vertex, unordered-edge, and mixed distance systems.
+- The general compulsory-leaf theorem: every mixed resolving set of a finite
+  connected graph contains all leaves, giving the lower bound `n * harmonic ℓ`
+  for both the closed-form value and the actual expected hitting time
+  (`Graph.Leaves`).
+- Every vertex resolving set of a connected bipartite graph is edge resolving,
+  with the resulting edge/vertex expectation comparison
+  (`Graph.BipartiteResolving`).
+- Zubrilina's neighbourhood characterization of maximum edge dimension,
+  expressed as the resolving-set cardinality threshold and the equality case
+  of the edge-expectation upper bound (`Graph.CoTwoEdges`, `Graph.EdgeMaximum`).
 - Automorphism invariance of distance codes and the fixed-landmark obstruction
   to vertex, edge, and mixed resolution (Lemma 2.2).
 - Complete standard, edge, and mixed path classifications, polynomials, and

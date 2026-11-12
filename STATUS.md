@@ -35,9 +35,12 @@ statement; those distinctions are recorded below.
 | Equality of standard and edge resolving families for trees of order at least three, Proposition 4.12 | `Tree.EdgeResolving` |
 | Actual-tree terminal-branch product and standard/edge closed formulas, Theorem 4.13 | `Tree.CanonicalModel`, `StandardPDim`, `Expectations` |
 | Mixed-tree leaf criterion and expectation `n H_ℓ`, Lemma 4.14 / Theorem 4.15 | `Tree.MixedResolving`, `PDim.RequiredCoupons`, `Tree.Expectations` |
+| General compulsory-leaf statement cited before Lemma 4.14, and the lower bound `n H_ℓ` for connected graphs | `Graph.Leaves` (including actual hitting-time integral inequalities) |
+| General connected-bipartite resolving-to-edge-resolving implication cited in Proposition 4.12 | `Graph.BipartiteResolving` (also gives the expectation comparison) |
 | Mixed maximum and maximal-neighbor equality case, Proposition 6.4 | `Graph.CoSingleton`, `PDim.Extremal` |
 | Path recognition from standard/edge singletons and mixed pairs | `Graph.PathRecognition`, with isomorphism/profile transport in `Graph.Isomorphism` |
 | Standard and edge general extrema and equality cases, Theorem 6.2 / Proposition 6.3 | `Graph.Extremal` |
+| Zubrilina's neighbourhood characterization following Proposition 6.3 | `Graph.CoTwoEdges`, `Graph.EdgeMaximum` (both directions, cardinality threshold, and edge-expectation maximum) |
 | Mixed low-level profiles, Proposition 6.5 | `Graph.Extremal` |
 | Tree extrema and path/star equality cases, Theorem 6.7 | `Tree.Extremal`, `Tree.AlmostAllCoupons` |
 | Hypercube equalizers, exact half-order count, and profile crossing, Proposition 7.2 | `Hypercube.GraphModel`, `Affine`, `Words`, `Shapes`, `MixedResolving`, `Triples`, `Comparison` |
@@ -108,12 +111,13 @@ or Mathlib. Avoided reference theorems are not assumptions or custom axioms.
 | Resolving sets are determining sets (Boutin; Erwin–Harary; Cáceres et al.) | The needed automorphism obstruction is proved, including its edge extension. |
 | Uniform coupon-collector expectation, without-replacement, and variance formulas (Wild–Janson–Wagner–Laurie) | Proved for arbitrary upward-closed families. The reference's full nonuniform theory is not formalized. |
 | Tree minimal resolving-set characterization (Slater, as stated by Boutin) | The equivalent terminal-branch resolving-family criterion is proved. A separate theorem classifying minimal bases is not packaged. |
-| Every resolving set in a connected bipartite graph is edge resolving (Kelenc et al.) | The tree specialization is proved; the general bipartite theorem is not formalized here. |
+| Every resolving set in a connected bipartite graph is edge resolving (Kelenc et al.) | Proved in full for connected bipartite graphs, using two-coloring distance parity; the expectation comparison is also proved. |
+| Every leaf lies in every mixed resolving set (Kelenc et al.) | Proved for arbitrary finite connected graphs, with the prescribed-leaf coupon lower bound and actual expected-hitting-time inequalities. |
 | General branch-resolving result (Chakraborty–Foucaud–Hakanen) | The needed tree-family consequence is proved; the broader reference theorem is not formalized. |
 | Mixed resolving criterion for general unicyclic graphs (Sedlar–Škrekovski) | The cycle specialization is proved independently. The general unicyclic theorem is not formalized. |
 | Markov-chain lumpability theorem (Kemeny–Snell) | The needed uniform-draw finite-chain lumping statement is proved directly, including matrix-power and actual probability laws. An arbitrary-transition-matrix version of the general reference theorem is not separately formalized. |
 | Wald's identity used in the paper's union argument | Not formalized or used as an assumption; the union bounds are proved by a different route. |
-| Neighbourhood characterization of edge dimension n−1 (Zubrilina) | Not formalized. The edge-expectation maximum is characterized by the resolving-set cardinality threshold instead. |
+| Neighbourhood characterization of edge dimension n−1 (Zubrilina) | Both directions are proved at the resolving-family level. The neighbourhood condition is also equivalent to attaining the edge-expectation maximum. |
 | Multipartite metric/edge dimension facts (Saputro et al.; Peterin–Yero) | Stronger resolving-family criteria are proved under the manuscript's hypotheses. |
 | General twin-vertex theory (Hernando et al.) | The needed multipartite equal-code obstruction is proved; broader twin theory is not formalized. |
 | Multipartite N−r edge/mixed claims attributed to Hayat–Khan–Zhong | The manuscript disputes these claims. Lean proves the manuscript's N−1 correction, rather than assuming the disputed claims. |
@@ -152,3 +156,5 @@ There are no `sorry`, `admit`, or custom axiom declarations in project sources.
 `lake env lean scripts/check_cycle_markov.lean` additionally audits both
 mixed-cycle proofs and checks that the Markov proof does not transitively
 depend on the existing cycle expectation proofs.
+`lake env lean scripts/check_graph_characterizations.lean` audits the general
+leaf, bipartite, and edge-maximum results cited in the journal manuscript.
