@@ -1,0 +1,24 @@
+import ProbMetricDimProof.Graph.MatrixReversalExample
+import ProbMetricDimProof.Graph.MatrixG7Example
+
+/-! Axiom audit for certified tables, complete subset lists, and sample values. -/
+
+#print axioms ProbMetricDimProof.Graph.certified_vertex_dist
+#print axioms ProbMetricDimProof.Graph.certifiedEdgeEquiv
+#print axioms ProbMetricDimProof.Graph.certified_mixed_resolving_iff
+#print axioms ProbMetricDimProof.Graph.MatrixReversalExample.first_certificate
+#print axioms ProbMetricDimProof.Graph.MatrixReversalExample.second_certificate
+#print axioms ProbMetricDimProof.Graph.MatrixReversalExample.firstGraph_resolving_iff_claimed
+#print axioms ProbMetricDimProof.Graph.MatrixReversalExample.secondGraph_resolving_iff_claimed
+#print axioms ProbMetricDimProof.Graph.MatrixReversalExample.firstGraph_profile
+#print axioms ProbMetricDimProof.Graph.MatrixReversalExample.secondGraph_profile
+#print axioms ProbMetricDimProof.Graph.MatrixReversalExample.sampling_order_reversal
+#print axioms ProbMetricDimProof.Graph.MatrixG7Example.g7Certificate
+#print axioms ProbMetricDimProof.Graph.MatrixG7Example.c7Certificate
+#print axioms ProbMetricDimProof.Graph.MatrixG7Example.g7mixed_resolving_iff_claimed
+#print axioms ProbMetricDimProof.Graph.MatrixG7Example.c7mixed_resolving_iff_claimed
+#print axioms ProbMetricDimProof.Graph.MatrixG7Example.g7Graph_polynomial
+#print axioms ProbMetricDimProof.Graph.MatrixG7Example.c7Graph_polynomial
+#print axioms ProbMetricDimProof.Graph.MatrixG7Example.mixed_expectation_difference_cycleGraph
+#print axioms ProbMetricDimProof.Graph.MatrixG7Example.g7Graph_more_resolving_four_sets
+#print axioms ProbMetricDimProof.Graph.MatrixG7Example.g7Graph_fewer_resolving_triples

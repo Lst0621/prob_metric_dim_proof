@@ -53,6 +53,8 @@ statement; those distinctions are recorded below.
 | Extended-distance blockwise criterion, qualified union product, component bounds and strictness, Section 5 | `Graph.ExtendedResolving`, `Graph.DisjointUnion` |
 | Without-replacement union slowing factors and component bounds, Section 5 | `Graph.UnionWithoutReplacement` (with actual permutation-space expectations) |
 | Union counterexample and quoted numerical evaluations, Section 5 | `Graph.DisjointUnion`, `Graph.UnionExamples` |
+| Sampling-order reversal, Example 3.4 | `Graph.MatrixReversalExample` (full vertex/edge matrices, certified graph distances, complete standard resolving families, profiles and both sampling expectations) |
+| Seven-vertex mixed-profile comparison in Section 7 | `Graph.MatrixG7Example` (full G7/C7 matrices and complete mixed resolving families, both polynomials, coefficient crossing and exact difference `23/60`) |
 | Arbitrary, balanced, and star spider formulas, Corollary 4.16 | `Tree.SpiderCoupons`, `Tree.StarsSpiders`, `Tree.SpiderOrderedExpectation` (including the ordered-prefix product-and-sum formula on an actual tree) |
 
 The non-path tree hypothesis is represented by existence of a degree-at-least-
@@ -140,11 +142,15 @@ identities. Disconnected graphs use actual extended graph distances, with
 infinity between components. The union counterexample, `P3 ⊔ P3`, and
 `P6 ⊔ K6` evaluations are separately certified.
 
+Example 3.4 and the G7/C7 comparison are additionally certified by a reusable
+distance-matrix checker. It proves that the vertex entries are actual shortest-
+path distances, every edge appears exactly once, and every edge entry is the
+minimum of its endpoint distances. The claimed resolving families are checked
+on the entire vertex powerset, proving both soundness and completeness.
+
 | Manuscript item | Status |
 | --- | --- |
-| Example 3.4: sampling-order reversal for the displayed graphs | Not certified. |
 | Example 6.6: mixed profiles and expectations of P4 versus C4 | Follows from the proved general formulas; no dedicated example theorem. |
-| Seven-vertex graph G7 in Section 7: polynomial and expectation difference 23/60 | Not certified. |
 | Exhaustive connected-graph checks for orders four through nine | Not certified in Lean. |
 | Conjecture 7.1: cycles uniquely minimize the mixed expectation | Open in the manuscript and unproved in Lean; this is not an existing paper proof awaiting translation. |
 | Questions 7.3–7.6: grids, local operations, simpler tree formulas, variance extrema | Open questions rather than proved results. |
@@ -162,3 +168,6 @@ leaf, bipartite, and edge-maximum results cited in the journal manuscript.
 `lake env lean scripts/check_extremal_corollaries.lean` audits the universal-
 vertex consequence, complete-minus-an-edge examples, and without-replacement
 extrema and equality cases.
+`lake env lean scripts/check_matrix_examples.lean` audits the distance-matrix
+soundness theorem, complete claimed resolving families, and the exact
+sampling-reversal and G7/C7 results.

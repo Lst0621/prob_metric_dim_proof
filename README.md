@@ -84,6 +84,13 @@ Completed Lean components:
   `2 - 2/n ≤ pdim_wo(G) ≤ n - 1`, with equality exactly for paths and complete
   graphs, including actual permutation-space expectations
   (`Graph.WithoutReplacementExtremal`).
+- Certified finite vertex/edge distance matrices: finite adjacency checks prove
+  shortest-path distances, exact edge enumeration, and equality between table
+  row separation and actual graph resolution (`Graph.DistanceMatrix`).
+- Hardcoded matrices and complete resolving-subset lists for Example 3.4's
+  sampling-order reversal and Section 7's G7/C7 comparison, including the exact
+  profiles, polynomials, and expectation values (`Graph.MatrixReversalExample`,
+  `Graph.MatrixG7Example`).
 - Automorphism invariance of distance codes and the fixed-landmark obstruction
   to vertex, edge, and mixed resolution (Lemma 2.2).
 - Complete standard, edge, and mixed path classifications, polynomials, and
@@ -175,6 +182,21 @@ Run `lake env lean scripts/check_cycle_markov.lean` to inspect the axioms of
 both proofs and verify that the new formulas do not transitively depend on
 the old cycle expectation proofs.
 
+## Certified matrix examples
+
+`Graph.DistanceMatrix` checks connected finite graphs using an object-by-vertex
+table: the vertex rows come first, followed by one row per unordered edge.
+Its finite certificate proves the vertex distances, complete and unique edge
+enumeration, and every edge-distance entry. The soundness theorem then
+identifies table row separation with actual graph resolution.
+
+The literal data and complete subset lists are in
+`Graph.MatrixReversalExample` (Example 3.4, matrices 11×6 and 13×6) and
+`Graph.MatrixG7Example` (Section 7, matrices 16×7 and 14×7). Subset lists use
+integer masks whose bit `i` selects vertex `i`. Kernel computation checks both
+the validity of the matrices and the soundness and completeness of the lists.
+Run `lake env lean scripts/check_matrix_examples.lean` for the axiom audit.
+
 ## Standard Tree Status
 
 The standard tree resolving-set characterization is proved in
@@ -197,9 +219,10 @@ standard-tree construction.
 
 ## Remaining scope
 
-The five requested theorem groups are proved. The reported exhaustive graph
-enumerations and some illustrative numerical examples outside Section 5
-are not separately certified.
+The five requested theorem groups are proved. The sampling-order reversal and
+G7/C7 comparison are also certified using literal distance matrices and complete
+resolving-subset lists. Reported exhaustive graph enumerations are not certified;
+the remaining illustrative scope is recorded in `STATUS.md`.
 
 See [STATUS.md](STATUS.md) for theorem coverage and the remaining computational scope. The standard
 tree converse, terminal-branch-model construction, edge-family equality, and
@@ -208,8 +231,8 @@ infinite-sampling probability bridge are all proved.
 Conjecture 7.1 is still open in the manuscript: it asserts that cycles uniquely
 minimize the mixed expectation among connected graphs of fixed order at least
 four. The paper reports finite exhaustive checks, not a proof for every order.
-Proposition 7.2, the hypercube profile comparison, does have a proof and is a
-separate possible formalization target.
+Proposition 7.2, the hypercube profile comparison, is formalized in the
+`Hypercube` modules.
 
 ## Verification
 

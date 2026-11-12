@@ -53,6 +53,11 @@ import ProbMetricDimProof.Graph.ExtendedResolving
 import ProbMetricDimProof.Graph.DisjointUnion
 import ProbMetricDimProof.Graph.UnionWithoutReplacement
 import ProbMetricDimProof.Graph.UnionExamples
+import ProbMetricDimProof.Graph.MatrixData
+import ProbMetricDimProof.Graph.MatrixObjects
+import ProbMetricDimProof.Graph.DistanceMatrix
+import ProbMetricDimProof.Graph.MatrixReversalExample
+import ProbMetricDimProof.Graph.MatrixG7Example
 import ProbMetricDimProof.PDim.PolynomialIntegral
 import ProbMetricDimProof.Hypercube.GraphModel
 import ProbMetricDimProof.Hypercube.Affine
