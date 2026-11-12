@@ -44,6 +44,9 @@ Completed Lean components:
   (Proposition 4.5). The cycle coordinate distances and edge indices are
   identified with Mathlib's actual `cycleGraph` (`Cycle.GraphModel`).
 - The mixed-cycle limit `5` as the order tends to infinity.
+- The uniform mixed-cycle bound `pdim_m(C_n) ≤ 11/2` for `n ≥ 3` used in
+  Example 6.6, including actual graph and i.i.d. expectation statements
+  (`Cycle.Bounds`). Even cycles satisfy the stronger bound `pdim_m(C_n) < 5`.
 - A separate proof of the mixed-cycle formulas following the paper's Markov
   argument: shortest-arc endpoints, exact span-class transitions, the even
   singleton/antipodal exceptions, the lumped transition matrices and their
@@ -197,6 +200,9 @@ integer masks whose bit `i` selects vertex `i`. Kernel computation checks both
 the validity of the matrices and the soundness and completeness of the lists.
 Run `lake env lean scripts/check_matrix_examples.lean` for the axiom audit.
 
+Example 6.6's general `11/2` cycle bound is proved in Lean; run
+`lake env lean scripts/check_cycle_bounds.lean` for its axiom audit.
+
 ## Standard Tree Status
 
 The standard tree resolving-set characterization is proved in
@@ -221,8 +227,9 @@ standard-tree construction.
 
 The five requested theorem groups are proved. The sampling-order reversal and
 G7/C7 comparison are also certified using literal distance matrices and complete
-resolving-subset lists. Reported exhaustive graph enumerations are not certified;
-the remaining illustrative scope is recorded in `STATUS.md`.
+resolving-subset lists. Example 6.6's uniform cycle bound is also proved in Lean.
+Reported exhaustive graph enumerations are not certified in Lean; their scope
+is recorded in `STATUS.md`.
 
 See [STATUS.md](STATUS.md) for theorem coverage and the remaining computational scope. The standard
 tree converse, terminal-branch-model construction, edge-family equality, and

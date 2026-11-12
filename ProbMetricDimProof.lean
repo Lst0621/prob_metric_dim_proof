@@ -33,6 +33,7 @@ import ProbMetricDimProof.Cycle.MixedPDim
 import ProbMetricDimProof.Cycle.Asymptotics
 import ProbMetricDimProof.Cycle.StandardResolving
 import ProbMetricDimProof.Cycle.GraphModel
+import ProbMetricDimProof.Cycle.Bounds
 import ProbMetricDimProof.Cycle.SpanGeometry
 import ProbMetricDimProof.Cycle.SpanTransitionCounts
 import ProbMetricDimProof.Cycle.SpanTransitions

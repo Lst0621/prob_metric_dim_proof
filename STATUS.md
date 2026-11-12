@@ -30,6 +30,7 @@ statement; those distinctions are recorded below.
 | Complete bipartite standard/edge/mixed families and formulas, bipartite part of Theorem 4.8 and Theorem 4.9 | `Graph.Bipartite` |
 | General multipartite standard families, polynomial product, elementary-symmetric formula, and edge/mixed threshold formulas, Theorems 4.8 and 4.10 | `Graph.Multipartite` (including actual hitting-time expectations) |
 | Mixed-cycle block criterion, profiles, exact formulas, and limit five, block form of Lemma 4.6 / Theorem 4.7 | `Cycle.MixedResolving`, `ShapeCounts`, `MixedPDim`, `Asymptotics`, `GraphModel` |
+| Uniform mixed-cycle upper bound `11/2` in Example 6.6 | `Cycle.Bounds` (all orders at least three, actual cycle graphs and i.i.d. expected hitting times; even cycles have value strictly below five) |
 | Independent span-state Markov proof of Theorem 4.7, with exact transition counts and actual quotient-chain probabilities | `Cycle.SpanGeometry`, `SpanTransitions`, `SpanTransitionCounts`, `OppositeTransitions`, `MarkovAlgebra`, `MarkovPotentials`, `MarkovProof`, `MarkovLumping`, and `PDim.Lumping` |
 | Full standard non-path tree resolving criterion, Lemma 4.11 | `Tree.StandardCriterion` |
 | Equality of standard and edge resolving families for trees of order at least three, Proposition 4.12 | `Tree.EdgeResolving` |
@@ -133,7 +134,7 @@ or Mathlib. Avoided reference theorems are not assumptions or custom axioms.
 Historical, application, and survey citations do not introduce additional
 specific theorem claims audited by this table.
 
-## Remaining examples, consequences, and open problems
+## Numerical examples and remaining computational scope
 
 All five requested theorem groups are now proved: general extrema and graph
 recognition; tree extrema and spider formulas; disjoint unions; the hypercube
@@ -150,7 +151,8 @@ on the entire vertex powerset, proving both soundness and completeness.
 
 | Manuscript item | Status |
 | --- | --- |
-| Example 6.6: mixed profiles and expectations of P4 versus C4 | Follows from the proved general formulas; no dedicated example theorem. |
+| Example 6.6: mixed profiles and expectations of P4 versus C4 | Direct numerical specialization of the proved path and cycle formulas. |
+| Example 6.6: `pdim_m(C_n) ≤ 11/2` for every `n ≥ 3` | Proved in Lean, including actual expected hitting times. |
 | Exhaustive connected-graph checks for orders four through nine | Not certified in Lean. |
 | Conjecture 7.1: cycles uniquely minimize the mixed expectation | Open in the manuscript and unproved in Lean; this is not an existing paper proof awaiting translation. |
 | Questions 7.3–7.6: grids, local operations, simpler tree formulas, variance extrema | Open questions rather than proved results. |
@@ -171,3 +173,5 @@ extrema and equality cases.
 `lake env lean scripts/check_matrix_examples.lean` audits the distance-matrix
 soundness theorem, complete claimed resolving families, and the exact
 sampling-reversal and G7/C7 results.
+`lake env lean scripts/check_cycle_bounds.lean` audits the uniform mixed-cycle
+bound.
