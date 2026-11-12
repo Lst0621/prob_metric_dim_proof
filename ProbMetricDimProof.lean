@@ -17,6 +17,7 @@ import ProbMetricDimProof.PDim.SecondMoment
 import ProbMetricDimProof.PDim.Extremal
 import ProbMetricDimProof.Graph.Resolving
 import ProbMetricDimProof.Graph.CoSingleton
+import ProbMetricDimProof.Graph.UniversalVertices
 import ProbMetricDimProof.Graph.CoTwoEdges
 import ProbMetricDimProof.Graph.Leaves
 import ProbMetricDimProof.Graph.Automorphism
@@ -45,6 +46,8 @@ import ProbMetricDimProof.Graph.Isomorphism
 import ProbMetricDimProof.Graph.PathRecognition
 import ProbMetricDimProof.Graph.Extremal
 import ProbMetricDimProof.Graph.EdgeMaximum
+import ProbMetricDimProof.Graph.CompleteMinusEdge
+import ProbMetricDimProof.Graph.WithoutReplacementExtremal
 import ProbMetricDimProof.Graph.Subdivision
 import ProbMetricDimProof.Graph.ExtendedResolving
 import ProbMetricDimProof.Graph.DisjointUnion

@@ -38,8 +38,11 @@ statement; those distinctions are recorded below.
 | General compulsory-leaf statement cited before Lemma 4.14, and the lower bound `n H_ℓ` for connected graphs | `Graph.Leaves` (including actual hitting-time integral inequalities) |
 | General connected-bipartite resolving-to-edge-resolving implication cited in Proposition 4.12 | `Graph.BipartiteResolving` (also gives the expectation comparison) |
 | Mixed maximum and maximal-neighbor equality case, Proposition 6.4 | `Graph.CoSingleton`, `PDim.Extremal` |
+| Two universal vertices imply the mixed maximum, final clause of Proposition 6.4 | `Graph.UniversalVertices` (entire resolving family and actual hitting-time expectation) |
+| Complete graph minus one edge attains the edge and mixed maxima, following Proposition 6.3 / in Proposition 6.4 | `Graph.CompleteMinusEdge` (actual deleted-edge graph, both resolving families and expected hitting times) |
 | Path recognition from standard/edge singletons and mixed pairs | `Graph.PathRecognition`, with isomorphism/profile transport in `Graph.Isomorphism` |
 | Standard and edge general extrema and equality cases, Theorem 6.2 / Proposition 6.3 | `Graph.Extremal` |
+| Standard without-replacement extrema and equality cases following Theorem 6.2 | `Graph.WithoutReplacementExtremal` (explicit values, uniform-permutation mean and integral statements) |
 | Zubrilina's neighbourhood characterization following Proposition 6.3 | `Graph.CoTwoEdges`, `Graph.EdgeMaximum` (both directions, cardinality threshold, and edge-expectation maximum) |
 | Mixed low-level profiles, Proposition 6.5 | `Graph.Extremal` |
 | Tree extrema and path/star equality cases, Theorem 6.7 | `Tree.Extremal`, `Tree.AlmostAllCoupons` |
@@ -141,8 +144,6 @@ infinity between components. The union counterexample, `P3 ⊔ P3`, and
 | --- | --- |
 | Example 3.4: sampling-order reversal for the displayed graphs | Not certified. |
 | Example 6.6: mixed profiles and expectations of P4 versus C4 | Follows from the proved general formulas; no dedicated example theorem. |
-| Without-replacement standard extrema and equality cases following Theorem 6.2 | The general formula and strict comparison tools are proved; this graph-specific corollary is not separately instantiated. |
-| K_n minus an edge as an edge/mixed maximizer; two universal vertices as a sufficient condition for the mixed maximum | Not separately instantiated. The general maximal-neighbour criterion is proved. |
 | Seven-vertex graph G7 in Section 7: polynomial and expectation difference 23/60 | Not certified. |
 | Exhaustive connected-graph checks for orders four through nine | Not certified in Lean. |
 | Conjecture 7.1: cycles uniquely minimize the mixed expectation | Open in the manuscript and unproved in Lean; this is not an existing paper proof awaiting translation. |
@@ -158,3 +159,6 @@ mixed-cycle proofs and checks that the Markov proof does not transitively
 depend on the existing cycle expectation proofs.
 `lake env lean scripts/check_graph_characterizations.lean` audits the general
 leaf, bipartite, and edge-maximum results cited in the journal manuscript.
+`lake env lean scripts/check_extremal_corollaries.lean` audits the universal-
+vertex consequence, complete-minus-an-edge examples, and without-replacement
+extrema and equality cases.

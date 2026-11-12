@@ -74,6 +74,16 @@ Completed Lean components:
 - Zubrilina's neighbourhood characterization of maximum edge dimension,
   expressed as the resolving-set cardinality threshold and the equality case
   of the edge-expectation upper bound (`Graph.CoTwoEdges`, `Graph.EdgeMaximum`).
+- The universal-vertex consequence in Proposition 6.4: two universal vertices
+  force mixed resolution to collect all vertices, with expectation `n H_n`
+  (`Graph.UniversalVertices`).
+- The complete graph with one edge deleted, of order at least four, attains
+  both the edge and mixed maxima. Its resolving-family characterizations
+  and actual expected hitting times are proved (`Graph.CompleteMinusEdge`).
+- The standard without-replacement extrema following Theorem 6.2:
+  `2 - 2/n ≤ pdim_wo(G) ≤ n - 1`, with equality exactly for paths and complete
+  graphs, including actual permutation-space expectations
+  (`Graph.WithoutReplacementExtremal`).
 - Automorphism invariance of distance codes and the fixed-landmark obstruction
   to vertex, edge, and mixed resolution (Lemma 2.2).
 - Complete standard, edge, and mixed path classifications, polynomials, and
