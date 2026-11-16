@@ -5,11 +5,11 @@ import ProbMetricDimProof.Graph.WithoutReplacementExtremal
 /-! Axiom audit of the terminal extremal consequences in the journal. -/
 
 #print axioms ProbMetricDimProof.Graph.mixed_resolving_iff_full_of_two_universal
-#print axioms ProbMetricDimProof.Graph.mixedPDim_eq_couponCollector_of_two_universal
+#print axioms ProbMetricDimProof.Graph.mixedPDimClosedForm_eq_couponCollector_of_two_universal
 #print axioms ProbMetricDimProof.Graph.integral_mixedHittingTime_of_two_universal
 #print axioms ProbMetricDimProof.Graph.completeMinusEdge_ne_top
 #print axioms ProbMetricDimProof.Graph.edge_pdim_completeMinusEdge
-#print axioms ProbMetricDimProof.Graph.mixedPDim_completeMinusEdge
+#print axioms ProbMetricDimProof.Graph.mixedPDimClosedForm_completeMinusEdge
 #print axioms ProbMetricDimProof.Graph.edge_resolving_completeMinusEdge_iff_card
 #print axioms ProbMetricDimProof.Graph.mixed_resolving_completeMinusEdge_iff_full
 #print axioms ProbMetricDimProof.Graph.integral_edgeHittingTime_completeMinusEdge

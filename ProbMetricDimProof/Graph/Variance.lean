@@ -2,7 +2,6 @@ import ProbMetricDimProof.PDim.SecondMoment
 import ProbMetricDimProof.Graph.Path
 import ProbMetricDimProof.Graph.Complete
 import ProbMetricDimProof.Cycle.StandardResolving
-import ProbMetricDimProof.Cycle.GraphModel
 import Mathlib.Data.Nat.Choose.Cast
 
 /-!
@@ -241,11 +240,11 @@ theorem completeGraph_edge_variance_profile (hn : 3 ≤ Fintype.card V) :
   exact completeGraph_vertex_variance_profile hn
 
 theorem odd_cycle_vertex_variance_profile {k : Nat} (hk : 1 ≤ k) :
-    secondMomentClosedForm (Fin (2*k+1)) (Cycle.vertexSystem (2*k+1)).Resolving -
-        pdimClosedForm (Fin (2*k+1)) (Cycle.vertexSystem (2*k+1)).Resolving ^ 2 =
+    secondMomentClosedForm (Fin (2*k+1)) (vertexSystem (cycleGraph (2*k+1))).Resolving -
+        pdimClosedForm (Fin (2*k+1)) (vertexSystem (cycleGraph (2*k+1))).Resolving ^ 2 =
       ((2*k+1 : Nat) : Rat) / (4 * (k : Rat) ^ 2) := by
   have hsecond := secondMomentClosedForm_two_levels (V := Fin (2*k+1))
-    (by simp; omega) (Cycle.vertexSystem (2*k+1)).Resolving (2*k+1)
+    (by simp; omega) (vertexSystem (cycleGraph (2*k+1))).Resolving (2*k+1)
     (by simp [Cycle.odd_vertex_nonResolvingCount hk])
     (by simp [Cycle.odd_vertex_nonResolvingCount hk])
     (by intro j hj; simp [Cycle.odd_vertex_nonResolvingCount hk, show j ≠ 0 by omega,
@@ -258,11 +257,11 @@ theorem odd_cycle_vertex_variance_profile {k : Nat} (hk : 1 ≤ k) :
   ring
 
 theorem even_cycle_vertex_variance_profile {k : Nat} (hk : 2 ≤ k) :
-    secondMomentClosedForm (Fin (2*k)) (Cycle.vertexSystem (2*k)).Resolving -
-        pdimClosedForm (Fin (2*k)) (Cycle.vertexSystem (2*k)).Resolving ^ 2 =
+    secondMomentClosedForm (Fin (2*k)) (vertexSystem (cycleGraph (2*k))).Resolving -
+        pdimClosedForm (Fin (2*k)) (vertexSystem (cycleGraph (2*k))).Resolving ^ 2 =
       (k : Rat) / ((k : Rat) - 1) ^ 2 := by
   have hsecond := secondMomentClosedForm_three_levels (V := Fin (2*k))
-    (by simp; omega) (Cycle.vertexSystem (2*k)).Resolving (2*k) k
+    (by simp; omega) (vertexSystem (cycleGraph (2*k))).Resolving (2*k) k
     (by simp [Cycle.even_vertex_nonResolvingCount hk])
     (by simp [Cycle.even_vertex_nonResolvingCount hk])
     (by simp [Cycle.even_vertex_nonResolvingCount hk])
@@ -281,16 +280,16 @@ theorem even_cycle_vertex_variance_profile {k : Nat} (hk : 2 ≤ k) :
   ring
 
 theorem odd_cycle_edge_variance_profile {k : Nat} (hk : 1 ≤ k) :
-    secondMomentClosedForm (Fin (2*k+1)) (Cycle.edgeSystem (2*k+1) (Cycle.odd_len_pos k)).Resolving -
-        pdimClosedForm (Fin (2*k+1)) (Cycle.edgeSystem (2*k+1) (Cycle.odd_len_pos k)).Resolving ^ 2 =
+    secondMomentClosedForm (Fin (2*k+1)) (edgeSystem (cycleGraph (2*k+1))).Resolving -
+        pdimClosedForm (Fin (2*k+1)) (edgeSystem (cycleGraph (2*k+1))).Resolving ^ 2 =
       ((2*k+1 : Nat) : Rat) / (4 * (k : Rat) ^ 2) := by
   rw [secondMomentClosedForm_congr (Cycle.edgeResolving_iff_vertexResolving (by omega)),
     pdimClosedForm_congr (Cycle.edgeResolving_iff_vertexResolving (by omega))]
   exact odd_cycle_vertex_variance_profile hk
 
 theorem even_cycle_edge_variance_profile {k : Nat} (hk : 2 ≤ k) :
-    secondMomentClosedForm (Fin (2*k)) (Cycle.edgeSystem (2*k) (Cycle.even_len_pos hk)).Resolving -
-        pdimClosedForm (Fin (2*k)) (Cycle.edgeSystem (2*k) (Cycle.even_len_pos hk)).Resolving ^ 2 =
+    secondMomentClosedForm (Fin (2*k)) (edgeSystem (cycleGraph (2*k))).Resolving -
+        pdimClosedForm (Fin (2*k)) (edgeSystem (cycleGraph (2*k))).Resolving ^ 2 =
       (k : Rat) / ((k : Rat) - 1) ^ 2 := by
   rw [secondMomentClosedForm_congr (Cycle.edgeResolving_iff_vertexResolving (by omega)),
     pdimClosedForm_congr (Cycle.edgeResolving_iff_vertexResolving (by omega))]
@@ -363,8 +362,6 @@ theorem variance_odd_cycleGraph_vertex {k : Nat} (hk : 1 ≤ k)
   haveI : Nonempty (Fin (2*k+1)) := ⟨⟨0, by omega⟩⟩
   rw [variance_hittingTime_eq_profile _ (ResolverSystem.resolving_upwardClosed _)
     (full_vertex_resolving _ ⟨cycleGraph_preconnected⟩)]
-  rw [secondMomentClosedForm_congr (Cycle.vertex_resolving_cycleGraph_iff (by omega)),
-    pdimClosedForm_congr (Cycle.vertex_resolving_cycleGraph_iff (by omega))]
   have h := congrArg (fun q : Rat => (q : Real)) (odd_cycle_vertex_variance_profile hk)
   simpa using h
 
@@ -379,8 +376,6 @@ theorem variance_even_cycleGraph_vertex {k : Nat} (hk : 2 ≤ k)
   haveI : Nonempty (Fin (2*k)) := ⟨⟨0, by omega⟩⟩
   rw [variance_hittingTime_eq_profile _ (ResolverSystem.resolving_upwardClosed _)
     (full_vertex_resolving _ ⟨cycleGraph_preconnected⟩)]
-  rw [secondMomentClosedForm_congr (Cycle.vertex_resolving_cycleGraph_iff (by omega)),
-    pdimClosedForm_congr (Cycle.vertex_resolving_cycleGraph_iff (by omega))]
   have h := congrArg (fun q : Rat => (q : Real)) (even_cycle_vertex_variance_profile hk)
   simpa using h
 
@@ -395,8 +390,6 @@ theorem variance_odd_cycleGraph_edge {k : Nat} (hk : 1 ≤ k)
   haveI : Nonempty (Fin (2*k+1)) := ⟨⟨0, by omega⟩⟩
   rw [variance_hittingTime_eq_profile _ (ResolverSystem.resolving_upwardClosed _)
     (full_edge_resolving _ ⟨cycleGraph_preconnected⟩)]
-  rw [secondMomentClosedForm_congr (Cycle.edge_resolving_cycleGraph_iff (by omega)),
-    pdimClosedForm_congr (Cycle.edge_resolving_cycleGraph_iff (by omega))]
   have h := congrArg (fun q : Rat => (q : Real)) (odd_cycle_edge_variance_profile hk)
   simpa using h
 
@@ -411,8 +404,6 @@ theorem variance_even_cycleGraph_edge {k : Nat} (hk : 2 ≤ k)
   haveI : Nonempty (Fin (2*k)) := ⟨⟨0, by omega⟩⟩
   rw [variance_hittingTime_eq_profile _ (ResolverSystem.resolving_upwardClosed _)
     (full_edge_resolving _ ⟨cycleGraph_preconnected⟩)]
-  rw [secondMomentClosedForm_congr (Cycle.edge_resolving_cycleGraph_iff (by omega)),
-    pdimClosedForm_congr (Cycle.edge_resolving_cycleGraph_iff (by omega))]
   have h := congrArg (fun q : Rat => (q : Real)) (even_cycle_edge_variance_profile hk)
   simpa using h
 

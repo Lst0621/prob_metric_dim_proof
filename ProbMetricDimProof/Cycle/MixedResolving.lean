@@ -317,9 +317,19 @@ theorem even_shift_antipode_next_dist {k a : Nat} (hk : 2 ≤ k) :
   rw [hsub]
   exact min_eq_right (by omega)
 
-/-- The mixed distance system for `C_n`.  Vertices and edges are both indexed by
-`Fin n`; edge `i` is the edge from `i` to `i+1`. -/
-def mixedSystem (n : Nat) (hn : 0 < n) :
+/-- Internal coordinate form of the vertex system of `cycleGraph n`; the two have the
+same resolving sets for `n ≥ 3` (`Cycle.vertex_resolving_cycleGraph_iff`). -/
+def coordVertexSystem (n : Nat) : ResolverSystem (Fin n) (Fin n) := ⟨dist⟩
+
+/-- Internal coordinate form of the edge system of `cycleGraph n`, with edge `e`
+joining `e` to `e+1` (`Cycle.edge_resolving_cycleGraph_iff`). -/
+def coordEdgeSystem (n : Nat) (hn : 0 < n) : ResolverSystem (Fin n) (Fin n) :=
+  ⟨edgeDist hn⟩
+
+/-- Internal coordinate form of the mixed system of `cycleGraph n`.  Vertices and edges
+are both indexed by `Fin n`; edge `i` is the edge from `i` to `i+1`
+(`Cycle.mixed_resolving_cycleGraph_iff`). -/
+def coordMixedSystem (n : Nat) (hn : 0 < n) :
     ResolverSystem (Fin n) (ResolverSystem.MixedObj (Fin n) (Fin n)) :=
   ResolverSystem.mixedSystem (Fin n) (Fin n)
     (fun s v => dist s v)
@@ -671,7 +681,7 @@ theorem vertex_eqdist_midpoint_cw
 theorem vertex_pair_separated_of_card_ge_three
     {n : Nat} (hn : 0 < n) {S : Finset (Fin n)} (hS : 3 ≤ S.card)
     {x y : Fin n} (hxy : x ≠ y) :
-    ResolverSystem.Separates (mixedSystem n hn) S
+    ResolverSystem.Separates (coordMixedSystem n hn) S
       (ResolverSystem.MixedObj.vertex x) (ResolverSystem.MixedObj.vertex y) := by
   classical
   let d := cwDist x y
@@ -857,7 +867,7 @@ theorem dist_double_edgeMid_eq {n : Nat} (hn : 0 < n) (hn2 : 1 < n)
 theorem edge_pair_separated_of_card_ge_three
     {n : Nat} (hn : 0 < n) (hn2 : 1 < n)
     {S : Finset (Fin n)} (hS : 3 ≤ S.card) {x y : Fin n} (hxy : x ≠ y) :
-    ResolverSystem.Separates (mixedSystem n hn) S
+    ResolverSystem.Separates (coordMixedSystem n hn) S
       (ResolverSystem.MixedObj.edge x) (ResolverSystem.MixedObj.edge y) := by
   classical
   let S2 : Finset (Fin (2 * n)) := S.image (doubleVertex hn)
@@ -1003,7 +1013,7 @@ theorem vertex_edge_nonincident_separated_of_card_ge_three
     {S : Finset (Fin n)} (hS : 3 ≤ S.card) {v e : Fin n}
     (hve : v ≠ e)
     (hprev : e ≠ ⟨(v.val + (n - 1)) % n, Nat.mod_lt _ hn⟩) :
-    ResolverSystem.Separates (mixedSystem n hn) S
+    ResolverSystem.Separates (coordMixedSystem n hn) S
       (ResolverSystem.MixedObj.vertex v) (ResolverSystem.MixedObj.edge e) := by
   classical
   let d := cwDist v e
@@ -1034,7 +1044,7 @@ theorem vertex_edge_nonincident_separated_of_card_ge_three
 
 theorem singleton_not_mixedResolving_of_pos
     {n : Nat} (hn : 0 < n) (x : Fin n) :
-    ¬ (mixedSystem n hn).Resolving ({x} : Finset (Fin n)) := by
+    ¬ (coordMixedSystem n hn).Resolving ({x} : Finset (Fin n)) := by
   intro hres
   have hneq :
       ResolverSystem.MixedObj.vertex x ≠ ResolverSystem.MixedObj.edge x := by
@@ -1044,11 +1054,11 @@ theorem singleton_not_mixedResolving_of_pos
   have hsx : s = x := by
     simpa using hs
   subst s
-  simp [mixedSystem, ResolverSystem.mixedSystem, dist_self, edgeDist_self] at hdist
+  simp [coordMixedSystem, ResolverSystem.mixedSystem, dist_self, edgeDist_self] at hdist
 
 theorem singleton_not_mixedResolving
     {n : Nat} (hn : 3 ≤ n) (x : Fin n) :
-    ¬ (mixedSystem n (Nat.lt_of_lt_of_le (by decide : 0 < 3) hn)).Resolving
+    ¬ (coordMixedSystem n (Nat.lt_of_lt_of_le (by decide : 0 < 3) hn)).Resolving
       ({x} : Finset (Fin n)) := by
   exact singleton_not_mixedResolving_of_pos
     (Nat.lt_of_lt_of_le (by decide : 0 < 3) hn) x
@@ -1056,7 +1066,7 @@ theorem singleton_not_mixedResolving
 theorem odd_zero_block_not_mixedResolving
     {k : Nat} (hk : 1 ≤ k) {S : Finset (Fin (2 * k + 1))}
     (hS : S ⊆ block (2 * k + 1) (odd_len_pos k) ⟨0, odd_len_pos k⟩ (k + 1)) :
-    ¬ ((mixedSystem (2 * k + 1) (odd_len_pos k)).Resolving S) := by
+    ¬ ((coordMixedSystem (2 * k + 1) (odd_len_pos k)).Resolving S) := by
   intro hres
   let v : ResolverSystem.MixedObj (Fin (2 * k + 1)) (Fin (2 * k + 1)) :=
     ResolverSystem.MixedObj.vertex ⟨k, by omega⟩
@@ -1071,15 +1081,15 @@ theorem odd_zero_block_not_mixedResolving
   subst s
   have hmodt : t % (2 * k + 1) = t := Nat.mod_eq_of_lt (by omega)
   have hmodkp1 : (k + 1) % (2 * k + 1) = k + 1 := Nat.mod_eq_of_lt (by omega)
-  simp [mixedSystem, ResolverSystem.mixedSystem, v, e, edgeDist, hmodt, hmodkp1] at hdist
+  simp [coordMixedSystem, ResolverSystem.mixedSystem, v, e, edgeDist, hmodt, hmodkp1] at hdist
   exact (not_lt_of_ge (odd_endpoint_le_next (k := k) (t := t) hk ht)) hdist
 
 theorem odd_zero_boundary_eq_of_mem_block
     {k : Nat} (hk : 1 ≤ k) {s : Fin (2 * k + 1)}
     (hs : s ∈ block (2 * k + 1) (odd_len_pos k) ⟨0, odd_len_pos k⟩ (k + 1)) :
-    (mixedSystem (2 * k + 1) (odd_len_pos k)).dist s
+    (coordMixedSystem (2 * k + 1) (odd_len_pos k)).dist s
         (ResolverSystem.MixedObj.vertex ⟨k, by omega⟩) =
-      (mixedSystem (2 * k + 1) (odd_len_pos k)).dist s
+      (coordMixedSystem (2 * k + 1) (odd_len_pos k)).dist s
         (ResolverSystem.MixedObj.edge ⟨k, by omega⟩) := by
   rcases s with ⟨t, htN⟩
   have ht : t < k + 1 := by
@@ -1096,9 +1106,9 @@ theorem odd_zero_boundary_eq_of_mem_block
 theorem odd_zero_boundary_ne_of_not_mem_block
     {k : Nat} (hk : 1 ≤ k) {s : Fin (2 * k + 1)}
     (hs : s ∉ block (2 * k + 1) (odd_len_pos k) ⟨0, odd_len_pos k⟩ (k + 1)) :
-    (mixedSystem (2 * k + 1) (odd_len_pos k)).dist s
+    (coordMixedSystem (2 * k + 1) (odd_len_pos k)).dist s
         (ResolverSystem.MixedObj.vertex ⟨k, by omega⟩) ≠
-      (mixedSystem (2 * k + 1) (odd_len_pos k)).dist s
+      (coordMixedSystem (2 * k + 1) (odd_len_pos k)).dist s
         (ResolverSystem.MixedObj.edge ⟨k, by omega⟩) := by
   rcases s with ⟨t, htN⟩
   have htge : k + 1 ≤ t := by
@@ -1127,10 +1137,10 @@ theorem odd_zero_boundary_ne_of_not_mem_block
 theorem odd_shift_boundary_ne_of_not_mem_block
     {k : Nat} (_hk : 1 ≤ k) {a s : Fin (2 * k + 1)}
     (hs : s ∉ block (2 * k + 1) (odd_len_pos k) a (k + 1)) :
-    (mixedSystem (2 * k + 1) (odd_len_pos k)).dist s
+    (coordMixedSystem (2 * k + 1) (odd_len_pos k)).dist s
         (ResolverSystem.MixedObj.vertex
           ⟨(a.val + k) % (2 * k + 1), Nat.mod_lt _ (odd_len_pos k)⟩) ≠
-      (mixedSystem (2 * k + 1) (odd_len_pos k)).dist s
+      (coordMixedSystem (2 * k + 1) (odd_len_pos k)).dist s
         (ResolverSystem.MixedObj.edge
           ⟨(a.val + k) % (2 * k + 1), Nat.mod_lt _ (odd_len_pos k)⟩) := by
   let t := cwDist a s
@@ -1178,7 +1188,7 @@ theorem odd_shift_boundary_ne_of_not_mem_block
 theorem even_zero_block_not_mixedResolving
     {k : Nat} (hk : 2 ≤ k) {S : Finset (Fin (2 * k))}
     (hS : S ⊆ block (2 * k) (even_len_pos hk) ⟨0, even_len_pos hk⟩ k) :
-    ¬ ((mixedSystem (2 * k) (even_len_pos hk)).Resolving S) := by
+    ¬ ((coordMixedSystem (2 * k) (even_len_pos hk)).Resolving S) := by
   intro hres
   let v : ResolverSystem.MixedObj (Fin (2 * k)) (Fin (2 * k)) :=
     ResolverSystem.MixedObj.vertex ⟨k - 1, by omega⟩
@@ -1194,17 +1204,17 @@ theorem even_zero_block_not_mixedResolving
   have hmodt : t % (2 * k) = t := Nat.mod_eq_of_lt (by omega)
   have hprevsucc : k - 1 + 1 = k := by omega
   have hmodk : k % (2 * k) = k := Nat.mod_eq_of_lt (by omega)
-  simp [mixedSystem, ResolverSystem.mixedSystem, v, e, edgeDist, hmodt, hprevsucc, hmodk]
+  simp [coordMixedSystem, ResolverSystem.mixedSystem, v, e, edgeDist, hmodt, hprevsucc, hmodk]
     at hdist
   exact (not_lt_of_ge (even_endpoint_le_next (k := k) (t := t) hk ht)) hdist
 
 theorem even_shift_boundary_ne_of_not_mem_block
     {k : Nat} (hk : 2 ≤ k) {a s : Fin (2 * k)}
     (hs : s ∉ block (2 * k) (even_len_pos hk) a k) :
-    (mixedSystem (2 * k) (even_len_pos hk)).dist s
+    (coordMixedSystem (2 * k) (even_len_pos hk)).dist s
         (ResolverSystem.MixedObj.vertex
           ⟨(a.val + (k - 1)) % (2 * k), Nat.mod_lt _ (even_len_pos hk)⟩) ≠
-      (mixedSystem (2 * k) (even_len_pos hk)).dist s
+      (coordMixedSystem (2 * k) (even_len_pos hk)).dist s
         (ResolverSystem.MixedObj.edge
           ⟨(a.val + (k - 1)) % (2 * k), Nat.mod_lt _ (even_len_pos hk)⟩) := by
   let t := cwDist a s
@@ -1255,7 +1265,7 @@ theorem odd_not_inSomeBlock_separates_boundary
     {k : Nat} (hk : 1 ≤ k) {S : Finset (Fin (2 * k + 1))}
     (hS : ¬ InSomeBlock (odd_len_pos k) (k + 1) S)
     (a : Fin (2 * k + 1)) :
-    ResolverSystem.Separates (mixedSystem (2 * k + 1) (odd_len_pos k)) S
+    ResolverSystem.Separates (coordMixedSystem (2 * k + 1) (odd_len_pos k)) S
       (ResolverSystem.MixedObj.vertex
         ⟨(a.val + k) % (2 * k + 1), Nat.mod_lt _ (odd_len_pos k)⟩)
       (ResolverSystem.MixedObj.edge
@@ -1272,7 +1282,7 @@ theorem even_not_inSomeBlock_separates_boundary
     {k : Nat} (hk : 2 ≤ k) {S : Finset (Fin (2 * k))}
     (hS : ¬ InSomeBlock (even_len_pos hk) k S)
     (a : Fin (2 * k)) :
-    ResolverSystem.Separates (mixedSystem (2 * k) (even_len_pos hk)) S
+    ResolverSystem.Separates (coordMixedSystem (2 * k) (even_len_pos hk)) S
       (ResolverSystem.MixedObj.vertex
         ⟨(a.val + (k - 1)) % (2 * k), Nat.mod_lt _ (even_len_pos hk)⟩)
       (ResolverSystem.MixedObj.edge
@@ -1289,7 +1299,7 @@ theorem odd_not_inSomeBlock_separates_left_incident
     {k : Nat} (hk : 1 ≤ k) {S : Finset (Fin (2 * k + 1))}
     (hS : ¬ InSomeBlock (odd_len_pos k) (k + 1) S)
     (v : Fin (2 * k + 1)) :
-    ResolverSystem.Separates (mixedSystem (2 * k + 1) (odd_len_pos k)) S
+    ResolverSystem.Separates (coordMixedSystem (2 * k + 1) (odd_len_pos k)) S
       (ResolverSystem.MixedObj.vertex v)
       (ResolverSystem.MixedObj.edge v) := by
   let a : Fin (2 * k + 1) :=
@@ -1306,7 +1316,7 @@ theorem even_not_inSomeBlock_separates_left_incident
     {k : Nat} (hk : 2 ≤ k) {S : Finset (Fin (2 * k))}
     (hS : ¬ InSomeBlock (even_len_pos hk) k S)
     (v : Fin (2 * k)) :
-    ResolverSystem.Separates (mixedSystem (2 * k) (even_len_pos hk)) S
+    ResolverSystem.Separates (coordMixedSystem (2 * k) (even_len_pos hk)) S
       (ResolverSystem.MixedObj.vertex v)
       (ResolverSystem.MixedObj.edge v) := by
   let a : Fin (2 * k) :=
@@ -1322,9 +1332,9 @@ theorem even_not_inSomeBlock_separates_left_incident
 theorem odd_shift_prev_boundary_ne_of_not_mem_block
     {k : Nat} (_hk : 1 ≤ k) {a s : Fin (2 * k + 1)}
     (hs : s ∉ block (2 * k + 1) (odd_len_pos k) a (k + 1)) :
-    (mixedSystem (2 * k + 1) (odd_len_pos k)).dist s
+    (coordMixedSystem (2 * k + 1) (odd_len_pos k)).dist s
         (ResolverSystem.MixedObj.vertex a) ≠
-      (mixedSystem (2 * k + 1) (odd_len_pos k)).dist s
+      (coordMixedSystem (2 * k + 1) (odd_len_pos k)).dist s
         (ResolverSystem.MixedObj.edge
           ⟨(a.val + (2 * k)) % (2 * k + 1), Nat.mod_lt _ (odd_len_pos k)⟩) := by
   let t := cwDist a s
@@ -1399,9 +1409,9 @@ theorem odd_shift_prev_boundary_ne_of_not_mem_block
 theorem even_shift_prev_boundary_ne_of_not_mem_block
     {k : Nat} (hk : 2 ≤ k) {a s : Fin (2 * k)}
     (hs : s ∉ block (2 * k) (even_len_pos hk) a k) :
-    (mixedSystem (2 * k) (even_len_pos hk)).dist s
+    (coordMixedSystem (2 * k) (even_len_pos hk)).dist s
         (ResolverSystem.MixedObj.vertex a) ≠
-      (mixedSystem (2 * k) (even_len_pos hk)).dist s
+      (coordMixedSystem (2 * k) (even_len_pos hk)).dist s
         (ResolverSystem.MixedObj.edge
           ⟨(a.val + (2 * k - 1)) % (2 * k), Nat.mod_lt _ (even_len_pos hk)⟩) := by
   let t := cwDist a s
@@ -1477,7 +1487,7 @@ theorem odd_not_inSomeBlock_separates_right_incident
     {k : Nat} (hk : 1 ≤ k) {S : Finset (Fin (2 * k + 1))}
     (hS : ¬ InSomeBlock (odd_len_pos k) (k + 1) S)
     (v : Fin (2 * k + 1)) :
-    ResolverSystem.Separates (mixedSystem (2 * k + 1) (odd_len_pos k)) S
+    ResolverSystem.Separates (coordMixedSystem (2 * k + 1) (odd_len_pos k)) S
       (ResolverSystem.MixedObj.vertex v)
       (ResolverSystem.MixedObj.edge
         ⟨(v.val + 2 * k) % (2 * k + 1), Nat.mod_lt _ (odd_len_pos k)⟩) := by
@@ -1493,7 +1503,7 @@ theorem even_not_inSomeBlock_separates_right_incident
     {k : Nat} (hk : 2 ≤ k) {S : Finset (Fin (2 * k))}
     (hS : ¬ InSomeBlock (even_len_pos hk) k S)
     (v : Fin (2 * k)) :
-    ResolverSystem.Separates (mixedSystem (2 * k) (even_len_pos hk)) S
+    ResolverSystem.Separates (coordMixedSystem (2 * k) (even_len_pos hk)) S
       (ResolverSystem.MixedObj.vertex v)
       (ResolverSystem.MixedObj.edge
         ⟨(v.val + (2 * k - 1)) % (2 * k), Nat.mod_lt _ (even_len_pos hk)⟩) := by
@@ -1510,20 +1520,20 @@ theorem odd_nonResolving_notBlock_failed_nonincident_vertex_edge
     (hBlock : ¬ InSomeBlock (odd_len_pos k) (k + 1) S)
     (hVV :
       ∀ x y : Fin (2 * k + 1), x ≠ y ->
-        ResolverSystem.Separates (mixedSystem (2 * k + 1) (odd_len_pos k)) S
+        ResolverSystem.Separates (coordMixedSystem (2 * k + 1) (odd_len_pos k)) S
           (ResolverSystem.MixedObj.vertex x) (ResolverSystem.MixedObj.vertex y))
     (hEE :
       ∀ x y : Fin (2 * k + 1), x ≠ y ->
-        ResolverSystem.Separates (mixedSystem (2 * k + 1) (odd_len_pos k)) S
+        ResolverSystem.Separates (coordMixedSystem (2 * k + 1) (odd_len_pos k)) S
           (ResolverSystem.MixedObj.edge x) (ResolverSystem.MixedObj.edge y))
-    (hnres : ¬ ((mixedSystem (2 * k + 1) (odd_len_pos k)).Resolving S)) :
+    (hnres : ¬ ((coordMixedSystem (2 * k + 1) (odd_len_pos k)).Resolving S)) :
       ∃ v e : Fin (2 * k + 1),
-        ¬ ResolverSystem.Separates (mixedSystem (2 * k + 1) (odd_len_pos k)) S
+        ¬ ResolverSystem.Separates (coordMixedSystem (2 * k + 1) (odd_len_pos k)) S
           (ResolverSystem.MixedObj.vertex v) (ResolverSystem.MixedObj.edge e) ∧
         v ≠ e ∧
         e ≠ ⟨(v.val + 2 * k) % (2 * k + 1), Nat.mod_lt _ (odd_len_pos k)⟩ := by
   rcases mixed_nonResolving_implies_failed_vertex_edge
-      (M := mixedSystem (2 * k + 1) (odd_len_pos k)) (S := S) hVV hEE hnres with
+      (M := coordMixedSystem (2 * k + 1) (odd_len_pos k)) (S := S) hVV hEE hnres with
     ⟨v, e, hnot⟩
   have hvne : v ≠ e := by
     intro hve
@@ -1541,20 +1551,20 @@ theorem even_nonResolving_notBlock_failed_nonincident_vertex_edge
     (hBlock : ¬ InSomeBlock (even_len_pos hk) k S)
     (hVV :
       ∀ x y : Fin (2 * k), x ≠ y ->
-        ResolverSystem.Separates (mixedSystem (2 * k) (even_len_pos hk)) S
+        ResolverSystem.Separates (coordMixedSystem (2 * k) (even_len_pos hk)) S
           (ResolverSystem.MixedObj.vertex x) (ResolverSystem.MixedObj.vertex y))
     (hEE :
       ∀ x y : Fin (2 * k), x ≠ y ->
-        ResolverSystem.Separates (mixedSystem (2 * k) (even_len_pos hk)) S
+        ResolverSystem.Separates (coordMixedSystem (2 * k) (even_len_pos hk)) S
           (ResolverSystem.MixedObj.edge x) (ResolverSystem.MixedObj.edge y))
-    (hnres : ¬ ((mixedSystem (2 * k) (even_len_pos hk)).Resolving S)) :
+    (hnres : ¬ ((coordMixedSystem (2 * k) (even_len_pos hk)).Resolving S)) :
       ∃ v e : Fin (2 * k),
-        ¬ ResolverSystem.Separates (mixedSystem (2 * k) (even_len_pos hk)) S
+        ¬ ResolverSystem.Separates (coordMixedSystem (2 * k) (even_len_pos hk)) S
           (ResolverSystem.MixedObj.vertex v) (ResolverSystem.MixedObj.edge e) ∧
         v ≠ e ∧
         e ≠ ⟨(v.val + (2 * k - 1)) % (2 * k), Nat.mod_lt _ (even_len_pos hk)⟩ := by
   rcases mixed_nonResolving_implies_failed_vertex_edge
-      (M := mixedSystem (2 * k) (even_len_pos hk)) (S := S) hVV hEE hnres with
+      (M := coordMixedSystem (2 * k) (even_len_pos hk)) (S := S) hVV hEE hnres with
     ⟨v, e, hnot⟩
   have hvne : v ≠ e := by
     intro hve
@@ -1572,19 +1582,19 @@ theorem odd_resolving_of_core_separation
     (hBlock : ¬ InSomeBlock (odd_len_pos k) (k + 1) S)
     (hVV :
       ∀ x y : Fin (2 * k + 1), x ≠ y ->
-        ResolverSystem.Separates (mixedSystem (2 * k + 1) (odd_len_pos k)) S
+        ResolverSystem.Separates (coordMixedSystem (2 * k + 1) (odd_len_pos k)) S
           (ResolverSystem.MixedObj.vertex x) (ResolverSystem.MixedObj.vertex y))
     (hEE :
       ∀ x y : Fin (2 * k + 1), x ≠ y ->
-        ResolverSystem.Separates (mixedSystem (2 * k + 1) (odd_len_pos k)) S
+        ResolverSystem.Separates (coordMixedSystem (2 * k + 1) (odd_len_pos k)) S
           (ResolverSystem.MixedObj.edge x) (ResolverSystem.MixedObj.edge y))
     (hVE :
       ∀ v e : Fin (2 * k + 1),
         v ≠ e ->
         e ≠ ⟨(v.val + 2 * k) % (2 * k + 1), Nat.mod_lt _ (odd_len_pos k)⟩ ->
-        ResolverSystem.Separates (mixedSystem (2 * k + 1) (odd_len_pos k)) S
+        ResolverSystem.Separates (coordMixedSystem (2 * k + 1) (odd_len_pos k)) S
           (ResolverSystem.MixedObj.vertex v) (ResolverSystem.MixedObj.edge e)) :
-    (mixedSystem (2 * k + 1) (odd_len_pos k)).Resolving S := by
+    (coordMixedSystem (2 * k + 1) (odd_len_pos k)).Resolving S := by
   apply mixed_resolving_of_cases
   · exact hVV
   · exact hEE
@@ -1601,19 +1611,19 @@ theorem even_resolving_of_core_separation
     (hBlock : ¬ InSomeBlock (even_len_pos hk) k S)
     (hVV :
       ∀ x y : Fin (2 * k), x ≠ y ->
-        ResolverSystem.Separates (mixedSystem (2 * k) (even_len_pos hk)) S
+        ResolverSystem.Separates (coordMixedSystem (2 * k) (even_len_pos hk)) S
           (ResolverSystem.MixedObj.vertex x) (ResolverSystem.MixedObj.vertex y))
     (hEE :
       ∀ x y : Fin (2 * k), x ≠ y ->
-        ResolverSystem.Separates (mixedSystem (2 * k) (even_len_pos hk)) S
+        ResolverSystem.Separates (coordMixedSystem (2 * k) (even_len_pos hk)) S
           (ResolverSystem.MixedObj.edge x) (ResolverSystem.MixedObj.edge y))
     (hVE :
       ∀ v e : Fin (2 * k),
         v ≠ e ->
         e ≠ ⟨(v.val + (2 * k - 1)) % (2 * k), Nat.mod_lt _ (even_len_pos hk)⟩ ->
-        ResolverSystem.Separates (mixedSystem (2 * k) (even_len_pos hk)) S
+        ResolverSystem.Separates (coordMixedSystem (2 * k) (even_len_pos hk)) S
           (ResolverSystem.MixedObj.vertex v) (ResolverSystem.MixedObj.edge e)) :
-    (mixedSystem (2 * k) (even_len_pos hk)).Resolving S := by
+    (coordMixedSystem (2 * k) (even_len_pos hk)).Resolving S := by
   apply mixed_resolving_of_cases
   · exact hVV
   · exact hEE
@@ -1628,20 +1638,20 @@ theorem even_resolving_of_core_separation
 theorem odd_nonResolving_notBlock_core_failure
     {k : Nat} (hk : 1 ≤ k) {S : Finset (Fin (2 * k + 1))}
     (hBlock : ¬ InSomeBlock (odd_len_pos k) (k + 1) S)
-    (hnres : ¬ ((mixedSystem (2 * k + 1) (odd_len_pos k)).Resolving S)) :
+    (hnres : ¬ ((coordMixedSystem (2 * k + 1) (odd_len_pos k)).Resolving S)) :
       (∃ x y : Fin (2 * k + 1), x ≠ y ∧
-        ¬ ResolverSystem.Separates (mixedSystem (2 * k + 1) (odd_len_pos k)) S
+        ¬ ResolverSystem.Separates (coordMixedSystem (2 * k + 1) (odd_len_pos k)) S
           (ResolverSystem.MixedObj.vertex x) (ResolverSystem.MixedObj.vertex y)) ∨
       (∃ x y : Fin (2 * k + 1), x ≠ y ∧
-        ¬ ResolverSystem.Separates (mixedSystem (2 * k + 1) (odd_len_pos k)) S
+        ¬ ResolverSystem.Separates (coordMixedSystem (2 * k + 1) (odd_len_pos k)) S
           (ResolverSystem.MixedObj.edge x) (ResolverSystem.MixedObj.edge y)) ∨
       (∃ v e : Fin (2 * k + 1),
-        ¬ ResolverSystem.Separates (mixedSystem (2 * k + 1) (odd_len_pos k)) S
+        ¬ ResolverSystem.Separates (coordMixedSystem (2 * k + 1) (odd_len_pos k)) S
           (ResolverSystem.MixedObj.vertex v) (ResolverSystem.MixedObj.edge e) ∧
         v ≠ e ∧
         e ≠ ⟨(v.val + 2 * k) % (2 * k + 1), Nat.mod_lt _ (odd_len_pos k)⟩) := by
   rcases mixed_nonResolving_implies_failed_case
-      (M := mixedSystem (2 * k + 1) (odd_len_pos k)) (S := S) hnres with
+      (M := coordMixedSystem (2 * k + 1) (odd_len_pos k)) (S := S) hnres with
     hVV | hrest
   · exact Or.inl hVV
   · rcases hrest with hEE | hVE
@@ -1660,20 +1670,20 @@ theorem odd_nonResolving_notBlock_core_failure
 theorem even_nonResolving_notBlock_core_failure
     {k : Nat} (hk : 2 ≤ k) {S : Finset (Fin (2 * k))}
     (hBlock : ¬ InSomeBlock (even_len_pos hk) k S)
-    (hnres : ¬ ((mixedSystem (2 * k) (even_len_pos hk)).Resolving S)) :
+    (hnres : ¬ ((coordMixedSystem (2 * k) (even_len_pos hk)).Resolving S)) :
       (∃ x y : Fin (2 * k), x ≠ y ∧
-        ¬ ResolverSystem.Separates (mixedSystem (2 * k) (even_len_pos hk)) S
+        ¬ ResolverSystem.Separates (coordMixedSystem (2 * k) (even_len_pos hk)) S
           (ResolverSystem.MixedObj.vertex x) (ResolverSystem.MixedObj.vertex y)) ∨
       (∃ x y : Fin (2 * k), x ≠ y ∧
-        ¬ ResolverSystem.Separates (mixedSystem (2 * k) (even_len_pos hk)) S
+        ¬ ResolverSystem.Separates (coordMixedSystem (2 * k) (even_len_pos hk)) S
           (ResolverSystem.MixedObj.edge x) (ResolverSystem.MixedObj.edge y)) ∨
       (∃ v e : Fin (2 * k),
-        ¬ ResolverSystem.Separates (mixedSystem (2 * k) (even_len_pos hk)) S
+        ¬ ResolverSystem.Separates (coordMixedSystem (2 * k) (even_len_pos hk)) S
           (ResolverSystem.MixedObj.vertex v) (ResolverSystem.MixedObj.edge e) ∧
         v ≠ e ∧
         e ≠ ⟨(v.val + (2 * k - 1)) % (2 * k), Nat.mod_lt _ (even_len_pos hk)⟩) := by
   rcases mixed_nonResolving_implies_failed_case
-      (M := mixedSystem (2 * k) (even_len_pos hk)) (S := S) hnres with
+      (M := coordMixedSystem (2 * k) (even_len_pos hk)) (S := S) hnres with
     hVV | hrest
   · exact Or.inl hVV
   · rcases hrest with hEE | hVE
@@ -1692,7 +1702,7 @@ theorem even_nonResolving_notBlock_core_failure
 theorem odd_block_not_mixedResolving
     {k : Nat} (hk : 1 ≤ k) {S : Finset (Fin (2 * k + 1))}
     (hBlock : InSomeBlock (odd_len_pos k) (k + 1) S) :
-    ¬ ((mixedSystem (2 * k + 1) (odd_len_pos k)).Resolving S) := by
+    ¬ ((coordMixedSystem (2 * k + 1) (odd_len_pos k)).Resolving S) := by
   rcases hBlock with ⟨a, hS⟩
   intro hres
   let vfin : Fin (2 * k + 1) :=
@@ -1712,14 +1722,14 @@ theorem odd_block_not_mixedResolving
       (a.val + (k + 1)) % (2 * k + 1) := by
     rw [Nat.mod_add_mod]
     congr 1
-  simp [mixedSystem, ResolverSystem.mixedSystem, v, e, vfin, edgeDist, hnext] at hdist
+  simp [coordMixedSystem, ResolverSystem.mixedSystem, v, e, vfin, edgeDist, hnext] at hdist
   exact (not_lt_of_ge (odd_shift_endpoint_le_next (k := k) (a := a.val) (t := t) hk ht))
     hdist
 
 theorem even_block_not_mixedResolving
     {k : Nat} (hk : 2 ≤ k) {S : Finset (Fin (2 * k))}
     (hBlock : InSomeBlock (even_len_pos hk) k S) :
-    ¬ ((mixedSystem (2 * k) (even_len_pos hk)).Resolving S) := by
+    ¬ ((coordMixedSystem (2 * k) (even_len_pos hk)).Resolving S) := by
   rcases hBlock with ⟨a, hS⟩
   intro hres
   let vfin : Fin (2 * k) :=
@@ -1740,13 +1750,13 @@ theorem even_block_not_mixedResolving
     rw [Nat.mod_add_mod]
     congr 1
     omega
-  simp [mixedSystem, ResolverSystem.mixedSystem, v, e, vfin, edgeDist, hnext] at hdist
+  simp [coordMixedSystem, ResolverSystem.mixedSystem, v, e, vfin, edgeDist, hnext] at hdist
   exact (not_lt_of_ge (even_shift_endpoint_le_next (k := k) (a := a.val) (t := t) hk ht))
     hdist
 
 theorem even_opposite_pair_not_mixedResolving
     {k a : Nat} (hk : 2 ≤ k) :
-    ¬ ((mixedSystem (2 * k) (even_len_pos hk)).Resolving
+    ¬ ((coordMixedSystem (2 * k) (even_len_pos hk)).Resolving
       ({⟨(a + 0) % (2 * k), Nat.mod_lt _ (even_len_pos hk)⟩,
         ⟨(a + k) % (2 * k), Nat.mod_lt _ (even_len_pos hk)⟩} :
           Finset (Fin (2 * k)))) := by
@@ -1801,15 +1811,15 @@ theorem even_opposite_pair_not_mixedResolving
         ⟨(a + (k + 1)) % (2 * k), Nat.mod_lt _ (even_len_pos hk)⟩ = k - 1 := by
     simpa [base] using even_shift_antipode_next_dist (k := k) (a := a) hk
   have hsameBase :
-      (mixedSystem (2 * k) (even_len_pos hk)).dist base ePrev =
-        (mixedSystem (2 * k) (even_len_pos hk)).dist base eOpp := by
+      (coordMixedSystem (2 * k) (even_len_pos hk)).dist base ePrev =
+        (coordMixedSystem (2 * k) (even_len_pos hk)).dist base eOpp := by
     change edgeDist (even_len_pos hk) base ePrevFin =
       edgeDist (even_len_pos hk) base eOppFin
     unfold edgeDist
     simp [ePrevFin, eOppFin, hnextPrev, hnextOpp, hbasePrev, hbaseOpp, hbaseNext']
   have hsameOpp :
-      (mixedSystem (2 * k) (even_len_pos hk)).dist opp ePrev =
-        (mixedSystem (2 * k) (even_len_pos hk)).dist opp eOpp := by
+      (coordMixedSystem (2 * k) (even_len_pos hk)).dist opp ePrev =
+        (coordMixedSystem (2 * k) (even_len_pos hk)).dist opp eOpp := by
     change edgeDist (even_len_pos hk) opp ePrevFin =
       edgeDist (even_len_pos hk) opp eOppFin
     unfold edgeDist
@@ -1824,7 +1834,7 @@ theorem even_opposite_pair_not_mixedResolving
 
 theorem even_pair_not_mixedResolving
     {k : Nat} (hk : 2 ≤ k) (x y : Fin (2 * k)) :
-    ¬ ((mixedSystem (2 * k) (even_len_pos hk)).Resolving
+    ¬ ((coordMixedSystem (2 * k) (even_len_pos hk)).Resolving
       ({x, y} : Finset (Fin (2 * k)))) := by
   let d := cwDist x y
   have hdlt : d < 2 * k := Nat.mod_lt _ (even_len_pos hk)
@@ -1899,13 +1909,13 @@ theorem odd_pair_in_block
 
 theorem odd_card_le_two_not_mixedResolving
     {k : Nat} (hk : 1 ≤ k) {S : Finset (Fin (2 * k + 1))} (hS : S.card ≤ 2) :
-    ¬ ((mixedSystem (2 * k + 1) (odd_len_pos k)).Resolving S) := by
+    ¬ ((coordMixedSystem (2 * k + 1) (odd_len_pos k)).Resolving S) := by
   haveI : Nonempty (Fin (2 * k + 1)) := ⟨⟨0, odd_len_pos k⟩⟩
   by_cases hSone : S.card ≤ 1
   · rcases (Finset.card_le_one_iff_subset_singleton.mp hSone) with ⟨x, hsub⟩
     intro hres
     exact singleton_not_mixedResolving_of_pos (odd_len_pos k) x
-      (ResolverSystem.resolving_mono (mixedSystem (2 * k + 1) (odd_len_pos k)) hsub hres)
+      (ResolverSystem.resolving_mono (coordMixedSystem (2 * k + 1) (odd_len_pos k)) hsub hres)
   · have hScard : S.card = 2 := by omega
     rcases Finset.card_eq_two.mp hScard with ⟨x, y, _hxy, hxyS⟩
     subst S
@@ -1932,13 +1942,13 @@ theorem odd_not_inSomeBlock_card_ge_three
 
 theorem even_card_le_two_not_mixedResolving
     {k : Nat} (hk : 2 ≤ k) {S : Finset (Fin (2 * k))} (hS : S.card ≤ 2) :
-    ¬ ((mixedSystem (2 * k) (even_len_pos hk)).Resolving S) := by
+    ¬ ((coordMixedSystem (2 * k) (even_len_pos hk)).Resolving S) := by
   haveI : Nonempty (Fin (2 * k)) := ⟨⟨0, even_len_pos hk⟩⟩
   by_cases hSone : S.card ≤ 1
   · rcases (Finset.card_le_one_iff_subset_singleton.mp hSone) with ⟨x, hsub⟩
     intro hres
     exact singleton_not_mixedResolving_of_pos (even_len_pos hk) x
-      (ResolverSystem.resolving_mono (mixedSystem (2 * k) (even_len_pos hk)) hsub hres)
+      (ResolverSystem.resolving_mono (coordMixedSystem (2 * k) (even_len_pos hk)) hsub hres)
   · have hScard : S.card = 2 := by omega
     rcases Finset.card_eq_two.mp hScard with ⟨x, y, _hxy, hxyS⟩
     subst S
@@ -1951,12 +1961,12 @@ theorem even_not_small_card_ge_three
 
 theorem odd_nonResolving_implies_block
     {k : Nat} (hk : 1 ≤ k) (S : Finset (Fin (2 * k + 1))) :
-    ¬ ((mixedSystem (2 * k + 1) (odd_len_pos k)).Resolving S) ->
+    ¬ ((coordMixedSystem (2 * k + 1) (odd_len_pos k)).Resolving S) ->
       InSomeBlock (odd_len_pos k) (k + 1) S := by
   intro hnres
   by_contra hnotBlock
   have hcard : 3 ≤ S.card := odd_not_inSomeBlock_card_ge_three hk hnotBlock
-  have hres : (mixedSystem (2 * k + 1) (odd_len_pos k)).Resolving S :=
+  have hres : (coordMixedSystem (2 * k + 1) (odd_len_pos k)).Resolving S :=
     odd_resolving_of_core_separation (k := k) hk hnotBlock
       (fun x y hxy =>
         vertex_pair_separated_of_card_ge_three (n := 2 * k + 1)
@@ -1972,7 +1982,7 @@ theorem odd_nonResolving_implies_block
 
 theorem even_nonResolving_implies_block_or_small
     {k : Nat} (hk : 2 ≤ k) (S : Finset (Fin (2 * k))) :
-    ¬ ((mixedSystem (2 * k) (even_len_pos hk)).Resolving S) ->
+    ¬ ((coordMixedSystem (2 * k) (even_len_pos hk)).Resolving S) ->
       S.card ≤ 2 ∨ InSomeBlock (even_len_pos hk) k S := by
   intro hnres
   by_cases hsmall : S.card ≤ 2
@@ -1980,7 +1990,7 @@ theorem even_nonResolving_implies_block_or_small
   · right
     by_contra hnotBlock
     have hcard : 3 ≤ S.card := even_not_small_card_ge_three hsmall
-    have hres : (mixedSystem (2 * k) (even_len_pos hk)).Resolving S :=
+    have hres : (coordMixedSystem (2 * k) (even_len_pos hk)).Resolving S :=
       even_resolving_of_core_separation (k := k) hk hnotBlock
         (fun x y hxy =>
           vertex_pair_separated_of_card_ge_three (n := 2 * k)
@@ -1994,19 +2004,18 @@ theorem even_nonResolving_implies_block_or_small
               simpa using hprev))
     exact hnres hres
 
-/-- Odd-cycle block form of mixed non-resolving sets. -/
-theorem odd_nonResolving_iff_block
+/-- Coordinate form of `Cycle.odd_nonResolving_iff_block`. -/
+theorem coord_odd_nonResolving_iff_block
     {k : Nat} (hk : 1 ≤ k) (S : Finset (Fin (2 * k + 1))) :
-    ¬ ((mixedSystem (2 * k + 1) (odd_len_pos k)).Resolving S) ↔
+    ¬ ((coordMixedSystem (2 * k + 1) (odd_len_pos k)).Resolving S) ↔
       InSomeBlock (odd_len_pos k) (k + 1) S := by
   exact ⟨odd_nonResolving_implies_block hk S,
     odd_block_not_mixedResolving hk⟩
 
-/-- Even-cycle block form of mixed non-resolving sets, with the `|S| <= 2`
-exception. -/
-theorem even_nonResolving_iff_block_or_small
+/-- Coordinate form of `Cycle.even_nonResolving_iff_block_or_small`. -/
+theorem coord_even_nonResolving_iff_block_or_small
     {k : Nat} (hk : 2 ≤ k) (S : Finset (Fin (2 * k))) :
-    ¬ ((mixedSystem (2 * k) (even_len_pos hk)).Resolving S) ↔
+    ¬ ((coordMixedSystem (2 * k) (even_len_pos hk)).Resolving S) ↔
       S.card ≤ 2 ∨ InSomeBlock (even_len_pos hk) k S := by
   constructor
   · exact even_nonResolving_implies_block_or_small hk S

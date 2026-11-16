@@ -228,12 +228,12 @@ theorem pdimClosedForm_balanced_spider_graph (G : SimpleGraph V) [DecidableRel G
     omega
 
 /-- The mixed spider value, Corollary 4.16(i). -/
-theorem mixedPDim_spider_graph (G : SimpleGraph V) [DecidableRel G.Adj]
+theorem mixedPDimClosedForm_spider_graph (G : SimpleGraph V) [DecidableRel G.Adj]
     (hT : G.IsTree) (c : V) (hc : IsSpiderCenter G c) :
-    ProbMetricDimProof.Graph.mixedPDim G = (Fintype.card V : Rat) * harmonic (treeLeavesFor G).card := by
+    ProbMetricDimProof.Graph.mixedPDimClosedForm G = (Fintype.card V : Rat) * harmonic (treeLeavesFor G).card := by
   have hn : 3 < Fintype.card V := hc.1.trans_lt (G.degree_lt_card_verts c)
   letI : Nontrivial V := Fintype.one_lt_card_iff_nontrivial.mp (by omega)
-  exact mixedPDim_eq_card_mul_harmonic_leaves G hT
+  exact mixedPDimClosedForm_eq_card_mul_harmonic_leaves G hT
 
 /-- Standard and edge spider polynomials coincide. -/
 theorem edge_resolvingPolynomial_spider_graph (G : SimpleGraph V) [DecidableRel G.Adj]
@@ -327,10 +327,10 @@ theorem star_pdim_values (G : SimpleGraph V) [DecidableRel G.Adj]
         (Fintype.card V : Rat) * (harmonic (Fintype.card V - 1) - 1) ∧
     pdimClosedForm V (EdgeResolving G) =
         (Fintype.card V : Rat) * (harmonic (Fintype.card V - 1) - 1) ∧
-    ProbMetricDimProof.Graph.mixedPDim G =
+    ProbMetricDimProof.Graph.mixedPDimClosedForm G =
         (Fintype.card V : Rat) * harmonic (Fintype.card V - 1) := by
   exact ⟨pdimClosedForm_star G hT hn hstar,
     (edge_pdimClosedForm_eq_star_iff G hT hn).mpr hstar,
-    (mixedPDim_eq_star_iff G hT hn).mpr hstar⟩
+    (mixedPDimClosedForm_eq_star_iff G hT hn).mpr hstar⟩
 
 end ProbMetricDimProof.Tree.Graph

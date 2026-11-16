@@ -167,21 +167,21 @@ theorem twice_dist_le_length {n : Nat} (hn : 0 < n) (a b : Fin n) :
 /-- State zero is absorbing, states `1,...,n` record the transient span,
 and `n+1` records the empty initial state. -/
 noncomputable def spanState {n : Nat} (hn : 0 < n) (S : Finset (Fin n)) : Nat :=
-  if S = ∅ then n + 1 else if (mixedSystem n hn).Resolving S then 0 else span hn S
+  if S = ∅ then n + 1 else if (coordMixedSystem n hn).Resolving S then 0 else span hn S
 
 @[simp] theorem spanState_empty {n : Nat} (hn : 0 < n) :
     spanState hn (∅ : Finset (Fin n)) = n + 1 := by simp [spanState]
 
 theorem spanState_of_resolving {n : Nat} (hn : 0 < n) {S : Finset (Fin n)}
-    (hS : S.Nonempty) (hres : (mixedSystem n hn).Resolving S) :
+    (hS : S.Nonempty) (hres : (coordMixedSystem n hn).Resolving S) :
     spanState hn S = 0 := by simp [spanState, hS.ne_empty, hres]
 
 theorem spanState_of_nonempty_nonResolving {n : Nat} (hn : 0 < n)
-    {S : Finset (Fin n)} (hS : S.Nonempty) (hnot : ¬ (mixedSystem n hn).Resolving S) :
+    {S : Finset (Fin n)} (hS : S.Nonempty) (hnot : ¬ (coordMixedSystem n hn).Resolving S) :
     spanState hn S = span hn S := by simp [spanState, hS.ne_empty, hnot]
 
 theorem spanState_eq_zero_iff {n : Nat} (hn : 0 < n) (S : Finset (Fin n)) :
-    spanState hn S = 0 ↔ (mixedSystem n hn).Resolving S := by
+    spanState hn S = 0 ↔ (coordMixedSystem n hn).Resolving S := by
   by_cases hS : S = ∅
   · subst S
     simp only [spanState_empty, Nat.add_eq_zero_iff, one_ne_zero, and_false, false_iff]
@@ -196,7 +196,7 @@ theorem spanState_eq_zero_iff {n : Nat} (hn : 0 < n) (S : Finset (Fin n)) :
 
 theorem spanState_singleton {n : Nat} (hn : 3 ≤ n) (a : Fin n) :
     spanState (by omega : 0 < n) {a} = 1 := by
-  have hnot : ¬ (mixedSystem n (by omega : 0 < n)).Resolving {a} := by
+  have hnot : ¬ (coordMixedSystem n (by omega : 0 < n)).Resolving {a} := by
     intro hres
     have hc := ((mixed_resolving_iff_card_and_not_block hn {a}).mp hres).1
     simp at hc

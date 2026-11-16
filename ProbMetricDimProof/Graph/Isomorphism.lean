@@ -120,8 +120,8 @@ theorem edge_pdimClosedForm_iso (f : G ≃g H) :
   rw [pdimClosedForm_eq_harmonic_sub_functional, pdimClosedForm_eq_harmonic_sub_functional,
     edge_resolvingPolynomial_iso f, Fintype.card_congr f.toEquiv]
 
-theorem mixedPDim_iso (f : G ≃g H) : mixedPDim G = mixedPDim H := by
-  unfold mixedPDim
+theorem mixedPDimClosedForm_iso (f : G ≃g H) : mixedPDimClosedForm G = mixedPDimClosedForm H := by
+  unfold mixedPDimClosedForm
   rw [pdimClosedForm_eq_harmonic_sub_functional, pdimClosedForm_eq_harmonic_sub_functional]
   change _ - couponPolynomialFunctional _ (mixedResolvingPolynomial G) =
     _ - couponPolynomialFunctional _ (mixedResolvingPolynomial H)

@@ -28,7 +28,7 @@ theorem tendsto_integral_truncatedTime_mixed_tree
   have h := tendsto_integral_truncatedTime_pdimClosedForm
     (ProbMetricDimProof.Graph.MixedResolving G)
     (ResolverSystem.resolving_upwardClosed (ProbMetricDimProof.Graph.mixedSystem G)) hfull
-  change Tendsto _ _ (𝓝 (ProbMetricDimProof.Graph.mixedPDim G : Real)) at h
-  rwa [mixedPDim_eq_card_mul_harmonic_leaves G hT] at h
+  change Tendsto _ _ (𝓝 (ProbMetricDimProof.Graph.mixedPDimClosedForm G : Real)) at h
+  rwa [mixedPDimClosedForm_eq_card_mul_harmonic_leaves G hT] at h
 
 end ProbMetricDimProof.Tree.Graph

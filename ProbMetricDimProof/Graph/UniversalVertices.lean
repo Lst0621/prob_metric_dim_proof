@@ -74,11 +74,11 @@ theorem mixed_resolving_iff_full_of_two_universal
     exact full_mixed_resolving G hc
 
 /-- The universal-vertex consequence stated in Proposition 6.4. -/
-theorem mixedPDim_eq_couponCollector_of_two_universal
+theorem mixedPDimClosedForm_eq_couponCollector_of_two_universal
     (G : SimpleGraph V) {u v : V} (huv : u ≠ v)
     (hu : IsUniversalVertex G u) (hv : IsUniversalVertex G v) :
-    mixedPDim G = (Fintype.card V : Rat) * harmonic (Fintype.card V) := by
-  exact (mixedPDim_eq_couponCollector_iff G (connected_of_universal_vertex G hu)).mpr
+    mixedPDimClosedForm G = (Fintype.card V : Rat) * harmonic (Fintype.card V) := by
+  exact (mixedPDimClosedForm_eq_couponCollector_iff G (connected_of_universal_vertex G hu)).mpr
     (every_vertex_has_maximalNeighbor_of_two_universal G huv hu hv)
 
 variable [Nonempty V] [MeasurableSpace V] [MeasurableSingletonClass V]
@@ -93,6 +93,6 @@ theorem integral_mixedHittingTime_of_two_universal
   rw [integral_hittingTime_eq_pdimClosedForm (MixedResolving G)
     (ResolverSystem.resolving_upwardClosed (mixedSystem G))
     (full_mixed_resolving G (connected_of_universal_vertex G hu))]
-  exact_mod_cast mixedPDim_eq_couponCollector_of_two_universal G huv hu hv
+  exact_mod_cast mixedPDimClosedForm_eq_couponCollector_of_two_universal G huv hu hv
 
 end ProbMetricDimProof.Graph

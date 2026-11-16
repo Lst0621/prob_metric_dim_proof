@@ -26,10 +26,10 @@ statement; those distinctions are recorded below.
 | Polynomial coefficient counts, relabeling, decomposition, and harmonic-minus-functional formula, Section 3.2 | `PDim.ResolvingPolynomial`, `PolynomialFormula` |
 | Standard/edge and mixed path profiles and formulas, Propositions 4.2–4.3 | `Graph.Path` |
 | Complete-graph standard/edge and mixed profiles and formulas, Proposition 4.4 | `Graph.Complete`, `Graph.CoSingleton` |
-| Standard/edge cycle families, profiles, and formulas, Proposition 4.5 | `Cycle.StandardResolving`, `Cycle.GraphModel` |
+| Standard/edge cycle families, profiles, and formulas, Proposition 4.5 | `Cycle.StandardResolving`, `Cycle.Expectations` |
 | Complete bipartite standard/edge/mixed families and formulas, bipartite part of Theorem 4.8 and Theorem 4.9 | `Graph.Bipartite` |
 | General multipartite standard families, polynomial product, elementary-symmetric formula, and edge/mixed threshold formulas, Theorems 4.8 and 4.10 | `Graph.Multipartite` (including actual hitting-time expectations) |
-| Mixed-cycle block criterion, profiles, exact formulas, and limit five, block form of Lemma 4.6 / Theorem 4.7 | `Cycle.MixedResolving`, `ShapeCounts`, `MixedPDim`, `Asymptotics`, `GraphModel` |
+| Mixed-cycle block criterion, profiles, exact formulas, and limit five, block form of Lemma 4.6 / Theorem 4.7 | `Cycle.GraphBridge`, `MixedResolving`, `ShapeCounts`, `MixedPDim`, `Asymptotics`, `Expectations` |
 | Uniform mixed-cycle upper bound `11/2` in Example 6.6 | `Cycle.Bounds` (all orders at least three, actual cycle graphs and i.i.d. expected hitting times; even cycles have value strictly below five) |
 | Independent span-state Markov proof of Theorem 4.7, with exact transition counts and actual quotient-chain probabilities | `Cycle.SpanGeometry`, `SpanTransitions`, `SpanTransitionCounts`, `OppositeTransitions`, `MarkovAlgebra`, `MarkovPotentials`, `MarkovProof`, `MarkovLumping`, and `PDim.Lumping` |
 | Full standard non-path tree resolving criterion, Lemma 4.11 | `Tree.StandardCriterion` |
@@ -50,7 +50,7 @@ statement; those distinctions are recorded below.
 | Hypercube equalizers, exact half-order count, and profile crossing, Proposition 7.2 | `Hypercube.GraphModel`, `Affine`, `Words`, `Shapes`, `MixedResolving`, `Triples`, `Comparison` |
 | Subdivision distance identities and edge-resolution reduction, Lemma 4.1 | `Graph.Subdivision` |
 | Polynomial integral representation and convergence, Section 3.2 | `PDim.PolynomialIntegral` |
-| Cyclic-gap, minimal span, and geodesic-triple formulations, Lemma 4.6 | `Cycle.GeodesicGaps` (including actual `cycleGraph` statements) |
+| Cyclic-gap, minimal span, and geodesic-triple formulations, Lemma 4.6 | `Cycle.GeodesicGaps` |
 | Extended-distance blockwise criterion, qualified union product, component bounds and strictness, Section 5 | `Graph.ExtendedResolving`, `Graph.DisjointUnion` |
 | Without-replacement union slowing factors and component bounds, Section 5 | `Graph.UnionWithoutReplacement` (with actual permutation-space expectations) |
 | Union counterexample and quoted numerical evaluations, Section 5 | `Graph.DisjointUnion`, `Graph.UnionExamples` |
@@ -65,10 +65,12 @@ hypothesis. Standard/edge tree expectations and the mixed-tree expectation
 are also stated as integrals of actual first hitting times on the infinite
 i.i.d. sample space.
 
-The cycle coordinate distances are proved equal to shortest-path distances
-in Mathlib's `cycleGraph`, and its unordered edges are enumerated bijectively
-by the clockwise indices used in the calculations. Standard, edge, and mixed
-cycle families and formulas therefore also apply to the actual graph model.
+Every cycle result is stated for Mathlib's `cycleGraph n` and the graph systems
+`Graph.vertexSystem`, `Graph.edgeSystem`, and `Graph.mixedSystem`.  The proofs
+compute in a clockwise coordinate model: `Cycle.GraphBridge` proves that the
+coordinate distance is shortest-path distance in `cycleGraph`, enumerates its
+unordered edges by clockwise indices, and identifies the coordinate resolving
+families with the graph families for `n ≥ 3`.
 
 ## Proof methods compared with the manuscript
 
@@ -140,7 +142,10 @@ All five requested theorem groups are now proved: general extrema and graph
 recognition; tree extrema and spider formulas; disjoint unions; the hypercube
 comparison; and the integral, subdivision, and cyclic-gap/geodesic-triple
 identities. Disconnected graphs use actual extended graph distances, with
-infinity between components. The union counterexample, `P3 ⊔ P3`, and
+infinity between components. On connected graphs these extended-distance
+values equal the natural-distance closed forms used elsewhere, for all three
+notions (`UnionNotion.pdim_eq_connectedSystem` and its standard, edge, and
+mixed specializations). The union counterexample, `P3 ⊔ P3`, and
 `P6 ⊔ K6` evaluations are separately certified.
 
 Example 3.4 and the G7/C7 comparison are additionally certified by a reusable

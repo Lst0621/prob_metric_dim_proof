@@ -277,9 +277,9 @@ theorem path_mixedResolvingPolynomial {n : Nat} (hn : 2 ≤ n) :
 
 attribute [local instance] Classical.propDecidable in
 /-- Proposition 4.3: the mixed path expectation is `3n/2`. -/
-theorem path_mixedPDim {n : Nat} (hn : 2 ≤ n) :
-    mixedPDim (pathGraph n) = 3 * (n : Rat) / 2 := by
-  unfold mixedPDim
+theorem path_mixedPDimClosedForm {n : Nat} (hn : 2 ≤ n) :
+    mixedPDimClosedForm (pathGraph n) = 3 * (n : Rat) / 2 := by
+  unfold mixedPDimClosedForm
   rw [pdimClosedForm_congr (path_mixedResolving_iff hn),
     pdimClosedForm_contains_required, card_pathEndpoints]
   simp only [Fintype.card_fin]

@@ -49,7 +49,7 @@ abbrev MixedObject (G : SimpleGraph V) := ResolverSystem.MixedObj V G.edgeSet
 def MixedResolving (G : SimpleGraph V) (S : Finset V) : Prop :=
   (mixedSystem G).Resolving S
 
-noncomputable def mixedPDim [Fintype V] [DecidableEq V] (G : SimpleGraph V) : Rat := by
+noncomputable def mixedPDimClosedForm [Fintype V] [DecidableEq V] (G : SimpleGraph V) : Rat := by
   classical
   exact pdimClosedForm V (MixedResolving G)
 

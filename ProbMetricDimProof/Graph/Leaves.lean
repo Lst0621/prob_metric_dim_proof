@@ -54,19 +54,19 @@ theorem leaves_subset_of_mixedResolving (G : SimpleGraph V) [DecidableRel G.Adj]
   exact leaf_mem_of_mixedResolving G hc hS ((mem_leafVertices G l).mp hl)
 
 /-- The coupon-collector lower bound for all leaves, on the closed-form side. -/
-theorem mixedPDim_ge_requiredLeaves (G : SimpleGraph V) [DecidableRel G.Adj]
+theorem mixedPDimClosedForm_ge_requiredLeaves (G : SimpleGraph V) [DecidableRel G.Adj]
     (hc : G.Connected) :
-    (Fintype.card V : Rat) * harmonic (leafVertices G).card ≤ mixedPDim G := by
+    (Fintype.card V : Rat) * harmonic (leafVertices G).card ≤ mixedPDimClosedForm G := by
   classical
   rw [← pdimClosedForm_contains_required (leafVertices G)]
   exact pdimClosedForm_antitone (fun S hS => leaves_subset_of_mixedResolving G hc hS)
 
 /-- Even a single leaf forces an expected waiting time of at least `n`. -/
-theorem mixedPDim_ge_card_of_leaf (G : SimpleGraph V) [DecidableRel G.Adj]
+theorem mixedPDimClosedForm_ge_card_of_leaf (G : SimpleGraph V) [DecidableRel G.Adj]
     (hc : G.Connected) {l : V} (hl : G.degree l = 1) :
-    (Fintype.card V : Rat) ≤ mixedPDim G := by
+    (Fintype.card V : Rat) ≤ mixedPDimClosedForm G := by
   classical
-  have hcomp : pdimClosedForm V (fun S => ({l} : Finset V) ⊆ S) ≤ mixedPDim G :=
+  have hcomp : pdimClosedForm V (fun S => ({l} : Finset V) ⊆ S) ≤ mixedPDimClosedForm G :=
     pdimClosedForm_antitone (fun S hS => Finset.singleton_subset_iff.mpr
       (leaf_mem_of_mixedResolving G hc hS hl))
   rw [pdimClosedForm_contains_required] at hcomp
@@ -83,7 +83,7 @@ theorem integral_mixedHittingTime_ge_requiredLeaves (G : SimpleGraph V)
   classical
   rw [integral_hittingTime_eq_pdimClosedForm (MixedResolving G)
     (ResolverSystem.resolving_upwardClosed (mixedSystem G)) (full_mixed_resolving G hc)]
-  exact_mod_cast mixedPDim_ge_requiredLeaves G hc
+  exact_mod_cast mixedPDimClosedForm_ge_requiredLeaves G hc
 
 theorem integral_mixedHittingTime_ge_card_of_leaf (G : SimpleGraph V)
     [DecidableRel G.Adj] (hc : G.Connected) {l : V} (hl : G.degree l = 1) :
@@ -92,6 +92,6 @@ theorem integral_mixedHittingTime_ge_card_of_leaf (G : SimpleGraph V)
   classical
   rw [integral_hittingTime_eq_pdimClosedForm (MixedResolving G)
     (ResolverSystem.resolving_upwardClosed (mixedSystem G)) (full_mixed_resolving G hc)]
-  exact_mod_cast mixedPDim_ge_card_of_leaf G hc hl
+  exact_mod_cast mixedPDimClosedForm_ge_card_of_leaf G hc hl
 
 end ProbMetricDimProof.Graph

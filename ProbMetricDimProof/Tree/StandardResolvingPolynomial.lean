@@ -969,46 +969,5 @@ theorem standardResolvingPolynomial_eq_missedPatternProduct
   simp_rw [localTreeFactor_eq_missedBranchPatterns]
   rw [Finset.prod_univ_sum]
 
-/-- Coefficient extensionality form of the standard tree resolving-polynomial
-formula.
-
-Use this after proving, from the tree resolving-set characterization, that the
-displayed tree polynomial has coefficient `resolvingCount V A k` in every
-degree `k`. -/
-theorem standardResolvingPolynomial_eq_of_coeff
-    {V : Type*} [Fintype V] [DecidableEq V]
-    (A : Finset V -> Prop) [DecidablePred A]
-    {M : Type*} [Fintype M] [DecidableEq M]
-    (Branch : M -> Type*) [∀ m, Fintype (Branch m)]
-    [∀ m, DecidableEq (Branch m)]
-    (c : Nat) (b : ∀ m, Branch m -> Nat)
-    (hcoeff : ∀ k,
-      (standardResolvingPolynomial Branch c b).coeff k =
-        (resolvingCount V A k : Int)) :
-    resolvingPolynomial V A = standardResolvingPolynomial Branch c b := by
-  ext k
-  rw [coeff_resolvingPolynomial]
-  exact (hcoeff k).symm
-
-/-- Standard tree resolving polynomial, assuming the usual terminal-branch
-characterization/counting statement for the supplied tree data.
-
-For an actual non-path tree, instantiate `A` with the ordinary vertex-resolving
-family.  The hypothesis `hcoeff` is the classical tree step: at each exterior
-major vertex, a resolving set meets all but at most one terminal branch, and
-the free vertices contribute `(1 + X)^c`. -/
-theorem standard_tree_resolvingPolynomial
-    {V : Type*} [Fintype V] [DecidableEq V]
-    (A : Finset V -> Prop) [DecidablePred A]
-    {M : Type*} [Fintype M] [DecidableEq M]
-    (Branch : M -> Type*) [∀ m, Fintype (Branch m)]
-    [∀ m, DecidableEq (Branch m)]
-    (c : Nat) (b : ∀ m, Branch m -> Nat)
-    (hcoeff : ∀ k,
-      (standardResolvingPolynomial Branch c b).coeff k =
-        (resolvingCount V A k : Int)) :
-    resolvingPolynomial V A = standardResolvingPolynomial Branch c b := by
-  exact standardResolvingPolynomial_eq_of_coeff A Branch c b hcoeff
-
 end Tree
 end ProbMetricDimProof

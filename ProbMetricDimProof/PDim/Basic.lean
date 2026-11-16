@@ -101,4 +101,19 @@ noncomputable def pdimClosedForm (V : Type*) [Fintype V] [DecidableEq V]
       ((nonResolvingCount V A k : Nat) : Rat) /
         ((Nat.choose n k : Nat) : Rat)
 
+theorem pdimClosedForm_congr
+    {V : Type*} [Fintype V] [DecidableEq V]
+    {A B : Finset V -> Prop} [DecidablePred A] [DecidablePred B]
+    (h : ∀ S, A S ↔ B S) :
+    pdimClosedForm V A = pdimClosedForm V B := by
+  unfold pdimClosedForm nonResolvingCount nonResolvingSubsets
+  apply Finset.sum_congr rfl
+  intro j _hj
+  have hsets :
+      ((Finset.univ : Finset V).powersetCard j).filter (fun S => ¬ A S) =
+        ((Finset.univ : Finset V).powersetCard j).filter (fun S => ¬ B S) := by
+    ext S
+    simp [h S]
+  rw [hsets]
+
 end ProbMetricDimProof

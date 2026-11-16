@@ -1,5 +1,5 @@
 import ProbMetricDimProof.Hypercube.Triples
-import ProbMetricDimProof.Cycle.GraphModel
+import ProbMetricDimProof.Cycle.MixedPDim
 import ProbMetricDimProof.PDim.PolynomialFormula
 
 /-! Proposition 7.2: mixed resolving profiles of hypercubes and cycles cross. -/
@@ -7,29 +7,9 @@ namespace ProbMetricDimProof.Hypercube
 open SimpleGraph
 attribute [local instance] Classical.propDecidable
 
-theorem cycle_family_even {k : Nat} (hk : 2 ≤ k) :
-    Graph.MixedResolving (cycleGraph (2*k)) = Cycle.EvenShapeResolvingFamily k hk := by
-  funext S
-  apply propext
-  rw [Cycle.mixed_resolving_cycleGraph_iff (by omega)]
-  change (Cycle.mixedSystem (2*k) (Cycle.even_len_pos hk)).Resolving S ↔
-    ¬ (S.card ≤ 2 ∨ Cycle.InSomeBlock (Cycle.even_len_pos hk) k S)
-  constructor
-  · intro hres hbad
-    exact ((Cycle.even_nonResolving_iff_block_or_small hk S).mpr hbad) hres
-  · intro hnotbad
-    by_contra hnotres
-    exact hnotbad ((Cycle.even_nonResolving_iff_block_or_small hk S).mp hnotres)
-
-theorem cycle_nonResolvingCount_even {k j : Nat} (hk : 2 ≤ k) (hj : 3 ≤ j) :
-    nonResolvingCount (Fin (2*k)) (Graph.MixedResolving (cycleGraph (2*k))) j =
-      2*k * Nat.choose (k-1) (j-1) := by
-  rw [cycle_family_even hk]
-  exact Cycle.evenShape_nonResolvingCount_eq_mul_choose_of_three_le hk hj
-
 theorem cycle_nonResolvingCount_half {k : Nat} (hk : 3 ≤ k) :
     nonResolvingCount (Fin (2*k)) (Graph.MixedResolving (cycleGraph (2*k))) k = 2*k := by
-  rw [cycle_nonResolvingCount_even (by omega) hk, Nat.choose_self, Nat.mul_one]
+  rw [Cycle.even_mixed_nonResolvingCount_of_three_le (by omega) hk, Nat.choose_self, Nat.mul_one]
 
 private theorem choose_three_six (n : Nat) :
     Nat.choose n 3 * 6 = n * (n-1) * (n-2) := by
@@ -69,7 +49,7 @@ theorem cycle_resolvingCount_three_pos {k : Nat} (hk : 3 ≤ k) :
     0 < resolvingCount (Fin (2*k)) (Graph.MixedResolving (cycleGraph (2*k))) 3 := by
   have h := resolvingCount_add_nonResolvingCount
     (Graph.MixedResolving (cycleGraph (2*k))) 3
-  rw [cycle_nonResolvingCount_even (by omega) (by omega), Fintype.card_fin] at h
+  rw [Cycle.even_mixed_nonResolvingCount_of_three_le (by omega) (by omega), Fintype.card_fin] at h
   change resolvingCount (Fin (2*k)) (Graph.MixedResolving (cycleGraph (2*k))) 3 +
     2*k*Nat.choose (k-1) 2 = Nat.choose (2*k) 3 at h
   have := choose_even_three_gt k hk

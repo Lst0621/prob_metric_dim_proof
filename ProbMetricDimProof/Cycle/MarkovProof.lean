@@ -30,19 +30,19 @@ noncomputable def evenMarkovValue (k : Nat) (hk : 2 ≤ k)
   evenMarkovPotential k (spanState (even_len_pos hk) S)
 
 private theorem markov_mixed_univ {n : Nat} (hn : 3 ≤ n) :
-    (mixedSystem n (by omega)).Resolving (Finset.univ : Finset (Fin n)) :=
+    (coordMixedSystem n (by omega)).Resolving (Finset.univ : Finset (Fin n)) :=
   (spanState_eq_zero_iff _ _).mp (spanState_univ hn)
 
 theorem oddMarkovValue_of_resolving {k : Nat}
     (S : Finset (Fin (2 * k + 1)))
-    (hS : (mixedSystem (2 * k + 1) (odd_len_pos k)).Resolving S) :
+    (hS : (coordMixedSystem (2 * k + 1) (odd_len_pos k)).Resolving S) :
     oddMarkovValue k S = 0 := by
   unfold oddMarkovValue
   rw [(spanState_eq_zero_iff _ _).mpr hS, oddMarkovPotential_zero]
 
 theorem evenMarkovValue_of_resolving {k : Nat} (hk : 2 ≤ k)
     (S : Finset (Fin (2 * k)))
-    (hS : (mixedSystem (2 * k) (even_len_pos hk)).Resolving S) :
+    (hS : (coordMixedSystem (2 * k) (even_len_pos hk)).Resolving S) :
     evenMarkovValue k hk S = 0 := by
   unfold evenMarkovValue
   rw [(spanState_eq_zero_iff _ _).mpr hS, evenMarkovPotential_zero]
@@ -50,7 +50,7 @@ theorem evenMarkovValue_of_resolving {k : Nat} (hk : 2 ≤ k)
 /-- Lifting the odd span-state equations to every actual landmark subset. -/
 theorem oddMarkovValue_uniform_step {k : Nat} (hk : 1 ≤ k)
     (S : Finset (Fin (2 * k + 1)))
-    (hnot : ¬ (mixedSystem (2 * k + 1) (odd_len_pos k)).Resolving S) :
+    (hnot : ¬ (coordMixedSystem (2 * k + 1) (odd_len_pos k)).Resolving S) :
     oddMarkovValue k S = 1 +
       (∑ v : Fin (2 * k + 1), oddMarkovValue k (insert v S)) /
         (Fintype.card (Fin (2 * k + 1)) : Rat) := by
@@ -101,7 +101,7 @@ theorem oddMarkovValue_uniform_step {k : Nat} (hk : 1 ≤ k)
 to every actual landmark subset. -/
 theorem evenMarkovValue_uniform_step {k : Nat} (hk : 2 ≤ k)
     (S : Finset (Fin (2 * k)))
-    (hnot : ¬ (mixedSystem (2 * k) (even_len_pos hk)).Resolving S) :
+    (hnot : ¬ (coordMixedSystem (2 * k) (even_len_pos hk)).Resolving S) :
     evenMarkovValue k hk S = 1 +
       (∑ v : Fin (2 * k), evenMarkovValue k hk (insert v S)) /
         (Fintype.card (Fin (2 * k)) : Rat) := by
@@ -172,7 +172,7 @@ theorem evenMarkovValue_uniform_step {k : Nat} (hk : 2 ≤ k)
 /-- The odd-cycle Markov solution is the unique full subset-chain expectation. -/
 theorem odd_recurrenceValue_eq_markovPotential {k : Nat} (hk : 1 ≤ k)
     (S : Finset (Fin (2 * k + 1))) :
-    recurrenceValue (mixedSystem (2 * k + 1) (odd_len_pos k)).Resolving S =
+    recurrenceValue (coordMixedSystem (2 * k + 1) (odd_len_pos k)).Resolving S =
       oddMarkovValue k S := by
   apply recurrenceValue_eq_of_uniform_step _ (markov_mixed_univ (by omega))
     (oddMarkovValue k) oddMarkovValue_of_resolving
@@ -181,20 +181,17 @@ theorem odd_recurrenceValue_eq_markovPotential {k : Nat} (hk : 1 ≤ k)
 /-- The even-cycle Markov solution is the unique full subset-chain expectation. -/
 theorem even_recurrenceValue_eq_markovPotential {k : Nat} (hk : 2 ≤ k)
     (S : Finset (Fin (2 * k))) :
-    recurrenceValue (mixedSystem (2 * k) (even_len_pos hk)).Resolving S =
+    recurrenceValue (coordMixedSystem (2 * k) (even_len_pos hk)).Resolving S =
       evenMarkovValue k hk S := by
   apply recurrenceValue_eq_of_uniform_step _ (markov_mixed_univ (by omega))
     (evenMarkovValue k hk) (evenMarkovValue_of_resolving hk)
     (evenMarkovValue_uniform_step hk)
 
 /-- Theorem 4.7 for odd cycles, by Markov lumping and recurrence uniqueness. -/
-theorem mixedPDim_odd_cycle_markov {k : Nat} (hk : 1 ≤ k) :
-    mixedPDim (2 * k + 1) (odd_len_pos k) =
+theorem mixedPDimClosedForm_odd_cycle_markov {k : Nat} (hk : 1 ≤ k) :
+    Graph.mixedPDimClosedForm (SimpleGraph.cycleGraph (2 * k + 1)) =
       5 + (1 : Rat) / ((k : Rat) * ((k + 1 : Nat) : Rat)) := by
-  unfold mixedPDim
-  change pdimClosedForm (Fin (2 * k + 1))
-    (mixedSystem (2 * k + 1) (odd_len_pos k)).Resolving = _
-  rw [← recurrenceValue_empty_eq_pdimClosedForm _
+  rw [mixedPDimClosedForm_cycleGraph_eq_coord (by omega),← recurrenceValue_empty_eq_pdimClosedForm _
     (ResolverSystem.resolving_upwardClosed _) (markov_mixed_univ (by omega)),
     odd_recurrenceValue_eq_markovPotential hk]
   unfold oddMarkovValue
@@ -203,14 +200,11 @@ theorem mixedPDim_odd_cycle_markov {k : Nat} (hk : 1 ≤ k) :
   exact oddSpanExpectation_start_closed_nat hk
 
 /-- Theorem 4.7 for even cycles, by Markov lumping and recurrence uniqueness. -/
-theorem mixedPDim_even_cycle_markov {k : Nat} (hk : 2 ≤ k) :
-    mixedPDim (2 * k) (even_len_pos hk) =
+theorem mixedPDimClosedForm_even_cycle_markov {k : Nat} (hk : 2 ≤ k) :
+    Graph.mixedPDimClosedForm (SimpleGraph.cycleGraph (2 * k)) =
       5 + (1 : Rat) / ((k - 1 : Nat) : Rat) -
         (1 : Rat) / ((2 * k - 1 : Nat) : Rat) - (4 : Rat) / ((k + 1 : Nat) : Rat) := by
-  unfold mixedPDim
-  change pdimClosedForm (Fin (2 * k))
-    (mixedSystem (2 * k) (even_len_pos hk)).Resolving = _
-  rw [← recurrenceValue_empty_eq_pdimClosedForm _
+  rw [mixedPDimClosedForm_cycleGraph_eq_coord (by omega),← recurrenceValue_empty_eq_pdimClosedForm _
     (ResolverSystem.resolving_upwardClosed _) (markov_mixed_univ (by omega)),
     even_recurrenceValue_eq_markovPotential hk]
   unfold evenMarkovValue
@@ -226,8 +220,9 @@ theorem integral_odd_cycle_eq_markovValue {k : Nat}
     [MeasurableSingletonClass (Fin (2 * k + 1))]
     (hk : 1 ≤ k) (S : Finset (Fin (2 * k + 1))) :
     (∫ ω, (unboundedHittingTime
-      (mixedSystem (2 * k + 1) (odd_len_pos k)).Resolving S ω).toReal
+      (Graph.MixedResolving (SimpleGraph.cycleGraph (2 * k + 1))) S ω).toReal
         ∂iidDrawMeasure (Fin (2 * k + 1))) = (oddMarkovValue k S : Real) := by
+  rw [mixed_family_cycleGraph (by omega)]
   rw [integral_unboundedHittingTime _ (markov_mixed_univ (by omega)),
     odd_recurrenceValue_eq_markovPotential hk]
 
@@ -238,8 +233,9 @@ theorem integral_even_cycle_eq_markovValue {k : Nat}
     [MeasurableSingletonClass (Fin (2 * k))]
     (hk : 2 ≤ k) (S : Finset (Fin (2 * k))) :
     (∫ ω, (unboundedHittingTime
-      (mixedSystem (2 * k) (even_len_pos hk)).Resolving S ω).toReal
+      (Graph.MixedResolving (SimpleGraph.cycleGraph (2 * k))) S ω).toReal
         ∂iidDrawMeasure (Fin (2 * k))) = (evenMarkovValue k hk S : Real) := by
+  rw [mixed_family_cycleGraph (by omega)]
   rw [integral_unboundedHittingTime _ (markov_mixed_univ (by omega)),
     even_recurrenceValue_eq_markovPotential hk]
 
@@ -252,11 +248,7 @@ theorem expected_cycleGraph_mixed_odd_markov {k : Nat}
       (Graph.MixedResolving (SimpleGraph.cycleGraph (2 * k + 1))) ∅ ω).toReal
         ∂iidDrawMeasure (Fin (2 * k + 1))) =
       ((5 + (1 : Rat) / ((k : Rat) * ((k + 1 : Nat) : Rat)) : Rat) : Real) := by
-  have hfamily : Graph.MixedResolving (SimpleGraph.cycleGraph (2 * k + 1)) =
-      (mixedSystem (2 * k + 1) (odd_len_pos k)).Resolving := by
-    funext S
-    exact propext (mixed_resolving_cycleGraph_iff (by omega) S)
-  rw [hfamily, integral_odd_cycle_eq_markovValue hk]
+  rw [integral_odd_cycle_eq_markovValue hk]
   unfold oddMarkovValue
   rw [spanState_empty, show 2 * k + 1 + 1 = 2 * k + 2 by omega,
     oddMarkovPotential_empty, oddSpanExpectation_start_closed_nat hk]
@@ -272,11 +264,7 @@ theorem expected_cycleGraph_mixed_even_markov {k : Nat}
       ((5 + (1 : Rat) / ((k - 1 : Nat) : Rat) -
         (1 : Rat) / ((2 * k - 1 : Nat) : Rat) -
         (4 : Rat) / ((k + 1 : Nat) : Rat) : Rat) : Real) := by
-  have hfamily : Graph.MixedResolving (SimpleGraph.cycleGraph (2 * k)) =
-      (mixedSystem (2 * k) (even_len_pos hk)).Resolving := by
-    funext S
-    exact propext (mixed_resolving_cycleGraph_iff (by omega) S)
-  rw [hfamily, integral_even_cycle_eq_markovValue hk]
+  rw [integral_even_cycle_eq_markovValue hk]
   unfold evenMarkovValue
   rw [spanState_empty, evenMarkovPotential_empty hk, evenSingletonExpectation_closed_nat hk]
 

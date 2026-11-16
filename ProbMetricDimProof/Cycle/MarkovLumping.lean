@@ -59,11 +59,11 @@ theorem odd_span_draw_count {k : Nat} (hk : 1 ≤ k)
     (S : Finset (Fin (2 * k + 1))) (s : Nat) :
     ((Finset.univ : Finset (Fin (2 * k + 1))).filter fun v =>
       spanState (odd_len_pos k)
-        (absorbingDraw (mixedSystem (2 * k + 1) (odd_len_pos k)).Resolving S v) = s).card =
+        (absorbingDraw (coordMixedSystem (2 * k + 1) (odd_len_pos k)).Resolving S v) = s).card =
       oddSpanDrawCount k (spanState (odd_len_pos k) S) s := by
   by_cases hempty : S = ∅
   · subst S
-    have hnot : ¬ (mixedSystem (2 * k + 1) (odd_len_pos k)).Resolving ∅ := by
+    have hnot : ¬ (coordMixedSystem (2 * k + 1) (odd_len_pos k)).Resolving ∅ := by
       intro hres
       have hz := (spanState_eq_zero_iff (odd_len_pos k) ∅).mpr hres
       simp at hz
@@ -71,7 +71,7 @@ theorem odd_span_draw_count {k : Nat} (hk : 1 ≤ k)
       oddSpanDrawCount, eq_comm]
     split_ifs <;> simp
   · have hS := Finset.nonempty_iff_ne_empty.mpr hempty
-    by_cases hres : (mixedSystem (2 * k + 1) (odd_len_pos k)).Resolving S
+    by_cases hres : (coordMixedSystem (2 * k + 1) (odd_len_pos k)).Resolving S
     · have hz := spanState_of_resolving (odd_len_pos k) hS hres
       simp [absorbingDraw, hres, hz, oddSpanDrawCount, eq_comm]
       split_ifs <;> simp
@@ -91,11 +91,11 @@ theorem even_span_draw_count {k : Nat} (hk : 2 ≤ k)
     (S : Finset (Fin (2 * k))) (s : Nat) :
     ((Finset.univ : Finset (Fin (2 * k))).filter fun v =>
       spanState (even_len_pos hk)
-        (absorbingDraw (mixedSystem (2 * k) (even_len_pos hk)).Resolving S v) = s).card =
+        (absorbingDraw (coordMixedSystem (2 * k) (even_len_pos hk)).Resolving S v) = s).card =
       evenSpanDrawCount k (spanState (even_len_pos hk) S) s := by
   by_cases hempty : S = ∅
   · subst S
-    have hnot : ¬ (mixedSystem (2 * k) (even_len_pos hk)).Resolving ∅ := by
+    have hnot : ¬ (coordMixedSystem (2 * k) (even_len_pos hk)).Resolving ∅ := by
       intro hres
       have hz := (spanState_eq_zero_iff (even_len_pos hk) ∅).mpr hres
       simp at hz
@@ -103,7 +103,7 @@ theorem even_span_draw_count {k : Nat} (hk : 2 ≤ k)
       evenSpanDrawCount, eq_comm]
     split_ifs <;> simp
   · have hS := Finset.nonempty_iff_ne_empty.mpr hempty
-    by_cases hres : (mixedSystem (2 * k) (even_len_pos hk)).Resolving S
+    by_cases hres : (coordMixedSystem (2 * k) (even_len_pos hk)).Resolving S
     · have hz := spanState_of_resolving (even_len_pos hk) hS hres
       simp [absorbingDraw, hres, hz, evenSpanDrawCount, eq_comm]
       split_ifs <;> simp
@@ -127,7 +127,7 @@ theorem odd_spanClass_counts {k : Nat} (hk : 1 ≤ k)
     (S : Finset (Fin (2 * k + 1))) (c : Fin (2 * k + 1 + 2)) :
     ((Finset.univ : Finset (Fin (2 * k + 1))).filter fun v =>
       spanClass (odd_len_pos k)
-        (absorbingDraw (mixedSystem (2 * k + 1) (odd_len_pos k)).Resolving S v) = c).card =
+        (absorbingDraw (coordMixedSystem (2 * k + 1) (odd_len_pos k)).Resolving S v) = c).card =
       oddSpanDrawCount k (spanClass (odd_len_pos k) S).val c.val := by
   simpa only [Fin.ext_iff, spanClass_val] using odd_span_draw_count hk S c.val
 
@@ -135,7 +135,7 @@ theorem even_spanClass_counts {k : Nat} (hk : 2 ≤ k)
     (S : Finset (Fin (2 * k))) (c : Fin (2 * k + 2)) :
     ((Finset.univ : Finset (Fin (2 * k))).filter fun v =>
       spanClass (even_len_pos hk)
-        (absorbingDraw (mixedSystem (2 * k) (even_len_pos hk)).Resolving S v) = c).card =
+        (absorbingDraw (coordMixedSystem (2 * k) (even_len_pos hk)).Resolving S v) = c).card =
       evenSpanDrawCount k (spanClass (even_len_pos hk) S).val c.val := by
   simpa only [Fin.ext_iff, spanClass_val] using even_span_draw_count hk S c.val
 
@@ -203,7 +203,7 @@ theorem oddSpanMatrix_rowStochastic {k : Nat} (hk : 1 ≤ k) :
     · obtain ⟨S, hS⟩ := odd_spanClass_representative hk c hc
       rw [← hS]
       have h := markingMatrix_lumped_mulVec
-        (mixedSystem (2 * k + 1) (odd_len_pos k)).Resolving (spanClass (odd_len_pos k))
+        (coordMixedSystem (2 * k + 1) (odd_len_pos k)).Resolving (spanClass (odd_len_pos k))
         (fun r s => oddSpanDrawCount k r.val s.val) (odd_spanClass_counts hk)
         (fun _ => (1 : Real)) S
       rw [markingMatrix_mulVec] at h
@@ -239,7 +239,7 @@ theorem evenSpanMatrix_rowStochastic {k : Nat} (hk : 2 ≤ k) :
     · obtain ⟨S, hS⟩ := even_spanClass_representative hk c hc
       rw [← hS]
       have h := markingMatrix_lumped_mulVec
-        (mixedSystem (2 * k) (even_len_pos hk)).Resolving (spanClass (even_len_pos hk))
+        (coordMixedSystem (2 * k) (even_len_pos hk)).Resolving (spanClass (even_len_pos hk))
         (fun r s => evenSpanDrawCount k r.val s.val) (even_spanClass_counts hk)
         (fun _ => (1 : Real)) S
       rw [markingMatrix_mulVec] at h
@@ -270,8 +270,9 @@ theorem odd_markingMatrix_pow_spanClass {k : Nat} (hk : 1 ≤ k) (t : Nat)
     (S : Finset (Fin (2 * k + 1))) (c : Fin (2 * k + 1 + 2)) :
     (∑ T ∈ (Finset.univ : Finset (Finset (Fin (2 * k + 1)))).filter
       (fun T => spanClass (odd_len_pos k) T = c),
-      (markingMatrix (mixedSystem (2 * k + 1) (odd_len_pos k)).Resolving ^ t) S T) =
+      (markingMatrix (Graph.MixedResolving (SimpleGraph.cycleGraph (2 * k + 1))) ^ t) S T) =
         (oddSpanMatrix k ^ t) (spanClass (odd_len_pos k) S) c := by
+  rw [mixed_family_cycleGraph (by omega)]
   exact markingMatrix_pow_lumped_row _ (spanClass (odd_len_pos k))
     (fun r s => oddSpanDrawCount k r.val s.val) (odd_spanClass_counts hk) t S c
 
@@ -279,8 +280,9 @@ theorem even_markingMatrix_pow_spanClass {k : Nat} (hk : 2 ≤ k) (t : Nat)
     (S : Finset (Fin (2 * k))) (c : Fin (2 * k + 2)) :
     (∑ T ∈ (Finset.univ : Finset (Finset (Fin (2 * k)))).filter
       (fun T => spanClass (even_len_pos hk) T = c),
-      (markingMatrix (mixedSystem (2 * k) (even_len_pos hk)).Resolving ^ t) S T) =
+      (markingMatrix (Graph.MixedResolving (SimpleGraph.cycleGraph (2 * k))) ^ t) S T) =
         (evenSpanMatrix k ^ t) (spanClass (even_len_pos hk) S) c := by
+  rw [mixed_family_cycleGraph (by omega)]
   exact markingMatrix_pow_lumped_row _ (spanClass (even_len_pos hk))
     (fun r s => evenSpanDrawCount k r.val s.val) (even_spanClass_counts hk) t S c
 
@@ -290,10 +292,11 @@ theorem oddSpanMatrix_pow_eq_uniform_fraction {k : Nat} (hk : 1 ≤ k) (t : Nat)
     (oddSpanMatrix k ^ t) (spanClass (odd_len_pos k) S) c =
       (((Finset.univ : Finset (Fin t → Fin (2 * k + 1))).filter fun draws =>
         spanClass (odd_len_pos k)
-          (frozenState (mixedSystem (2 * k + 1) (odd_len_pos k)).Resolving t S draws) = c).card : Real) /
+          (frozenState (Graph.MixedResolving (SimpleGraph.cycleGraph (2 * k + 1))) t S draws) = c).card : Real) /
             ((2 * k + 1 : Nat) : Real)^t := by
+  rw [mixed_family_cycleGraph (by omega)]
   simpa only [oddSpanMatrix, Fintype.card_fin] using lumpedMatrix_pow_eq_uniform_fraction
-    (mixedSystem (2 * k + 1) (odd_len_pos k)).Resolving (spanClass (odd_len_pos k))
+    (coordMixedSystem (2 * k + 1) (odd_len_pos k)).Resolving (spanClass (odd_len_pos k))
     (fun r s => oddSpanDrawCount k r.val s.val) (odd_spanClass_counts hk) t S c
 
 theorem evenSpanMatrix_pow_eq_uniform_fraction {k : Nat} (hk : 2 ≤ k) (t : Nat)
@@ -301,11 +304,12 @@ theorem evenSpanMatrix_pow_eq_uniform_fraction {k : Nat} (hk : 2 ≤ k) (t : Nat
     (evenSpanMatrix k ^ t) (spanClass (even_len_pos hk) S) c =
       (((Finset.univ : Finset (Fin t → Fin (2 * k))).filter fun draws =>
         spanClass (even_len_pos hk)
-          (frozenState (mixedSystem (2 * k) (even_len_pos hk)).Resolving t S draws) = c).card : Real) /
+          (frozenState (Graph.MixedResolving (SimpleGraph.cycleGraph (2 * k))) t S draws) = c).card : Real) /
             ((2 * k : Nat) : Real)^t := by
+  rw [mixed_family_cycleGraph (by omega)]
   letI : Nonempty (Fin (2 * k)) := ⟨⟨0, by omega⟩⟩
   simpa only [evenSpanMatrix, Fintype.card_fin] using lumpedMatrix_pow_eq_uniform_fraction
-    (mixedSystem (2 * k) (even_len_pos hk)).Resolving (spanClass (even_len_pos hk))
+    (coordMixedSystem (2 * k) (even_len_pos hk)).Resolving (spanClass (even_len_pos hk))
     (fun r s => evenSpanDrawCount k r.val s.val) (even_spanClass_counts hk) t S c
 
 /-- Infinite i.i.d. sampling gives the same odd span-chain probabilities. -/
@@ -314,8 +318,9 @@ theorem odd_iidDrawMeasure_real_spanClass {k : Nat} (hk : 1 ≤ k)
     (t : Nat) (S : Finset (Fin (2 * k + 1))) (c : Fin (2 * k + 1 + 2)) :
     (iidDrawMeasure (Fin (2 * k + 1))).real {ω |
       spanClass (odd_len_pos k)
-        (frozenStreamState (mixedSystem (2 * k + 1) (odd_len_pos k)).Resolving t S ω) = c} =
+        (frozenStreamState (Graph.MixedResolving (SimpleGraph.cycleGraph (2 * k + 1))) t S ω) = c} =
       (oddSpanMatrix k ^ t) (spanClass (odd_len_pos k) S) c := by
+  rw [mixed_family_cycleGraph (by omega)]
   exact iidDrawMeasure_real_lumped_frozenStreamState _ (spanClass (odd_len_pos k))
     (fun r s => oddSpanDrawCount k r.val s.val) (odd_spanClass_counts hk) t S c
 
@@ -325,8 +330,9 @@ theorem even_iidDrawMeasure_real_spanClass {k : Nat} (hk : 2 ≤ k)
     (t : Nat) (S : Finset (Fin (2 * k))) (c : Fin (2 * k + 2)) :
     (iidDrawMeasure (Fin (2 * k))).real {ω |
       spanClass (even_len_pos hk)
-        (frozenStreamState (mixedSystem (2 * k) (even_len_pos hk)).Resolving t S ω) = c} =
+        (frozenStreamState (Graph.MixedResolving (SimpleGraph.cycleGraph (2 * k))) t S ω) = c} =
       (evenSpanMatrix k ^ t) (spanClass (even_len_pos hk) S) c := by
+  rw [mixed_family_cycleGraph (by omega)]
   exact iidDrawMeasure_real_lumped_frozenStreamState _ (spanClass (even_len_pos hk))
     (fun r s => evenSpanDrawCount k r.val s.val) (even_spanClass_counts hk) t S c
 

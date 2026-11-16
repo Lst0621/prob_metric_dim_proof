@@ -1,38 +1,24 @@
 import ProbMetricDimProof.PDim.GeneralClosedFormula
 import ProbMetricDimProof.Cycle.ShapeCounts
 import ProbMetricDimProof.Cycle.ShapeChain
+import ProbMetricDimProof.Cycle.GraphBridge
 
 /-!
 # Mixed probabilistic metric dimension of cycles
 
-This file evaluates the recurrence closed-form value `pdimClosedForm` for the
-mixed resolving family of a cycle by profile counting and telescoping. The
-local cycle geometry and cyclic-block counting lemmas are proved in the
-imported cycle files. An independent formalization of the paper's span-state
-Markov proof is provided in `Cycle.MarkovProof` and `Cycle.MarkovLumping`.
-
-Despite the historical name, `mixedPDim` below is the closed-form recurrence
-value attached to the mixed resolving family.  It is not itself a formal
-probability-space expectation; the probability-layer theorems identify it
-with the expected hitting time of a concrete random sampling process.
+Theorem 4.7: this file evaluates `Graph.mixedPDimClosedForm (cycleGraph n)` by
+profile counting and telescoping.  Lemma 4.6 identifies the mixed resolving
+family of `cycleGraph n` with a reduced shape family (`mixed_family_cycleGraph_odd`
+and `mixed_family_cycleGraph_even`), whose profile is counted in the imported
+cycle files.  An independent formalization of the paper's span-state Markov
+proof is provided in `Cycle.MarkovProof` and `Cycle.MarkovLumping`.
 -/
 
 namespace ProbMetricDimProof
 namespace Cycle
 
 open scoped BigOperators
-
-def MixedResolvingFamily (n : Nat) (hn : 0 < n) (S : Finset (Fin n)) : Prop :=
-  (mixedSystem n hn).Resolving S
-
-/-- Closed-form recurrence value for the mixed resolving family on `C_n`.
-
-This is the `pdimClosedForm` value supplied by the Boolean-lattice recurrence
-theorem, not a direct definition of an expectation in a probability space. -/
-noncomputable def mixedPDim (n : Nat) (hn : 0 < n) : Rat :=
-  by
-    classical
-    exact pdimClosedForm (Fin n) (MixedResolvingFamily n hn)
+open SimpleGraph (cycleGraph)
 
 /-- The odd reduced shape family: a set is absorbing exactly when it is not
 contained in any block of `k + 1` consecutive vertices. -/
@@ -61,20 +47,21 @@ noncomputable def evenShapeNonResolvingCount (k : Nat) (hk : 2 ≤ k) (j : Nat) 
   classical
   exact nonResolvingCount (Fin (2 * k)) (EvenShapeResolvingFamily k hk) j
 
-theorem pdimClosedForm_congr
-    {V : Type*} [Fintype V] [DecidableEq V]
-    {A B : Finset V -> Prop} [DecidablePred A] [DecidablePred B]
-    (h : ∀ S, A S ↔ B S) :
-    pdimClosedForm V A = pdimClosedForm V B := by
-  unfold pdimClosedForm nonResolvingCount nonResolvingSubsets
-  apply Finset.sum_congr rfl
-  intro j _hj
-  have hsets :
-      ((Finset.univ : Finset V).powersetCard j).filter (fun S => ¬ A S) =
-        ((Finset.univ : Finset V).powersetCard j).filter (fun S => ¬ B S) := by
-    ext S
-    simp [h S]
-  rw [hsets]
+/-- Lemma 4.6 as an identity of families on `C_{2k+1}`. -/
+theorem mixed_family_cycleGraph_odd {k : Nat} (hk : 1 ≤ k) :
+    Graph.MixedResolving (cycleGraph (2 * k + 1)) = OddShapeResolvingFamily k := by
+  funext S
+  apply propext
+  unfold OddShapeResolvingFamily
+  rw [← odd_nonResolving_iff_block hk S, not_not]
+
+/-- Lemma 4.6 as an identity of families on `C_{2k}`. -/
+theorem mixed_family_cycleGraph_even {k : Nat} (hk : 2 ≤ k) :
+    Graph.MixedResolving (cycleGraph (2 * k)) = EvenShapeResolvingFamily k hk := by
+  funext S
+  apply propext
+  unfold EvenShapeResolvingFamily
+  rw [← even_nonResolving_iff_block_or_small hk S, not_not]
 
 theorem coupon_choose_reduce {n j : Nat} (hn : 0 < n) (hj : j < n) :
     couponWeight n j / (((Nat.choose n j : Nat) : Rat)) =
@@ -766,32 +753,6 @@ theorem evenBaseTerm_tail_sum_long {k : Nat} (hk : 2 ≤ k) :
     simp
   rw [htail, add_zero]
 
-/-- Odd cycle formula after rewriting the closed-form recurrence value
-`mixedPDim` as the reduced shape-chain value `1 + E_1`. -/
-theorem mixedPDim_odd_cycle_from_shape_bridge
-    {k : Nat} (hk : 1 ≤ k)
-    (hshape :
-      mixedPDim (2 * k + 1) (odd_len_pos k) =
-        1 + oddSpanExpectation (k : Rat) 1) :
-    mixedPDim (2 * k + 1) (odd_len_pos k) =
-      5 + (1 : Rat) / (((k : Nat) : Rat) * (((k + 1 : Nat) : Rat))) := by
-  rw [hshape]
-  exact oddSpanExpectation_start_closed_nat hk
-
-/-- Even cycle formula after rewriting the closed-form recurrence value
-`mixedPDim` as the reduced singleton-state value `1 + E_1`. -/
-theorem mixedPDim_even_cycle_from_shape_bridge
-    {k : Nat} (hk : 2 ≤ k)
-    (hshape :
-      mixedPDim (2 * k) (even_len_pos hk) =
-        1 + evenSingletonExpectation (k : Rat)) :
-    mixedPDim (2 * k) (even_len_pos hk) =
-      5 + (1 : Rat) / (((k - 1 : Nat) : Rat)) -
-        (1 : Rat) / (((2 * k - 1 : Nat) : Rat)) -
-        (4 : Rat) / (((k + 1 : Nat) : Rat)) := by
-  rw [hshape]
-  exact evenSingletonExpectation_closed_nat hk
-
 theorem odd_shape_pdimClosedForm_eq_spanExpectation
     {k : Nat} (hk : 1 ≤ k) :
     oddShapePDimClosedForm k =
@@ -955,80 +916,67 @@ theorem even_shape_pdimClosedForm_eq_singletonExpectation
   field_simp [hKp1, hKm1, h2Km1, h2Km2]
   ring
 
-theorem mixedPDim_odd_shape_bridge
+theorem mixedPDimClosedForm_odd_shape_bridge
     {k : Nat} (hk : 1 ≤ k) :
-    mixedPDim (2 * k + 1) (odd_len_pos k) =
+    Graph.mixedPDimClosedForm (cycleGraph (2 * k + 1)) =
       1 + oddSpanExpectation (k : Rat) 1 := by
   classical
-  change
-    pdimClosedForm (Fin (2 * k + 1))
-        (MixedResolvingFamily (2 * k + 1) (odd_len_pos k)) =
-      1 + oddSpanExpectation (k : Rat) 1
-  rw [pdimClosedForm_congr
-    (A := MixedResolvingFamily (2 * k + 1) (odd_len_pos k))
-    (B := OddShapeResolvingFamily k)]
-  · simpa [oddShapePDimClosedForm] using odd_shape_pdimClosedForm_eq_spanExpectation hk
-  · intro S
-    constructor
-    · intro hres hblock
-      exact ((odd_nonResolving_iff_block hk S).mpr hblock) hres
-    · intro hnotBlock
-      by_contra hnres
-      exact hnotBlock ((odd_nonResolving_iff_block hk S).mp hnres)
+  unfold Graph.mixedPDimClosedForm
+  rw [pdimClosedForm_congr (B := OddShapeResolvingFamily k)
+    (fun S => iff_of_eq (congrFun (mixed_family_cycleGraph_odd hk) S))]
+  simpa [oddShapePDimClosedForm] using odd_shape_pdimClosedForm_eq_spanExpectation hk
 
-theorem mixedPDim_even_shape_bridge
+theorem mixedPDimClosedForm_even_shape_bridge
     {k : Nat} (hk : 2 ≤ k) :
-    mixedPDim (2 * k) (even_len_pos hk) =
+    Graph.mixedPDimClosedForm (cycleGraph (2 * k)) =
       1 + evenSingletonExpectation (k : Rat) := by
   classical
-  change
-    pdimClosedForm (Fin (2 * k))
-        (MixedResolvingFamily (2 * k) (even_len_pos hk)) =
-      1 + evenSingletonExpectation (k : Rat)
-  rw [pdimClosedForm_congr
-    (A := MixedResolvingFamily (2 * k) (even_len_pos hk))
-    (B := EvenShapeResolvingFamily k hk)]
-  · simpa [evenShapePDimClosedForm] using even_shape_pdimClosedForm_eq_singletonExpectation hk
-  · intro S
-    constructor
-    · intro hres hshape
-      exact ((even_nonResolving_iff_block_or_small hk S).mpr hshape) hres
-    · intro hnotShape
-      by_contra hnres
-      exact hnotShape ((even_nonResolving_iff_block_or_small hk S).mp hnres)
+  unfold Graph.mixedPDimClosedForm
+  rw [pdimClosedForm_congr (B := EvenShapeResolvingFamily k hk)
+    (fun S => iff_of_eq (congrFun (mixed_family_cycleGraph_even hk) S))]
+  simpa [evenShapePDimClosedForm] using even_shape_pdimClosedForm_eq_singletonExpectation hk
 
-/-- Odd-cycle profile-counting result, using the block criterion and finite
-telescoping. The historical theorem name is retained. -/
-theorem odd_shape_chain_closed_form
+/-- Theorem 4.7, odd cycles, by profile counting and finite telescoping. -/
+theorem mixedPDimClosedForm_odd_cycle
     {k : Nat} (hk : 1 ≤ k) :
-    mixedPDim (2 * k + 1) (odd_len_pos k) =
+    Graph.mixedPDimClosedForm (cycleGraph (2 * k + 1)) =
       5 + (1 : Rat) / (((k : Nat) : Rat) * (((k + 1 : Nat) : Rat))) := by
-  exact mixedPDim_odd_cycle_from_shape_bridge hk
-    (mixedPDim_odd_shape_bridge hk)
+  rw [mixedPDimClosedForm_odd_shape_bridge hk]
+  exact oddSpanExpectation_start_closed_nat hk
 
-/-- Even-cycle profile-counting result. The historical theorem name is retained. -/
-theorem even_shape_chain_closed_form
+/-- Theorem 4.7, even cycles, by profile counting and finite telescoping. -/
+theorem mixedPDimClosedForm_even_cycle
     {k : Nat} (hk : 2 ≤ k) :
-    mixedPDim (2 * k) (even_len_pos hk) =
+    Graph.mixedPDimClosedForm (cycleGraph (2 * k)) =
       5 + (1 : Rat) / (((k - 1 : Nat) : Rat)) -
         (1 : Rat) / (((2 * k - 1 : Nat) : Rat)) -
         (4 : Rat) / (((k + 1 : Nat) : Rat)) := by
-  exact mixedPDim_even_cycle_from_shape_bridge hk
-    (mixedPDim_even_shape_bridge hk)
+  rw [mixedPDimClosedForm_even_shape_bridge hk]
+  exact evenSingletonExpectation_closed_nat hk
 
-theorem mixedPDim_odd_cycle
-    {k : Nat} (hk : 1 ≤ k) :
-    mixedPDim (2 * k + 1) (odd_len_pos k) =
-      5 + (1 : Rat) / (((k : Nat) : Rat) * (((k + 1 : Nat) : Rat))) :=
-  odd_shape_chain_closed_form hk
+attribute [local instance] Classical.propDecidable in
+/-- The mixed non-resolving profile of `C_{2k+1}` above level zero. -/
+theorem odd_mixed_nonResolvingCount {k j : Nat} (hk : 1 ≤ k) (hj : 1 ≤ j) :
+    nonResolvingCount (Fin (2 * k + 1)) (Graph.MixedResolving (cycleGraph (2 * k + 1))) j =
+      (2 * k + 1) * Nat.choose k (j - 1) := by
+  rw [mixed_family_cycleGraph_odd hk]
+  exact oddShape_nonResolvingCount_eq_mul_choose hj
 
-theorem mixedPDim_even_cycle
-    {k : Nat} (hk : 2 ≤ k) :
-    mixedPDim (2 * k) (even_len_pos hk) =
-      5 + (1 : Rat) / (((k - 1 : Nat) : Rat)) -
-        (1 : Rat) / (((2 * k - 1 : Nat) : Rat)) -
-        (4 : Rat) / (((k + 1 : Nat) : Rat)) :=
-  even_shape_chain_closed_form hk
+attribute [local instance] Classical.propDecidable in
+/-- The mixed non-resolving profile of `C_{2k}` at levels at most two. -/
+theorem even_mixed_nonResolvingCount_of_le_two {k j : Nat} (hk : 2 ≤ k) (hj : j ≤ 2) :
+    nonResolvingCount (Fin (2 * k)) (Graph.MixedResolving (cycleGraph (2 * k))) j =
+      Nat.choose (2 * k) j := by
+  rw [mixed_family_cycleGraph_even hk]
+  exact evenShape_nonResolvingCount_eq_choose_of_le_two hk hj
+
+attribute [local instance] Classical.propDecidable in
+/-- The mixed non-resolving profile of `C_{2k}` at levels at least three. -/
+theorem even_mixed_nonResolvingCount_of_three_le {k j : Nat} (hk : 2 ≤ k) (hj : 3 ≤ j) :
+    nonResolvingCount (Fin (2 * k)) (Graph.MixedResolving (cycleGraph (2 * k))) j =
+      2 * k * Nat.choose (k - 1) (j - 1) := by
+  rw [mixed_family_cycleGraph_even hk]
+  exact evenShape_nonResolvingCount_eq_mul_choose_of_three_le hk hj
 
 end Cycle
 end ProbMetricDimProof

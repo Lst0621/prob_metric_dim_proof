@@ -131,13 +131,6 @@ theorem pdimClosedForm_antitone
   exact pdimClosedForm_le_of_nonResolvingCount_le
     (fun k _ => nonResolvingCount_antitone h k)
 
-theorem pdimClosedForm_congr
-    {A B : Finset V → Prop} [DecidablePred A] [DecidablePred B]
-    (h : ∀ S, A S ↔ B S) : pdimClosedForm V A = pdimClosedForm V B := by
-  apply le_antisymm
-  · exact pdimClosedForm_antitone (fun S => (h S).mpr)
-  · exact pdimClosedForm_antitone (fun S => (h S).mp)
-
 namespace ResolverSystem
 
 variable {E : Type*}

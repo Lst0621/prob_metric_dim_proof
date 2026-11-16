@@ -6,7 +6,7 @@ import ProbMetricDimProof.Graph.EdgeMaximum
 
 #print axioms ProbMetricDimProof.Graph.leaf_mem_of_mixedResolving
 #print axioms ProbMetricDimProof.Graph.leaves_subset_of_mixedResolving
-#print axioms ProbMetricDimProof.Graph.mixedPDim_ge_requiredLeaves
+#print axioms ProbMetricDimProof.Graph.mixedPDimClosedForm_ge_requiredLeaves
 #print axioms ProbMetricDimProof.Graph.integral_mixedHittingTime_ge_requiredLeaves
 #print axioms ProbMetricDimProof.Graph.edge_resolving_of_vertex_resolving_bipartite
 #print axioms ProbMetricDimProof.Graph.edge_pdim_le_vertex_of_bipartite

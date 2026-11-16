@@ -420,9 +420,9 @@ theorem mixed_resolving_bipartite_two_iff [Nontrivial A] [Nontrivial B]
   · exact mixed_resolving_bipartite_of_card_pred_le S
 
 /-- The mixed `K_{2,b}` formula is the complete-graph standard formula. -/
-theorem mixedPDim_bipartite_two [Nontrivial A] [Nontrivial B] (ha : Fintype.card A = 2) :
-    mixedPDim K = (Fintype.card (A ⊕ B) : Rat) * (harmonic (Fintype.card (A ⊕ B)) - 1) := by
-  unfold mixedPDim
+theorem mixedPDimClosedForm_bipartite_two [Nontrivial A] [Nontrivial B] (ha : Fintype.card A = 2) :
+    mixedPDimClosedForm K = (Fintype.card (A ⊕ B) : Rat) * (harmonic (Fintype.card (A ⊕ B)) - 1) := by
+  unfold mixedPDimClosedForm
   rw [pdimClosedForm_congr (fun S => (mixed_resolving_bipartite_two_iff ha S).trans
     (vertex_resolving_completeGraph_iff S).symm)]
   exact pdimClosedForm_completeGraph_vertex Fintype.card_pos
@@ -620,13 +620,13 @@ theorem pdimClosedForm_bipartite_edge [Nontrivial A] [Nontrivial B] :
   exact pdimClosedForm_bipartite_vertex
 
 /-- For both part sizes at least three, the mixed expectation has the same formula. -/
-theorem mixedPDim_bipartite (ha : 3 ≤ Fintype.card A) (hb : 3 ≤ Fintype.card B) :
-    mixedPDim K =
+theorem mixedPDimClosedForm_bipartite (ha : 3 ≤ Fintype.card A) (hb : 3 ≤ Fintype.card B) :
+    mixedPDimClosedForm K =
       (Fintype.card (A ⊕ B) : Rat) * (harmonic (Fintype.card (A ⊕ B)) - 1) -
       (Fintype.card A : Rat) * Fintype.card B / (Fintype.card (A ⊕ B) - 1 : Nat) := by
   haveI : Nontrivial A := Fintype.one_lt_card_iff_nontrivial.mp (by omega)
   haveI : Nontrivial B := Fintype.one_lt_card_iff_nontrivial.mp (by omega)
-  unfold mixedPDim
+  unfold mixedPDimClosedForm
   rw [pdimClosedForm_congr (mixed_resolving_bipartite_iff_vertex ha hb)]
   exact pdimClosedForm_bipartite_vertex
 
@@ -673,7 +673,7 @@ theorem expected_bipartite_mixed [Nonempty A] [Nonempty B] (ha : 3 ≤ Fintype.c
   haveI : Nontrivial B := Fintype.one_lt_card_iff_nontrivial.mp (by omega)
   rw [integral_hittingTime_eq_pdimClosedForm (MixedResolving K) (ResolverSystem.resolving_upwardClosed _)
     (full_mixed_resolving _ connected_bipartite)]
-  exact congrArg (fun q : Rat => (q : Real)) (mixedPDim_bipartite ha hb)
+  exact congrArg (fun q : Rat => (q : Real)) (mixedPDimClosedForm_bipartite ha hb)
 
 /-- The mixed `K_{2,b}` formula as an actual expectation. -/
 theorem expected_bipartite_two_mixed [Nontrivial A] [Nontrivial B] (ha : Fintype.card A = 2) :
@@ -681,6 +681,6 @@ theorem expected_bipartite_two_mixed [Nontrivial A] [Nontrivial B] (ha : Fintype
       ((Fintype.card (A ⊕ B) : Rat) * (harmonic (Fintype.card (A ⊕ B)) - 1) : Rat) := by
   rw [integral_hittingTime_eq_pdimClosedForm (MixedResolving K) (ResolverSystem.resolving_upwardClosed _)
     (full_mixed_resolving _ connected_bipartite)]
-  exact congrArg (fun q : Rat => (q : Real)) (mixedPDim_bipartite_two ha)
+  exact congrArg (fun q : Rat => (q : Real)) (mixedPDimClosedForm_bipartite_two ha)
 
 end ProbMetricDimProof.Graph

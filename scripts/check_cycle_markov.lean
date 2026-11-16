@@ -1,5 +1,6 @@
 import ProbMetricDimProof.Cycle.MarkovProof
 import ProbMetricDimProof.Cycle.MarkovLumping
+import ProbMetricDimProof.Cycle.Expectations
 import Lean.Util.FoldConsts
 
 /-!
@@ -7,10 +8,12 @@ Audit the two cycle proofs and the span-chain probability bridge.
 Run with `lake env lean scripts/check_cycle_markov.lean`.
 -/
 
-#print axioms ProbMetricDimProof.Cycle.mixedPDim_odd_cycle
-#print axioms ProbMetricDimProof.Cycle.mixedPDim_even_cycle
-#print axioms ProbMetricDimProof.Cycle.mixedPDim_odd_cycle_markov
-#print axioms ProbMetricDimProof.Cycle.mixedPDim_even_cycle_markov
+#print axioms ProbMetricDimProof.Cycle.mixedPDimClosedForm_odd_cycle
+#print axioms ProbMetricDimProof.Cycle.mixedPDimClosedForm_even_cycle
+#print axioms ProbMetricDimProof.Cycle.mixedPDimClosedForm_odd_cycle_markov
+#print axioms ProbMetricDimProof.Cycle.mixedPDimClosedForm_even_cycle_markov
+#print axioms ProbMetricDimProof.Cycle.expected_cycleGraph_mixed_odd
+#print axioms ProbMetricDimProof.Cycle.expected_cycleGraph_mixed_even
 #print axioms ProbMetricDimProof.Cycle.expected_cycleGraph_mixed_odd_markov
 #print axioms ProbMetricDimProof.Cycle.expected_cycleGraph_mixed_even_markov
 #print axioms ProbMetricDimProof.Cycle.odd_span_transition_count
@@ -32,16 +35,21 @@ set_option maxHeartbeats 0
 -- just searching the source text for uses of the old cycle formulas.
 run_cmd do
   let env ← getEnv
-  let roots := #[``ProbMetricDimProof.Cycle.mixedPDim_odd_cycle_markov,
-    ``ProbMetricDimProof.Cycle.mixedPDim_even_cycle_markov,
+  let roots := #[``ProbMetricDimProof.Cycle.mixedPDimClosedForm_odd_cycle_markov,
+    ``ProbMetricDimProof.Cycle.mixedPDimClosedForm_even_cycle_markov,
     ``ProbMetricDimProof.Cycle.expected_cycleGraph_mixed_odd_markov,
     ``ProbMetricDimProof.Cycle.expected_cycleGraph_mixed_even_markov]
-  let forbidden := #[``ProbMetricDimProof.Cycle.mixedPDim_odd_cycle,
-    ``ProbMetricDimProof.Cycle.mixedPDim_even_cycle,
-    ``ProbMetricDimProof.Cycle.odd_shape_chain_closed_form,
-    ``ProbMetricDimProof.Cycle.even_shape_chain_closed_form,
-    ``ProbMetricDimProof.Cycle.mixedPDim_odd_shape_bridge,
-    ``ProbMetricDimProof.Cycle.mixedPDim_even_shape_bridge,
+  let forbidden := #[``ProbMetricDimProof.Cycle.mixedPDimClosedForm_odd_cycle,
+    ``ProbMetricDimProof.Cycle.mixedPDimClosedForm_even_cycle,
+    ``ProbMetricDimProof.Cycle.expected_cycleGraph_mixed_odd,
+    ``ProbMetricDimProof.Cycle.expected_cycleGraph_mixed_even,
+    ``ProbMetricDimProof.Cycle.mixed_family_cycleGraph_odd,
+    ``ProbMetricDimProof.Cycle.mixed_family_cycleGraph_even,
+    ``ProbMetricDimProof.Cycle.odd_mixed_nonResolvingCount,
+    ``ProbMetricDimProof.Cycle.even_mixed_nonResolvingCount_of_le_two,
+    ``ProbMetricDimProof.Cycle.even_mixed_nonResolvingCount_of_three_le,
+    ``ProbMetricDimProof.Cycle.mixedPDimClosedForm_odd_shape_bridge,
+    ``ProbMetricDimProof.Cycle.mixedPDimClosedForm_even_shape_bridge,
     ``ProbMetricDimProof.Cycle.odd_shape_pdimClosedForm_eq_spanExpectation,
     ``ProbMetricDimProof.Cycle.even_shape_pdimClosedForm_eq_singletonExpectation]
   for root in roots do

@@ -1,6 +1,6 @@
 import ProbMetricDimProof.Graph.DistanceMatrix
 import ProbMetricDimProof.PDim.PolynomialFormula
-import ProbMetricDimProof.Cycle.GraphModel
+import Mathlib.Combinatorics.SimpleGraph.Circulant
 
 /-!
 # Certified mixed-distance matrices for the seven-vertex profile comparison
@@ -205,7 +205,7 @@ theorem c7Graph_polynomial : mixedResolvingPolynomial c7Graph =
   change resolvingPolynomial (Fin 7) (MixedResolving c7Graph) = _
   exact (resolvingPolynomial_congr c7mixed_resolving_iff_claimed).trans c7Claimed_polynomial
 
-theorem g7Graph_pdim : mixedPDim g7Graph = 82 / 15 := by
+theorem g7Graph_pdim : mixedPDimClosedForm g7Graph = 82 / 15 := by
   change pdimClosedForm (Fin 7) (MixedResolving g7Graph) = _
   calc
     pdimClosedForm (Fin 7) (MixedResolving g7Graph) =
@@ -216,7 +216,7 @@ theorem g7Graph_pdim : mixedPDim g7Graph = 82 / 15 := by
         Polynomial.coeff_add, Polynomial.coeff_ofNat_mul, Polynomial.coeff_X_pow,
         Finset.sum_range_succ, Nat.choose]
 
-theorem c7Graph_pdim : mixedPDim c7Graph = 61 / 12 := by
+theorem c7Graph_pdim : mixedPDimClosedForm c7Graph = 61 / 12 := by
   change pdimClosedForm (Fin 7) (MixedResolving c7Graph) = _
   calc
     pdimClosedForm (Fin 7) (MixedResolving c7Graph) =
@@ -227,7 +227,7 @@ theorem c7Graph_pdim : mixedPDim c7Graph = 61 / 12 := by
         Polynomial.coeff_add, Polynomial.coeff_ofNat_mul, Polynomial.coeff_X_pow,
         Finset.sum_range_succ, Nat.choose]
 
-theorem mixed_expectation_difference : mixedPDim g7Graph - mixedPDim c7Graph = 23 / 60 := by
+theorem mixed_expectation_difference : mixedPDimClosedForm g7Graph - mixedPDimClosedForm c7Graph = 23 / 60 := by
   rw [g7Graph_pdim, c7Graph_pdim]
   norm_num
 
@@ -239,7 +239,7 @@ theorem c7Graph_eq_cycleGraph : c7Graph = SimpleGraph.cycleGraph 7 := by
   exact propext (hadj u v)
 
 theorem mixed_expectation_difference_cycleGraph :
-    mixedPDim g7Graph - mixedPDim (SimpleGraph.cycleGraph 7) = 23 / 60 := by
+    mixedPDimClosedForm g7Graph - mixedPDimClosedForm (SimpleGraph.cycleGraph 7) = 23 / 60 := by
   rw [← c7Graph_eq_cycleGraph]
   exact mixed_expectation_difference
 

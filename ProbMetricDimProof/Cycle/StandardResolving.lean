@@ -1,26 +1,23 @@
 import ProbMetricDimProof.Cycle.ShapeCounts
+import ProbMetricDimProof.Cycle.GraphBridge
 import ProbMetricDimProof.PDim.PolynomialFormula
 
 /-!
 # Standard and edge resolving sets of cycles
 
-This uses the same cycle distance and indexed edge model as `MixedResolving`.
-It proves Proposition 4.5: the only non-resolving sets are the empty set,
-singletons and (in even order) antipodal pairs. Standard and edge families
-coincide. Counting antipodal pairs gives the two sparse non-resolving
-polynomials and the closed formulas for the expectations.
+Proposition 4.5 for Mathlib's `cycleGraph n`, `n ≥ 3`: the only non-resolving
+sets are the empty set, singletons and (in even order) antipodal pairs, for both
+`Graph.vertexSystem` and `Graph.edgeSystem`, so the two families coincide.
+Counting antipodal pairs gives the two sparse non-resolving polynomials and the
+closed formulas.  The pair and singleton lemmas are proved in the coordinate
+model of `GraphBridge`.
 -/
 
 namespace ProbMetricDimProof.Cycle
 
+open SimpleGraph (cycleGraph)
+
 open scoped BigOperators
-
-/-- The ordinary cycle observation system. -/
-def vertexSystem (n : Nat) : ResolverSystem (Fin n) (Fin n) := ⟨dist⟩
-
-/-- The cycle edge system, with edge `e` joining `e` to `e+1`. -/
-def edgeSystem (n : Nat) (hn : 0 < n) : ResolverSystem (Fin n) (Fin n) :=
-  ⟨edgeDist hn⟩
 
 theorem shiftPoint_cwDist {n : Nat} (hn : 0 < n) (a b : Fin n) :
     shiftPoint n hn a (cwDist a b) = b := by
@@ -85,7 +82,7 @@ theorem equal_vertex_codes_imp_antipodal {n : Nat} (hn : 0 < n)
 /-- Any non-antipodal pair resolves a cycle. -/
 theorem vertex_pair_resolving_of_not_antipodal {n : Nat} (hn : 0 < n)
     (a b : Fin n) (hab : a ≠ b) (hanti : 2 * cwDist a b ≠ n) :
-    (vertexSystem n).Resolving {a, b} := by
+    (coordVertexSystem n).Resolving {a, b} := by
   intro x y hxy
   by_cases ha : dist a x ≠ dist a y
   · exact ⟨a, by simp, ha⟩
@@ -96,19 +93,19 @@ theorem vertex_pair_resolving_of_not_antipodal {n : Nat} (hn : 0 < n)
 /-- On odd cycles every pair of distinct landmarks resolves. -/
 theorem odd_vertex_pair_resolving {k : Nat} (_hk : 1 ≤ k)
     (a b : Fin (2*k+1)) (hab : a ≠ b) :
-    (vertexSystem (2*k+1)).Resolving {a, b} := by
+    (coordVertexSystem (2*k+1)).Resolving {a, b} := by
   apply vertex_pair_resolving_of_not_antipodal (odd_len_pos k) a b hab
   omega
 
 /-- At least three landmarks always resolve the cycle vertices. -/
 theorem vertex_resolving_of_card_ge_three {n : Nat} (hn : 0 < n)
-    (S : Finset (Fin n)) (hS : 3 ≤ S.card) : (vertexSystem n).Resolving S := by
+    (S : Finset (Fin n)) (hS : 3 ≤ S.card) : (coordVertexSystem n).Resolving S := by
   intro x y hxy
   exact vertex_pair_separated_of_card_ge_three hn hS hxy
 
 /-- At least three landmarks always resolve the cycle edges. -/
 theorem edge_resolving_of_card_ge_three {n : Nat} (hn : 0 < n) (hn2 : 1 < n)
-    (S : Finset (Fin n)) (hS : 3 ≤ S.card) : (edgeSystem n hn).Resolving S := by
+    (S : Finset (Fin n)) (hS : 3 ≤ S.card) : (coordEdgeSystem n hn).Resolving S := by
   intro x y hxy
   exact edge_pair_separated_of_card_ge_three hn hn2 hS hxy
 
@@ -144,7 +141,7 @@ theorem equal_edge_codes_imp_antipodal {n : Nat} (hn : 0 < n) (hn2 : 1 < n)
 /-- Any non-antipodal pair resolves the cycle edges. -/
 theorem edge_pair_resolving_of_not_antipodal {n : Nat} (hn : 0 < n) (hn2 : 1 < n)
     (a b : Fin n) (hab : a ≠ b) (hanti : 2 * cwDist a b ≠ n) :
-    (edgeSystem n hn).Resolving {a, b} := by
+    (coordEdgeSystem n hn).Resolving {a, b} := by
   intro x y hxy
   by_cases ha : edgeDist hn a x ≠ edgeDist hn a y
   · exact ⟨a, by simp, ha⟩
@@ -154,7 +151,7 @@ theorem edge_pair_resolving_of_not_antipodal {n : Nat} (hn : 0 < n) (hn2 : 1 < n
 
 theorem odd_edge_pair_resolving {k : Nat} (hk : 1 ≤ k)
     (a b : Fin (2*k+1)) (hab : a ≠ b) :
-    (edgeSystem (2*k+1) (odd_len_pos k)).Resolving {a, b} := by
+    (coordEdgeSystem (2*k+1) (odd_len_pos k)).Resolving {a, b} := by
   apply edge_pair_resolving_of_not_antipodal (odd_len_pos k) (by omega) a b hab
   omega
 
@@ -176,7 +173,7 @@ private theorem root_reflected_neighbor_distances {n : Nat} (hn3 : 3 ≤ n) (a :
 
 /-- A singleton never resolves a cycle of order at least three. -/
 theorem singleton_not_vertexResolving {n : Nat} (hn3 : 3 ≤ n) (a : Fin n) :
-    ¬ (vertexSystem n).Resolving {a} := by
+    ¬ (coordVertexSystem n).Resolving {a} := by
   intro hres
   obtain ⟨s, hs, hdist⟩ := hres _ _ (reflected_neighbors_ne hn3 a)
   have hsa : s = a := Finset.mem_singleton.mp hs
@@ -201,7 +198,7 @@ private theorem predecessor_ne {n : Nat} (hn3 : 3 ≤ n) (a : Fin n) :
 
 /-- A singleton also fails to distinguish its two incident edges. -/
 theorem singleton_not_edgeResolving {n : Nat} (hn3 : 3 ≤ n) (a : Fin n) :
-    ¬ (edgeSystem n (by omega)).Resolving {a} := by
+    ¬ (coordEdgeSystem n (by omega)).Resolving {a} := by
   intro hres
   obtain ⟨s, hs, hdist⟩ := hres a (shiftPoint n (by omega) a (n-1))
     (Ne.symm (predecessor_ne hn3 a))
@@ -216,7 +213,7 @@ theorem singleton_not_edgeResolving {n : Nat} (hn3 : 3 ≤ n) (a : Fin n) :
 /-- Antipodal landmarks have identical codes on the two reflected neighbors. -/
 theorem antipodal_pair_not_vertexResolving {n : Nat} (hn3 : 3 ≤ n)
     (a b : Fin n) (hanti : 2 * cwDist a b = n) :
-    ¬ (vertexSystem n).Resolving {a, b} := by
+    ¬ (coordVertexSystem n).Resolving {a, b} := by
   let x := shiftPoint n (by omega) a 1
   let y := shiftPoint n (by omega) a (n-1)
   have hax : cwDist a x = 1 := cwDist_shiftPoint_of_lt (by omega) a (by omega)
@@ -234,7 +231,7 @@ theorem antipodal_pair_not_vertexResolving {n : Nat} (hn3 : 3 ≤ n)
 /-- Antipodal landmarks also have identical codes on the two edges at their base. -/
 theorem antipodal_pair_not_edgeResolving {n : Nat} (hn3 : 3 ≤ n)
     (a b : Fin n) (hanti : 2 * cwDist a b = n) :
-    ¬ (edgeSystem n (by omega)).Resolving {a, b} := by
+    ¬ (coordEdgeSystem n (by omega)).Resolving {a, b} := by
   let y := shiftPoint n (by omega) a (n-1)
   have hay : cwDist a y = n-1 := cwDist_shiftPoint_of_lt (by omega) a (by omega)
   have hablt : cwDist a b < n := Nat.mod_lt _ (by omega)
@@ -286,33 +283,64 @@ private theorem cycle_nonResolving_iff {n : Nat} (hn3 : 3 ≤ n)
       exact hsingle a (ResolverSystem.resolving_mono M hsub hres)
     · exact hanti a b hab
 
-/-- Full ordinary-cycle classification, including the antipodal exception. -/
-theorem vertex_nonResolving_iff {n : Nat} (hn3 : 3 ≤ n) (S : Finset (Fin n)) :
-    ¬ (vertexSystem n).Resolving S ↔ S.card ≤ 1 ∨
+private theorem coord_vertex_nonResolving_iff {n : Nat} (hn3 : 3 ≤ n) (S : Finset (Fin n)) :
+    ¬ (coordVertexSystem n).Resolving S ↔ S.card ≤ 1 ∨
       ∃ a b, S = {a,b} ∧ a ≠ b ∧ 2*cwDist a b = n :=
-  cycle_nonResolving_iff hn3 (vertexSystem n) (singleton_not_vertexResolving hn3)
+  cycle_nonResolving_iff hn3 (coordVertexSystem n) (singleton_not_vertexResolving hn3)
     (fun a b => vertex_pair_resolving_of_not_antipodal (by omega) a b)
     (antipodal_pair_not_vertexResolving hn3)
     (vertex_resolving_of_card_ge_three (by omega)) S
 
-/-- Full edge-cycle classification; the exceptional pairs are the same. -/
-theorem edge_nonResolving_iff {n : Nat} (hn3 : 3 ≤ n) (S : Finset (Fin n)) :
-    ¬ (edgeSystem n (by omega)).Resolving S ↔ S.card ≤ 1 ∨
+private theorem coord_edge_nonResolving_iff {n : Nat} (hn3 : 3 ≤ n) (S : Finset (Fin n)) :
+    ¬ (coordEdgeSystem n (by omega)).Resolving S ↔ S.card ≤ 1 ∨
       ∃ a b, S = {a,b} ∧ a ≠ b ∧ 2*cwDist a b = n :=
-  cycle_nonResolving_iff hn3 (edgeSystem n (by omega)) (singleton_not_edgeResolving hn3)
+  cycle_nonResolving_iff hn3 (coordEdgeSystem n (by omega)) (singleton_not_edgeResolving hn3)
     (fun a b => edge_pair_resolving_of_not_antipodal (by omega) (by omega) a b)
     (antipodal_pair_not_edgeResolving hn3)
     (edge_resolving_of_card_ge_three (by omega) (by omega)) S
 
-/-- Ordinary and edge resolving families coincide for every cycle of order at least three. -/
+theorem two_mul_dist_eq_iff_cwDist {n : Nat} (hn : 0 < n) (a b : Fin n) :
+    2 * dist a b = n ↔ 2 * cwDist a b = n := by
+  have ha := a.isLt
+  have hb := b.isLt
+  unfold dist
+  rw [cwDist_eq_if a b, cwDist_eq_if b a]
+  simp only [min_def]
+  split_ifs <;> omega
+
+/-- Antipodality in `cycleGraph n`, read off in coordinates. -/
+theorem two_mul_cycleGraph_dist_eq_iff {n : Nat} (hn : 2 ≤ n) (a b : Fin n) :
+    2 * (cycleGraph n).dist a b = n ↔ 2 * cwDist a b = n := by
+  rw [cycleGraph_dist hn]
+  exact two_mul_dist_eq_iff_cwDist (by omega) a b
+
+/-- Proposition 4.5, standard classification: on a cycle of order at least three the
+non-resolving sets are the sets of size at most one and the antipodal pairs. -/
+theorem vertex_nonResolving_iff {n : Nat} (hn3 : 3 ≤ n) (S : Finset (Fin n)) :
+    ¬ (Graph.vertexSystem (cycleGraph n)).Resolving S ↔ S.card ≤ 1 ∨
+      ∃ a b, S = {a,b} ∧ a ≠ b ∧ 2 * (cycleGraph n).dist a b = n := by
+  simp only [vertex_resolving_cycleGraph_iff hn3,
+    two_mul_cycleGraph_dist_eq_iff (by omega : 2 ≤ n)]
+  exact coord_vertex_nonResolving_iff hn3 S
+
+/-- Proposition 4.5, edge classification; the exceptional sets are the same. -/
+theorem edge_nonResolving_iff {n : Nat} (hn3 : 3 ≤ n) (S : Finset (Fin n)) :
+    ¬ (Graph.edgeSystem (cycleGraph n)).Resolving S ↔ S.card ≤ 1 ∨
+      ∃ a b, S = {a,b} ∧ a ≠ b ∧ 2 * (cycleGraph n).dist a b = n := by
+  simp only [edge_resolving_cycleGraph_iff hn3,
+    two_mul_cycleGraph_dist_eq_iff (by omega : 2 ≤ n)]
+  exact coord_edge_nonResolving_iff hn3 S
+
+/-- Standard and edge resolving families coincide for every cycle of order at least three. -/
 theorem edgeResolving_iff_vertexResolving {n : Nat} (hn3 : 3 ≤ n) (S : Finset (Fin n)) :
-    (edgeSystem n (by omega)).Resolving S ↔ (vertexSystem n).Resolving S := by
+    (Graph.edgeSystem (cycleGraph n)).Resolving S ↔
+      (Graph.vertexSystem (cycleGraph n)).Resolving S := by
   classical
   exact not_iff_not.mp ((edge_nonResolving_iff hn3 S).trans (vertex_nonResolving_iff hn3 S).symm)
 
 theorem odd_vertex_nonResolving_iff {k : Nat} (hk : 1 ≤ k)
     (S : Finset (Fin (2*k+1))) :
-    ¬ (vertexSystem (2*k+1)).Resolving S ↔ S.card ≤ 1 := by
+    ¬ (Graph.vertexSystem (cycleGraph (2*k+1))).Resolving S ↔ S.card ≤ 1 := by
   rw [vertex_nonResolving_iff (by omega)]
   constructor
   · rintro (h | ⟨a,b,_,_,hanti⟩)
@@ -322,13 +350,13 @@ theorem odd_vertex_nonResolving_iff {k : Nat} (hk : 1 ≤ k)
 
 theorem odd_edge_nonResolving_iff {k : Nat} (hk : 1 ≤ k)
     (S : Finset (Fin (2*k+1))) :
-    ¬ (edgeSystem (2*k+1) (odd_len_pos k)).Resolving S ↔ S.card ≤ 1 := by
+    ¬ (Graph.edgeSystem (cycleGraph (2*k+1))).Resolving S ↔ S.card ≤ 1 := by
   rw [edgeResolving_iff_vertexResolving (by omega)]
   exact odd_vertex_nonResolving_iff hk S
 
 attribute [local instance] Classical.propDecidable in
-private theorem count_of_all_nonResolving_at_level {n : Nat}
-    (M : ResolverSystem (Fin n) (Fin n)) (j : Nat)
+private theorem count_of_all_nonResolving_at_level {n : Nat} {Obj : Type*}
+    (M : ResolverSystem (Fin n) Obj) (j : Nat)
     (h : ∀ S : Finset (Fin n), S.card = j → ¬ M.Resolving S) :
     nonResolvingCount (Fin n) M.Resolving j = Nat.choose n j := by
   unfold nonResolvingCount nonResolvingSubsets
@@ -341,8 +369,8 @@ private theorem count_of_all_nonResolving_at_level {n : Nat}
   simp
 
 attribute [local instance] Classical.propDecidable in
-private theorem count_of_all_resolving_at_level {n : Nat}
-    (M : ResolverSystem (Fin n) (Fin n)) (j : Nat)
+private theorem count_of_all_resolving_at_level {n : Nat} {Obj : Type*}
+    (M : ResolverSystem (Fin n) Obj) (j : Nat)
     (h : ∀ S : Finset (Fin n), S.card = j → M.Resolving S) :
     nonResolvingCount (Fin n) M.Resolving j = 0 := by
   unfold nonResolvingCount nonResolvingSubsets
@@ -356,7 +384,7 @@ private theorem count_of_all_resolving_at_level {n : Nat}
 
 attribute [local instance] Classical.propDecidable in
 theorem odd_vertex_nonResolvingCount {k : Nat} (hk : 1 ≤ k) (j : Nat) :
-    nonResolvingCount (Fin (2*k+1)) (vertexSystem (2*k+1)).Resolving j =
+    nonResolvingCount (Fin (2*k+1)) (Graph.vertexSystem (cycleGraph (2*k+1))).Resolving j =
       if j = 0 then 1 else if j = 1 then 2*k+1 else 0 := by
   by_cases hj0 : j = 0
   · subst j
@@ -376,9 +404,10 @@ theorem odd_vertex_nonResolvingCount {k : Nat} (hk : 1 ≤ k) (j : Nat) :
 
 attribute [local instance] Classical.propDecidable in
 theorem odd_edge_nonResolvingCount {k : Nat} (hk : 1 ≤ k) (j : Nat) :
-    nonResolvingCount (Fin (2*k+1)) (edgeSystem (2*k+1) (odd_len_pos k)).Resolving j =
+    nonResolvingCount (Fin (2*k+1)) (Graph.edgeSystem (cycleGraph (2*k+1))).Resolving j =
       if j = 0 then 1 else if j = 1 then 2*k+1 else 0 := by
-  change resolvingCount (Fin (2*k+1)) (fun S => ¬ (edgeSystem (2*k+1) _).Resolving S) j = _
+  change resolvingCount (Fin (2*k+1))
+    (fun S => ¬ (Graph.edgeSystem (cycleGraph (2*k+1))).Resolving S) j = _
   rw [resolvingCount_congr (fun S => not_congr (edgeResolving_iff_vertexResolving (by omega) S))]
   exact odd_vertex_nonResolvingCount hk j
 
@@ -458,29 +487,34 @@ theorem mem_antipodalPairs_iff {k : Nat} (hk : 2 ≤ k) (S : Finset (Fin (2*k)))
 
 attribute [local instance] Classical.propDecidable in
 theorem even_vertex_nonResolvingCount_two {k : Nat} (hk : 2 ≤ k) :
-    nonResolvingCount (Fin (2*k)) (vertexSystem (2*k)).Resolving 2 = k := by
+    nonResolvingCount (Fin (2*k)) (Graph.vertexSystem (cycleGraph (2*k))).Resolving 2 = k := by
+  have hclass (S : Finset (Fin (2*k))) :
+      ¬ (Graph.vertexSystem (cycleGraph (2*k))).Resolving S ↔ S.card ≤ 1 ∨
+        ∃ a b, S = {a,b} ∧ a ≠ b ∧ 2*cwDist a b = 2*k := by
+    simp only [vertex_nonResolving_iff (by omega : 3 ≤ 2*k),
+      two_mul_cycleGraph_dist_eq_iff (by omega : 2 ≤ 2*k)]
   unfold nonResolvingCount nonResolvingSubsets
   have heq : ((Finset.univ : Finset (Fin (2*k))).powersetCard 2).filter
-      (fun S => ¬ (vertexSystem (2*k)).Resolving S) = antipodalPairs k := by
+      (fun S => ¬ (Graph.vertexSystem (cycleGraph (2*k))).Resolving S) = antipodalPairs k := by
     ext S
     simp only [Finset.mem_filter, Finset.mem_powersetCard, Finset.subset_univ, true_and]
     constructor
     · rintro ⟨hcard, hnon⟩
       apply (mem_antipodalPairs_iff hk S).mpr
-      rcases (vertex_nonResolving_iff (by omega) S).mp hnon with hsmall | hanti
+      rcases (hclass S).mp hnon with hsmall | hanti
       · omega
       · exact hanti
     · intro hmem
       obtain ⟨a,_,rfl⟩ := Finset.mem_image.mp hmem
       refine ⟨card_antipodalPair k a, ?_⟩
-      apply (vertex_nonResolving_iff (by omega) _).mpr
+      apply (hclass _).mpr
       exact Or.inr ((mem_antipodalPairs_iff hk _).mp (Finset.mem_image.mpr
         ⟨a, Finset.mem_univ a, rfl⟩))
   rw [heq, card_antipodalPairs]
 
 attribute [local instance] Classical.propDecidable in
 theorem even_vertex_nonResolvingCount {k : Nat} (hk : 2 ≤ k) (j : Nat) :
-    nonResolvingCount (Fin (2*k)) (vertexSystem (2*k)).Resolving j =
+    nonResolvingCount (Fin (2*k)) (Graph.vertexSystem (cycleGraph (2*k))).Resolving j =
       if j = 0 then 1 else if j = 1 then 2*k else if j = 2 then k else 0 := by
   by_cases hj0 : j = 0
   · subst j
@@ -496,20 +530,22 @@ theorem even_vertex_nonResolvingCount {k : Nat} (hk : 2 ≤ k) (j : Nat) :
       · subst j
         simpa using even_vertex_nonResolvingCount_two hk
       · rw [count_of_all_resolving_at_level _ _ (fun S hS =>
-          vertex_resolving_of_card_ge_three (by omega) S (by omega))]
+          (vertex_resolving_cycleGraph_iff (by omega) S).mpr
+            (vertex_resolving_of_card_ge_three (by omega) S (by omega)))]
         simp [hj0, hj1, hj2]
 
 attribute [local instance] Classical.propDecidable in
 theorem even_edge_nonResolvingCount {k : Nat} (hk : 2 ≤ k) (j : Nat) :
-    nonResolvingCount (Fin (2*k)) (edgeSystem (2*k) (even_len_pos hk)).Resolving j =
+    nonResolvingCount (Fin (2*k)) (Graph.edgeSystem (cycleGraph (2*k))).Resolving j =
       if j = 0 then 1 else if j = 1 then 2*k else if j = 2 then k else 0 := by
-  change resolvingCount (Fin (2*k)) (fun S => ¬ (edgeSystem (2*k) _).Resolving S) j = _
+  change resolvingCount (Fin (2*k))
+    (fun S => ¬ (Graph.edgeSystem (cycleGraph (2*k))).Resolving S) j = _
   rw [resolvingCount_congr (fun S => not_congr (edgeResolving_iff_vertexResolving (by omega) S))]
   exact even_vertex_nonResolvingCount hk j
 
 attribute [local instance] Classical.propDecidable in
 theorem odd_vertex_nonResolvingPolynomial {k : Nat} (hk : 1 ≤ k) :
-    nonResolvingPolynomial (Fin (2*k+1)) (vertexSystem (2*k+1)).Resolving =
+    nonResolvingPolynomial (Fin (2*k+1)) (Graph.vertexSystem (cycleGraph (2*k+1))).Resolving =
       1 + Polynomial.C ((2*k+1 : Nat) : Int) * Polynomial.X := by
   ext j
   rw [coeff_nonResolvingPolynomial, odd_vertex_nonResolvingCount hk]
@@ -519,7 +555,7 @@ theorem odd_vertex_nonResolvingPolynomial {k : Nat} (hk : 1 ≤ k) :
 
 attribute [local instance] Classical.propDecidable in
 theorem even_vertex_nonResolvingPolynomial {k : Nat} (hk : 2 ≤ k) :
-    nonResolvingPolynomial (Fin (2*k)) (vertexSystem (2*k)).Resolving =
+    nonResolvingPolynomial (Fin (2*k)) (Graph.vertexSystem (cycleGraph (2*k))).Resolving =
       1 + Polynomial.C ((2*k : Nat) : Int) * Polynomial.X +
         Polynomial.C (k : Int) * Polynomial.X^2 := by
   ext j
@@ -530,7 +566,7 @@ theorem even_vertex_nonResolvingPolynomial {k : Nat} (hk : 2 ≤ k) :
 
 attribute [local instance] Classical.propDecidable in
 theorem odd_edge_nonResolvingPolynomial {k : Nat} (hk : 1 ≤ k) :
-    nonResolvingPolynomial (Fin (2*k+1)) (edgeSystem (2*k+1) (odd_len_pos k)).Resolving =
+    nonResolvingPolynomial (Fin (2*k+1)) (Graph.edgeSystem (cycleGraph (2*k+1))).Resolving =
       1 + Polynomial.C ((2*k+1 : Nat) : Int) * Polynomial.X := by
   unfold nonResolvingPolynomial
   rw [resolvingPolynomial_congr (fun S => not_congr (edgeResolving_iff_vertexResolving (by omega) S))]
@@ -538,7 +574,7 @@ theorem odd_edge_nonResolvingPolynomial {k : Nat} (hk : 1 ≤ k) :
 
 attribute [local instance] Classical.propDecidable in
 theorem even_edge_nonResolvingPolynomial {k : Nat} (hk : 2 ≤ k) :
-    nonResolvingPolynomial (Fin (2*k)) (edgeSystem (2*k) (even_len_pos hk)).Resolving =
+    nonResolvingPolynomial (Fin (2*k)) (Graph.edgeSystem (cycleGraph (2*k))).Resolving =
       1 + Polynomial.C ((2*k : Nat) : Int) * Polynomial.X +
         Polynomial.C (k : Int) * Polynomial.X^2 := by
   unfold nonResolvingPolynomial
@@ -564,9 +600,9 @@ private theorem couponFunctional_linear {n : Nat} (hn : 1 < n) :
   simpa [Nat.cast_sub (by omega : 1 ≤ n)] using h
 
 attribute [local instance] Classical.propDecidable in
-/-- Proposition 4.5, ordinary odd-cycle expectation. -/
+/-- Proposition 4.5, standard odd-cycle value. -/
 theorem odd_vertex_pdimClosedForm {k : Nat} (hk : 1 ≤ k) :
-    pdimClosedForm (Fin (2*k+1)) (vertexSystem (2*k+1)).Resolving =
+    pdimClosedForm (Fin (2*k+1)) (Graph.vertexSystem (cycleGraph (2*k+1))).Resolving =
       (2 * ((2*k+1 : Nat) : Rat) - 1) / (((2*k+1 : Nat) : Rat) - 1) := by
   rw [pdimClosedForm_eq_nonResolvingPolynomial_functional, odd_vertex_nonResolvingPolynomial hk,
     Fintype.card_fin, couponPolynomialFunctional_add, couponFunctional_one (odd_len_pos k),
@@ -579,9 +615,9 @@ theorem odd_vertex_pdimClosedForm {k : Nat} (hk : 1 ≤ k) :
   ring
 
 attribute [local instance] Classical.propDecidable in
-/-- Proposition 4.5, ordinary even-cycle expectation. -/
+/-- Proposition 4.5, standard even-cycle value. -/
 theorem even_vertex_pdimClosedForm {k : Nat} (hk : 2 ≤ k) :
-    pdimClosedForm (Fin (2*k)) (vertexSystem (2*k)).Resolving =
+    pdimClosedForm (Fin (2*k)) (Graph.vertexSystem (cycleGraph (2*k))).Resolving =
       (2 * ((2*k : Nat) : Rat) - 2) / (((2*k : Nat) : Rat) - 2) := by
   rw [pdimClosedForm_eq_nonResolvingPolynomial_functional, even_vertex_nonResolvingPolynomial hk,
     Fintype.card_fin, couponPolynomialFunctional_add, couponPolynomialFunctional_add,
@@ -605,15 +641,17 @@ theorem even_vertex_pdimClosedForm {k : Nat} (hk : 2 ≤ k) :
   nlinarith [hchoose]
 
 attribute [local instance] Classical.propDecidable in
+/-- Proposition 4.5, edge odd-cycle value. -/
 theorem odd_edge_pdimClosedForm {k : Nat} (hk : 1 ≤ k) :
-    pdimClosedForm (Fin (2*k+1)) (edgeSystem (2*k+1) (odd_len_pos k)).Resolving =
+    pdimClosedForm (Fin (2*k+1)) (Graph.edgeSystem (cycleGraph (2*k+1))).Resolving =
       (2 * ((2*k+1 : Nat) : Rat) - 1) / (((2*k+1 : Nat) : Rat) - 1) := by
   rw [pdimClosedForm_congr (edgeResolving_iff_vertexResolving (by omega))]
   exact odd_vertex_pdimClosedForm hk
 
 attribute [local instance] Classical.propDecidable in
+/-- Proposition 4.5, edge even-cycle value. -/
 theorem even_edge_pdimClosedForm {k : Nat} (hk : 2 ≤ k) :
-    pdimClosedForm (Fin (2*k)) (edgeSystem (2*k) (even_len_pos hk)).Resolving =
+    pdimClosedForm (Fin (2*k)) (Graph.edgeSystem (cycleGraph (2*k))).Resolving =
       (2 * ((2*k : Nat) : Rat) - 2) / (((2*k : Nat) : Rat) - 2) := by
   rw [pdimClosedForm_congr (edgeResolving_iff_vertexResolving (by omega))]
   exact even_vertex_pdimClosedForm hk

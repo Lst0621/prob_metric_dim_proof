@@ -544,20 +544,20 @@ theorem card_leaves_eq_two_iff_isPathGraph
     apply mul_left_cancel₀ hneq
     calc
       (Fintype.card V : Rat) * harmonic (treeLeavesFor G).card =
-          ProbMetricDimProof.Graph.mixedPDim G := (mixedPDim_eq_card_mul_harmonic_leaves G hT).symm
-      _ = ProbMetricDimProof.Graph.mixedPDim (pathGraph (Fintype.card V)) :=
-        ProbMetricDimProof.Graph.mixedPDim_iso f
-      _ = 3 * (Fintype.card V : Rat) / 2 := ProbMetricDimProof.Graph.path_mixedPDim (by omega)
+          ProbMetricDimProof.Graph.mixedPDimClosedForm G := (mixedPDimClosedForm_eq_card_mul_harmonic_leaves G hT).symm
+      _ = ProbMetricDimProof.Graph.mixedPDimClosedForm (pathGraph (Fintype.card V)) :=
+        ProbMetricDimProof.Graph.mixedPDimClosedForm_iso f
+      _ = 3 * (Fintype.card V : Rat) / 2 := ProbMetricDimProof.Graph.path_mixedPDimClosedForm (by omega)
       _ = (Fintype.card V : Rat) * harmonic 2 := by norm_num [harmonic, Finset.sum_range_succ]; ring
 
 /-- Mixed bounds in Theorem 6.7. -/
-theorem mixedPDim_tree_bounds (G : SimpleGraph V) [DecidableRel G.Adj]
+theorem mixedPDimClosedForm_tree_bounds (G : SimpleGraph V) [DecidableRel G.Adj]
     (hT : G.IsTree) (hn : 3 ≤ Fintype.card V) :
-    3 * (Fintype.card V : Rat) / 2 ≤ ProbMetricDimProof.Graph.mixedPDim G ∧
-      ProbMetricDimProof.Graph.mixedPDim G ≤
+    3 * (Fintype.card V : Rat) / 2 ≤ ProbMetricDimProof.Graph.mixedPDimClosedForm G ∧
+      ProbMetricDimProof.Graph.mixedPDimClosedForm G ≤
         (Fintype.card V : Rat) * harmonic (Fintype.card V - 1) := by
   letI : Nontrivial V := Fintype.one_lt_card_iff_nontrivial.mp (by omega)
-  rw [mixedPDim_eq_card_mul_harmonic_leaves G hT]
+  rw [mixedPDimClosedForm_eq_card_mul_harmonic_leaves G hT]
   constructor
   · calc
       3 * (Fintype.card V : Rat) / 2 = (Fintype.card V : Rat) * harmonic 2 := by
@@ -567,24 +567,24 @@ theorem mixedPDim_tree_bounds (G : SimpleGraph V) [DecidableRel G.Adj]
   · exact mul_le_mul_of_nonneg_left
       (harmonic_strictMono.monotone (card_leaves_le_card_sub_one G hT hn)) (Nat.cast_nonneg _)
 
-theorem mixedPDim_eq_path_iff (G : SimpleGraph V) [DecidableRel G.Adj]
+theorem mixedPDimClosedForm_eq_path_iff (G : SimpleGraph V) [DecidableRel G.Adj]
     (hT : G.IsTree) (hn : 3 ≤ Fintype.card V) :
-    ProbMetricDimProof.Graph.mixedPDim G = 3 * (Fintype.card V : Rat) / 2 ↔
+    ProbMetricDimProof.Graph.mixedPDimClosedForm G = 3 * (Fintype.card V : Rat) / 2 ↔
       ProbMetricDimProof.Graph.IsPathGraph G := by
   letI : Nontrivial V := Fintype.one_lt_card_iff_nontrivial.mp (by omega)
   rw [← card_leaves_eq_two_iff_isPathGraph G hT hn,
-    mixedPDim_eq_card_mul_harmonic_leaves G hT]
+    mixedPDimClosedForm_eq_card_mul_harmonic_leaves G hT]
   have hneq : (Fintype.card V : Rat) ≠ 0 := by exact_mod_cast (by omega : Fintype.card V ≠ 0)
   have htwo : 3 * (Fintype.card V : Rat) / 2 = (Fintype.card V : Rat) * harmonic 2 := by
     norm_num [harmonic, Finset.sum_range_succ]; ring
   rw [htwo, mul_right_inj' hneq, harmonic_strictMono.injective.eq_iff]
 
-theorem mixedPDim_eq_star_iff (G : SimpleGraph V) [DecidableRel G.Adj]
+theorem mixedPDimClosedForm_eq_star_iff (G : SimpleGraph V) [DecidableRel G.Adj]
     (hT : G.IsTree) (hn : 3 ≤ Fintype.card V) :
-    ProbMetricDimProof.Graph.mixedPDim G =
+    ProbMetricDimProof.Graph.mixedPDimClosedForm G =
       (Fintype.card V : Rat) * harmonic (Fintype.card V - 1) ↔ IsStar G := by
   letI : Nontrivial V := Fintype.one_lt_card_iff_nontrivial.mp (by omega)
-  rw [mixedPDim_eq_card_mul_harmonic_leaves G hT]
+  rw [mixedPDimClosedForm_eq_card_mul_harmonic_leaves G hT]
   have hneq : (Fintype.card V : Rat) ≠ 0 := by exact_mod_cast (by omega : Fintype.card V ≠ 0)
   rw [mul_right_inj' hneq, harmonic_strictMono.injective.eq_iff]
   exact card_leaves_eq_card_sub_one_iff G hT hn
@@ -639,14 +639,14 @@ theorem edge_tree_extremal (G : SimpleGraph V) [DecidableRel G.Adj]
 /-- The mixed bounds and both equality cases of Theorem 6.7. -/
 theorem mixed_tree_extremal (G : SimpleGraph V) [DecidableRel G.Adj]
     (hT : G.IsTree) (hn : 3 ≤ Fintype.card V) :
-    (3 * (Fintype.card V : Rat) / 2 ≤ ProbMetricDimProof.Graph.mixedPDim G) ∧
-    (ProbMetricDimProof.Graph.mixedPDim G ≤
+    (3 * (Fintype.card V : Rat) / 2 ≤ ProbMetricDimProof.Graph.mixedPDimClosedForm G) ∧
+    (ProbMetricDimProof.Graph.mixedPDimClosedForm G ≤
       (Fintype.card V : Rat) * harmonic (Fintype.card V - 1)) ∧
-    (ProbMetricDimProof.Graph.mixedPDim G = 3 * (Fintype.card V : Rat) / 2 ↔
+    (ProbMetricDimProof.Graph.mixedPDimClosedForm G = 3 * (Fintype.card V : Rat) / 2 ↔
       ProbMetricDimProof.Graph.IsPathGraph G) ∧
-    (ProbMetricDimProof.Graph.mixedPDim G =
+    (ProbMetricDimProof.Graph.mixedPDimClosedForm G =
       (Fintype.card V : Rat) * harmonic (Fintype.card V - 1) ↔ IsStar G) :=
-  ⟨(mixedPDim_tree_bounds G hT hn).1, (mixedPDim_tree_bounds G hT hn).2,
-    mixedPDim_eq_path_iff G hT hn, mixedPDim_eq_star_iff G hT hn⟩
+  ⟨(mixedPDimClosedForm_tree_bounds G hT hn).1, (mixedPDimClosedForm_tree_bounds G hT hn).2,
+    mixedPDimClosedForm_eq_path_iff G hT hn, mixedPDimClosedForm_eq_star_iff G hT hn⟩
 
 end ProbMetricDimProof.Tree.Graph

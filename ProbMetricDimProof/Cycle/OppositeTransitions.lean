@@ -14,9 +14,9 @@ attribute [local instance] Classical.propDecidable
 
 theorem even_nonResolving_span_le {k : Nat} (hk : 2 ≤ k)
     {S : Finset (Fin (2 * k))}
-    (hnot : ¬ (mixedSystem (2 * k) (even_len_pos hk)).Resolving S) :
+    (hnot : ¬ (coordMixedSystem (2 * k) (even_len_pos hk)).Resolving S) :
     span (even_len_pos hk) S ≤ k + 1 := by
-  rcases (even_nonResolving_iff_block_or_small hk S).mp hnot with hsmall | hblock
+  rcases (coord_even_nonResolving_iff_block_or_small hk S).mp hnot with hsmall | hblock
   · by_cases hS : S = ∅
     · subst S
       rw [span_empty]
@@ -37,7 +37,7 @@ theorem even_nonResolving_span_le {k : Nat} (hk : 2 ≤ k)
 theorem even_spanState_le_of_nonempty {k : Nat} (hk : 2 ≤ k)
     {S : Finset (Fin (2 * k))} (hS : S.Nonempty) :
     spanState (even_len_pos hk) S ≤ k + 1 := by
-  by_cases hres : (mixedSystem (2 * k) (even_len_pos hk)).Resolving S
+  by_cases hres : (coordMixedSystem (2 * k) (even_len_pos hk)).Resolving S
   · rw [spanState_of_resolving _ hS hres]
     omega
   · rw [spanState_of_nonempty_nonResolving _ hS hres]
@@ -54,9 +54,9 @@ theorem even_opposite_ne {k : Nat} (hk : 2 ≤ k) (a : Fin (2 * k)) :
 theorem even_spanState_opposite_pair {k : Nat} (hk : 2 ≤ k) (a : Fin (2 * k)) :
     spanState (even_len_pos hk)
       {a, shiftPoint (2 * k) (even_len_pos hk) a k} = k + 1 := by
-  have hnot : ¬ (mixedSystem (2 * k) (even_len_pos hk)).Resolving
+  have hnot : ¬ (coordMixedSystem (2 * k) (even_len_pos hk)).Resolving
       {a, shiftPoint (2 * k) (even_len_pos hk) a k} :=
-    (even_nonResolving_iff_block_or_small hk _).mpr (Or.inl Finset.card_le_two)
+    (coord_even_nonResolving_iff_block_or_small hk _).mpr (Or.inl Finset.card_le_two)
   rw [spanState_of_nonempty_nonResolving _ (by simp) hnot, span_pair]
   have hdist := dist_arc_endpoints (even_len_pos hk)
     (by omega : 0 < k + 1) (by omega : k + 1 ≤ 2 * k)
@@ -76,14 +76,14 @@ theorem even_spanState_eq_opposite_iff {k : Nat} (hk : 2 ≤ k)
       rw [spanState_empty] at hstate
       omega
     have hS := Finset.nonempty_iff_ne_empty.mpr hSne
-    have hnot : ¬ (mixedSystem (2 * k) (even_len_pos hk)).Resolving S := by
+    have hnot : ¬ (coordMixedSystem (2 * k) (even_len_pos hk)).Resolving S := by
       intro hres
       rw [spanState_of_resolving _ hS hres] at hstate
       omega
     have hspan : span (even_len_pos hk) S = k + 1 := by
       rwa [spanState_of_nonempty_nonResolving _ hS hnot] at hstate
     have hsmall : S.card ≤ 2 := by
-      rcases (even_nonResolving_iff_block_or_small hk S).mp hnot with h | h
+      rcases (coord_even_nonResolving_iff_block_or_small hk S).mp hnot with h | h
       · exact h
       · have hb := (span_le_iff_block (even_len_pos hk) S k).mpr h
         omega
@@ -138,9 +138,9 @@ theorem even_opposite_insert_spanState {k : Nat} (hk : 2 ≤ k)
       dsimp [b]
       rw [cwDist_shiftPoint_of_lt (even_len_pos hk) a (by omega : k < 2 * k)]
     have htriple := geodesicTriple_of_antipodal (even_len_pos hk) a b v hab hbv hva hanti
-    have hres : (mixedSystem (2 * k) (even_len_pos hk)).Resolving
+    have hres : (coordMixedSystem (2 * k) (even_len_pos hk)).Resolving
         (insert v {a, shiftPoint (2 * k) (even_len_pos hk) a k}) := by
-      apply (mixed_resolving_iff_geodesicTriple (by omega : 3 ≤ 2 * k) _).mpr
+      apply (coord_mixed_resolving_iff_geodesicTriple (by omega : 3 ≤ 2 * k) _).mpr
       exact ⟨a, by simp, b, by simp [b], v, by simp, htriple⟩
     exact spanState_of_resolving _ (by simp) hres
 

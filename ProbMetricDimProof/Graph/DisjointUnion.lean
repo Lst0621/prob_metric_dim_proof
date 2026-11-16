@@ -806,6 +806,48 @@ noncomputable def UnionNotion.pdim (q : UnionNotion) {V : Type*}
   classical
   exact pdimClosedForm V (q.system G).Resolving
 
+/-- The natural-distance system that `q.system G` agrees with on a connected graph. -/
+noncomputable def UnionNotion.connectedSystem (q : UnionNotion) {V : Type*}
+    (G : SimpleGraph V) : ResolverSystem V (q.Objects G) :=
+  match q with
+  | .standard => vertexSystem G
+  | .edge => edgeSystem G
+  | .mixed => mixedSystem G
+
+theorem UnionNotion.resolving_iff_connectedSystem (q : UnionNotion) (hc : G.Connected)
+    (S : Finset V) : (q.system G).Resolving S ↔ (q.connectedSystem G).Resolving S := by
+  cases q with
+  | standard => exact extendedVertex_resolving_iff_connected G hc S
+  | edge => exact extendedEdge_resolving_iff_connected G hc S
+  | mixed => exact extendedMixed_resolving_iff_connected G hc S
+
+theorem UnionNotion.polynomial_eq_connectedSystem [Fintype V] [DecidableEq V]
+    (q : UnionNotion) (hc : G.Connected) :
+    q.polynomial G = resolvingPolynomial V (q.connectedSystem G).Resolving :=
+  resolvingPolynomial_congr (q.resolving_iff_connectedSystem G hc)
+
+/-- On a connected graph, the extended-distance value used for unions equals the
+natural-distance closed form used for connected graphs. -/
+theorem UnionNotion.pdim_eq_connectedSystem [Fintype V] [DecidableEq V]
+    (q : UnionNotion) (hc : G.Connected) :
+    q.pdim G = pdimClosedForm V (q.connectedSystem G).Resolving :=
+  pdimClosedForm_congr (q.resolving_iff_connectedSystem G hc)
+
+theorem UnionNotion.standard_pdim_eq_connected [Fintype V] [DecidableEq V]
+    (hc : G.Connected) :
+    UnionNotion.standard.pdim G = pdimClosedForm V (vertexSystem G).Resolving :=
+  UnionNotion.standard.pdim_eq_connectedSystem G hc
+
+theorem UnionNotion.edge_pdim_eq_connected [Fintype V] [DecidableEq V]
+    (hc : G.Connected) :
+    UnionNotion.edge.pdim G = pdimClosedForm V (edgeSystem G).Resolving :=
+  UnionNotion.edge.pdim_eq_connectedSystem G hc
+
+theorem UnionNotion.mixed_pdim_eq_connected [Fintype V] [DecidableEq V]
+    (hc : G.Connected) :
+    UnionNotion.mixed.pdim G = mixedPDimClosedForm G :=
+  pdimClosedForm_congr (UnionNotion.mixed.resolving_iff_connectedSystem G hc)
+
 /-- Proposition 5.2, for actual graphs and their resolving polynomials. -/
 theorem UnionNotion.disjointUnion_polynomial [Fintype V] [DecidableEq V]
     [Fintype W] [DecidableEq W] (q : UnionNotion)

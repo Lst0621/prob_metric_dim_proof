@@ -245,9 +245,9 @@ theorem pdimClosedForm_multipartite_edge (hI : 3 ≤ Fintype.card I) :
   exact pdimClosedForm_completeGraph_vertex Fintype.card_pos
 
 /-- The mixed expectation is the same `N (H_N - 1)`. -/
-theorem mixedPDim_multipartite (hI : 3 ≤ Fintype.card I) :
-    mixedPDim G = (Fintype.card (Sigma A) : Rat) * (harmonic (Fintype.card (Sigma A)) - 1) := by
-  unfold mixedPDim
+theorem mixedPDimClosedForm_multipartite (hI : 3 ≤ Fintype.card I) :
+    mixedPDimClosedForm G = (Fintype.card (Sigma A) : Rat) * (harmonic (Fintype.card (Sigma A)) - 1) := by
+  unfold mixedPDimClosedForm
   rw [pdimClosedForm_congr (fun S => (mixed_resolving_multipartite_iff hI S).trans
     (vertex_resolving_completeGraph_iff S).symm)]
   exact pdimClosedForm_completeGraph_vertex Fintype.card_pos
@@ -541,7 +541,7 @@ theorem expected_multipartite_mixed (hI : 3 ≤ Fintype.card I) :
       ((Fintype.card (Sigma A) : Rat) * (harmonic (Fintype.card (Sigma A)) - 1) : Rat) := by
   rw [integral_hittingTime_eq_pdimClosedForm (MixedResolving G)
     (ResolverSystem.resolving_upwardClosed _) (full_mixed_resolving _ connected_multipartite)]
-  exact congrArg (fun q : Rat => (q : Real)) (mixedPDim_multipartite hI)
+  exact congrArg (fun q : Rat => (q : Real)) (mixedPDimClosedForm_multipartite hI)
 
 end Finite
 end ProbMetricDimProof.Graph

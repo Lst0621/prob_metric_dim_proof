@@ -22,7 +22,7 @@ theorem block_mono_length {n : Nat} (hn : 0 < n) (a : Fin n) {r s : Nat}
 theorem not_resolving_of_short_block {n : Nat} (hn : 3 ≤ n)
     {S : Finset (Fin n)} {a : Fin n} {r : Nat}
     (hr : r ≤ (n + 1) / 2) (hsub : S ⊆ block n (by omega) a r) :
-    ¬ (mixedSystem n (by omega)).Resolving S := by
+    ¬ (coordMixedSystem n (by omega)).Resolving S := by
   intro hres
   exact ((mixed_resolving_iff_card_and_not_block hn S).mp hres).2
     ⟨a, hsub.trans (block_mono_length (by omega) a hr)⟩
@@ -74,9 +74,9 @@ theorem resolving_insert_of_both_extensions_large {n : Nat} (hn : 3 ≤ n)
     (ha : a ∈ S) (hb : shiftPoint n (by omega : 0 < n) a (r - 1) ∈ S)
     (hrt : r ≤ t) (ht : t < n)
     (hright : (n + 1) / 2 < t + 1) (hleft : (n + 1) / 2 < n - t + r) :
-    (mixedSystem n (by omega)).Resolving
+    (coordMixedSystem n (by omega)).Resolving
       (insert (shiftPoint n (by omega) a t) S) := by
-  apply (mixed_resolving_iff_geodesicTriple hn _).mpr
+  apply (coord_mixed_resolving_iff_geodesicTriple hn _).mpr
   refine ⟨a, Finset.mem_insert_of_mem ha,
     shiftPoint n (by omega) a (r - 1), Finset.mem_insert_of_mem hb,
     shiftPoint n (by omega) a t, Finset.mem_insert_self _ _, ?_⟩
@@ -114,7 +114,7 @@ theorem spanState_insert_singleton_offset {n : Nat} (hn : 3 ≤ n)
       (insert v {a} : Finset (Fin n)).card ≤ ({a} : Finset (Fin n)).card + 1 :=
         Finset.card_insert_le _ _
       _ = 2 := by simp
-  have hnot : ¬ (mixedSystem n (by omega)).Resolving (insert v {a}) := by
+  have hnot : ¬ (coordMixedSystem n (by omega)).Resolving (insert v {a}) := by
     intro hres
     have hc := ((mixed_resolving_iff_card_and_not_block hn _).mp hres).1
     omega
@@ -201,18 +201,18 @@ theorem even_spanState_insert_arc {k r : Nat} (hk : 2 ≤ k)
 theorem odd_spanState_le_of_nonempty {k : Nat} (hk : 1 ≤ k)
     {S : Finset (Fin (2 * k + 1))} (hS : S.Nonempty) :
     spanState (odd_len_pos k) S ≤ k + 1 := by
-  by_cases hres : (mixedSystem (2 * k + 1) (odd_len_pos k)).Resolving S
+  by_cases hres : (coordMixedSystem (2 * k + 1) (odd_len_pos k)).Resolving S
   · rw [spanState_of_resolving _ hS hres]
     omega
   · rw [spanState_of_nonempty_nonResolving _ hS hres]
     apply (span_le_iff_block _ _ _).mpr
-    exact (odd_nonResolving_iff_block hk S).mp hres
+    exact (coord_odd_nonResolving_iff_block hk S).mp hres
 
 /-- The ordinary span-class projection is genuinely lumpable: its draw counts
 depend on the state, not on the interior positions of the landmarks. -/
 theorem odd_span_transition_count {k : Nat} (hk : 1 ≤ k)
     {S : Finset (Fin (2 * k + 1))} (hS : S.Nonempty)
-    (hnot : ¬ (mixedSystem (2 * k + 1) (odd_len_pos k)).Resolving S) (s : Nat) :
+    (hnot : ¬ (coordMixedSystem (2 * k + 1) (odd_len_pos k)).Resolving S) (s : Nat) :
     ((Finset.univ : Finset (Fin (2 * k + 1))).filter
       (fun v => spanState (odd_len_pos k) (insert v S) = s)).card =
       if s = spanState (odd_len_pos k) S then spanState (odd_len_pos k) S
@@ -265,7 +265,7 @@ theorem card_filter_offsetEquiv {n : Nat} (hn : 0 < n) (a : Fin n)
 /-- Exact ordinary even-cycle rows, including the singleton exception. -/
 theorem even_span_transition_count {k : Nat} (hk : 2 ≤ k)
     {S : Finset (Fin (2 * k))} (hS : S.Nonempty)
-    (hnot : ¬ (mixedSystem (2 * k) (even_len_pos hk)).Resolving S)
+    (hnot : ¬ (coordMixedSystem (2 * k) (even_len_pos hk)).Resolving S)
     (hregular : spanState (even_len_pos hk) S ≤ k) (s : Nat) :
     ((Finset.univ : Finset (Fin (2 * k))).filter
       (fun v => spanState (even_len_pos hk) (insert v S) = s)).card =

@@ -9,23 +9,6 @@ namespace ProbMetricDimProof.Graph
 open SimpleGraph
 attribute [local instance] Classical.propDecidable
 
-theorem extendedVertex_resolving_iff_connected {V : Type*} (G : SimpleGraph V)
-    (hc : G.Connected) (S : Finset V) :
-    (extendedVertexSystem G).Resolving S ↔ (vertexSystem G).Resolving S := by
-  constructor
-  · intro h x y hxy
-    obtain ⟨s, hs, hdist⟩ := h x y hxy
-    refine ⟨s, hs, ?_⟩
-    change G.edist s x ≠ G.edist s y at hdist
-    rw [← (hc s x).coe_dist_eq_edist, ← (hc s y).coe_dist_eq_edist] at hdist
-    exact_mod_cast hdist
-  · intro h x y hxy
-    obtain ⟨s, hs, hdist⟩ := h x y hxy
-    refine ⟨s, hs, ?_⟩
-    change G.edist s x ≠ G.edist s y
-    rw [← (hc s x).coe_dist_eq_edist, ← (hc s y).coe_dist_eq_edist]
-    exact_mod_cast hdist
-
 theorem standard_polynomial_eq_connected {V : Type*} [Fintype V] [DecidableEq V]
     (G : SimpleGraph V) (hc : G.Connected) :
     UnionNotion.standard.polynomial G = resolvingPolynomial V (vertexSystem G).Resolving :=

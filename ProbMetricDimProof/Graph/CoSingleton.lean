@@ -189,17 +189,17 @@ theorem coSingleton_mixed_resolving_iff (G : SimpleGraph V) (hconn : G.Connected
         exact hXY (congrArg ResolverSystem.MixedObj.edge
           (edge_codes_injective_off_vertex G hconn w hcodes))
 
-theorem mixedPDim_le_couponCollector (G : SimpleGraph V) :
-    mixedPDim G ≤ (Fintype.card V : Rat) * harmonic (Fintype.card V) := by
+theorem mixedPDimClosedForm_le_couponCollector (G : SimpleGraph V) :
+    mixedPDimClosedForm G ≤ (Fintype.card V : Rat) * harmonic (Fintype.card V) := by
   classical
   exact pdimClosedForm_le_couponCollector (MixedResolving G)
 
 /-- Proposition 6.4, including the maximal-neighbor equality characterization. -/
-theorem mixedPDim_eq_couponCollector_iff (G : SimpleGraph V) (hconn : G.Connected) :
-    mixedPDim G = (Fintype.card V : Rat) * harmonic (Fintype.card V) ↔
+theorem mixedPDimClosedForm_eq_couponCollector_iff (G : SimpleGraph V) (hconn : G.Connected) :
+    mixedPDimClosedForm G = (Fintype.card V : Rat) * harmonic (Fintype.card V) ↔
       ∀ w, ∃ v, IsMaximalNeighbor G w v := by
   classical
-  rw [mixedPDim, pdimClosedForm_eq_couponCollector_iff]
+  rw [mixedPDimClosedForm, pdimClosedForm_eq_couponCollector_iff]
   constructor
   · intro h w
     by_contra hnone
@@ -219,9 +219,9 @@ theorem mixedPDim_eq_couponCollector_iff (G : SimpleGraph V) (hconn : G.Connecte
     exact (coSingleton_mixed_resolving_iff G hconn w).mp hbig (h w)
 
 /-- The mixed part of Proposition 4.4. -/
-theorem mixedPDim_completeGraph [Nontrivial V] :
-    mixedPDim (⊤ : SimpleGraph V) = (Fintype.card V : Rat) * harmonic (Fintype.card V) := by
-  apply (mixedPDim_eq_couponCollector_iff (⊤ : SimpleGraph V) SimpleGraph.connected_top).mpr
+theorem mixedPDimClosedForm_completeGraph [Nontrivial V] :
+    mixedPDimClosedForm (⊤ : SimpleGraph V) = (Fintype.card V : Rat) * harmonic (Fintype.card V) := by
+  apply (mixedPDimClosedForm_eq_couponCollector_iff (⊤ : SimpleGraph V) SimpleGraph.connected_top).mpr
   intro w
   obtain ⟨v, hv⟩ := exists_ne w
   refine ⟨v, hv.symm, fun u _ => ?_⟩

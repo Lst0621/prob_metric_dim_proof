@@ -44,6 +44,6 @@ theorem expected_mixed_tree [Nontrivial V]
   rw [integral_hittingTime_eq_pdimClosedForm (ProbMetricDimProof.Graph.MixedResolving G)
     (ResolverSystem.resolving_upwardClosed (ProbMetricDimProof.Graph.mixedSystem G))
     (ProbMetricDimProof.Graph.full_mixed_resolving G hT.connected)]
-  exact congrArg (fun q : Rat => (q : Real)) (mixedPDim_eq_card_mul_harmonic_leaves G hT)
+  exact congrArg (fun q : Rat => (q : Real)) (mixedPDimClosedForm_eq_card_mul_harmonic_leaves G hT)
 
 end ProbMetricDimProof.Tree.Graph

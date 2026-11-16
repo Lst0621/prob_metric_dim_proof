@@ -133,11 +133,11 @@ theorem connected_completeMinusEdge (x y : V) (hn : 4 ≤ Fintype.card V) :
   exact connected_of_universal_vertex _ hu
 
 /-- The mixed part of the complete-minus-an-edge example in Proposition 6.4. -/
-theorem mixedPDim_completeMinusEdge (x y : V) (hn : 4 ≤ Fintype.card V) :
-    mixedPDim (completeMinusEdge x y) =
+theorem mixedPDimClosedForm_completeMinusEdge (x y : V) (hn : 4 ≤ Fintype.card V) :
+    mixedPDimClosedForm (completeMinusEdge x y) =
       (Fintype.card V : Rat) * harmonic (Fintype.card V) := by
   obtain ⟨_, _, huv, hu, hv⟩ := exists_two_universal_completeMinusEdge x y hn
-  exact mixedPDim_eq_couponCollector_of_two_universal _ huv hu hv
+  exact mixedPDimClosedForm_eq_couponCollector_of_two_universal _ huv hu hv
 
 /-- The edge-maximum example following Proposition 6.3. -/
 theorem edge_pdim_completeMinusEdge (x y : V) (hn : 4 ≤ Fintype.card V) :

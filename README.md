@@ -34,15 +34,18 @@ Completed Lean components:
   coefficient-functional identity from Section 3.2.
 - The prescribed-coupon formula `n * harmonic |L|` and the polynomial
   `X^|L| * (1 + X)^(n - |L|)` for all supersets of a fixed set `L`.
+- All cycle results are stated for Mathlib's `cycleGraph n` with the graph
+  systems `Graph.vertexSystem`, `Graph.edgeSystem`, and `Graph.mixedSystem`.
+  Proofs compute in a clockwise coordinate model that `Cycle.GraphBridge`
+  identifies with `cycleGraph` for `n ≥ 3`.
 - Mixed resolving criterion for cycles `C_n`, including the odd block
   characterization and the even block-or-small-set characterization.
-- Closed formulas for the mixed probabilistic metric dimension recurrence value
-  of cycles:
-  - `mixedPDim_odd_cycle`
-  - `mixedPDim_even_cycle`
+- Closed formulas for `Graph.mixedPDimClosedForm (cycleGraph n)`:
+  - `mixedPDimClosedForm_odd_cycle`
+  - `mixedPDimClosedForm_even_cycle`
 - Standard/edge cycle classifications, profiles, and closed formulas
-  (Proposition 4.5). The cycle coordinate distances and edge indices are
-  identified with Mathlib's actual `cycleGraph` (`Cycle.GraphModel`).
+  (Proposition 4.5, `Cycle.StandardResolving`), with the corresponding
+  hitting-time integrals in `Cycle.Expectations`.
 - The mixed-cycle limit `5` as the order tends to infinity.
 - The uniform mixed-cycle bound `pdim_m(C_n) ≤ 11/2` for `n ≥ 3` used in
   Example 6.6, including actual graph and i.i.d. expectation statements
@@ -165,7 +168,7 @@ formulation and the infinite-sampling formulation give the same expectation.
 that the operational frozen state, started at `S`, equals `T` after `t`
 draws. Thus the matrix power limit is a limit of actual sampling probabilities.
 
-The Lean names `mixedPDim` and `pdimClosedForm` remain rational definitions.
+The Lean names `mixedPDimClosedForm` and `pdimClosedForm` are rational definitions.
 The probability bridge now proves that these values equal the corresponding
 expectations; the random process and its expected value are defined separately.
 
@@ -175,7 +178,7 @@ expectations; the random process and its expected value are defined separately.
 and evaluating the general profile formula. `Cycle.MarkovProof` independently
 follows the paper's span-state first-step equations, using proved geometric
 transition counts and recurrence uniqueness. Its main results are
-`mixedPDim_odd_cycle_markov` and `mixedPDim_even_cycle_markov`; it also proves
+`mixedPDimClosedForm_odd_cycle_markov` and `mixedPDimClosedForm_even_cycle_markov`; it also proves
 the expected remaining time from every initial landmark set.
 `Cycle.MarkovLumping` identifies powers of the reduced transition matrices
 with actual span-class probabilities. The general uniform-draw lumping

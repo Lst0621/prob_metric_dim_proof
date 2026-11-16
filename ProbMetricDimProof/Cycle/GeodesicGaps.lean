@@ -1,4 +1,5 @@
-import ProbMetricDimProof.Cycle.GraphModel
+import ProbMetricDimProof.Cycle.StandardResolving
+import ProbMetricDimProof.Cycle.MixedPDim
 import Mathlib.Data.Finset.Max
 
 /-! # Cyclic gaps, the span, and geodesic triples -/
@@ -118,7 +119,7 @@ theorem cyclicGapsAtMostHalf_iff_not_block {n : Nat} (hn : 0 < n) {S : Finset (F
     exact h (large_cyclicGap_implies_block hn hg (by omega))
 
 theorem mixed_resolving_iff_card_and_not_block {n : Nat} (hn : 3 ≤ n) (S : Finset (Fin n)) :
-    (mixedSystem n (by omega)).Resolving S ↔
+    (coordMixedSystem n (by omega)).Resolving S ↔
       3 ≤ S.card ∧ ¬ InSomeBlock (by omega : 0 < n) ((n + 1) / 2) S := by
   rcases Nat.even_or_odd n with ⟨k, hk⟩ | ⟨k, hk⟩
   · have heq : n = 2 * k := by omega
@@ -130,11 +131,11 @@ theorem mixed_resolving_iff_card_and_not_block {n : Nat} (hn : 3 ≤ n) (S : Fin
     constructor
     · intro hres
       have hnot : ¬ (S.card ≤ 2 ∨ InSomeBlock (even_len_pos hkk) k S) :=
-        fun h => (even_nonResolving_iff_block_or_small hkk S).mpr h hres
+        fun h => (coord_even_nonResolving_iff_block_or_small hkk S).mpr h hres
       exact ⟨by omega, fun hb => hnot (Or.inr hb)⟩
     · rintro ⟨hc, hb⟩
       by_contra hnres
-      rcases (even_nonResolving_iff_block_or_small hkk S).mp hnres with hsmall | hblock
+      rcases (coord_even_nonResolving_iff_block_or_small hkk S).mp hnres with hsmall | hblock
       · omega
       · exact hb hblock
   · have heq : n = 2 * k + 1 := by omega
@@ -146,15 +147,14 @@ theorem mixed_resolving_iff_card_and_not_block {n : Nat} (hn : 3 ≤ n) (S : Fin
     constructor
     · intro hres
       have hb : ¬ InSomeBlock (odd_len_pos k) (k + 1) S :=
-        fun h => (odd_nonResolving_iff_block hkk S).mpr h hres
+        fun h => (coord_odd_nonResolving_iff_block hkk S).mpr h hres
       exact ⟨odd_not_inSomeBlock_card_ge_three hkk hb, hb⟩
     · rintro ⟨_, hb⟩
       by_contra hnres
-      exact hb ((odd_nonResolving_iff_block hkk S).mp hnres)
+      exact hb ((coord_odd_nonResolving_iff_block hkk S).mp hnres)
 
-/-- The cyclic-gap characterization in Lemma 4.6. -/
-theorem mixed_resolving_iff_cyclicGaps {n : Nat} (hn : 3 ≤ n) (S : Finset (Fin n)) :
-    (mixedSystem n (by omega)).Resolving S ↔
+theorem coord_mixed_resolving_iff_cyclicGaps {n : Nat} (hn : 3 ≤ n) (S : Finset (Fin n)) :
+    (coordMixedSystem n (by omega)).Resolving S ↔
       3 ≤ S.card ∧ CyclicGapsAtMostHalf (by omega : 0 < n) S := by
   rw [mixed_resolving_iff_card_and_not_block hn]
   constructor
@@ -185,9 +185,8 @@ theorem span_le_iff_block {n : Nat} (hn : 0 < n) (S : Finset (Fin n)) (r : Nat) 
   · intro h
     exact Nat.find_min' _ h
 
-/-- The equivalent span statement of Lemma 4.6. -/
-theorem mixed_nonResolving_iff_span {n : Nat} (hn : 3 ≤ n) (S : Finset (Fin n)) :
-    ¬ (mixedSystem n (by omega)).Resolving S ↔
+theorem coord_mixed_nonResolving_iff_span {n : Nat} (hn : 3 ≤ n) (S : Finset (Fin n)) :
+    ¬ (coordMixedSystem n (by omega)).Resolving S ↔
       S.card ≤ 2 ∨ span (by omega) S ≤ (n + 1) / 2 := by
   rw [span_le_iff_block]
   constructor
@@ -266,8 +265,8 @@ theorem no_geodesicTriple_in_block {n : Nat} (hn : 0 < n) {S : Finset (Fin n)}
   split_ifs at hper <;> omega
 
 theorem containsGeodesicTriple_of_mixed_resolving {n : Nat} (hn : 3 ≤ n) (S : Finset (Fin n))
-    (hres : (mixedSystem n (by omega)).Resolving S) : ContainsGeodesicTriple S := by
-  have hcrit := (mixed_resolving_iff_cyclicGaps hn S).mp hres
+    (hres : (coordMixedSystem n (by omega)).Resolving S) : ContainsGeodesicTriple S := by
+  have hcrit := (coord_mixed_resolving_iff_cyclicGaps hn S).mp hres
   have hnpos : 0 < n := by omega
   obtain ⟨x, hx⟩ := Finset.card_pos.mp (by omega : 0 < S.card)
   have hzero : cwDist x x = 0 := by simp [cwDist]
@@ -316,9 +315,8 @@ theorem containsGeodesicTriple_of_mixed_resolving {n : Nat} (hn : 3 ≤ n) (S : 
     refine ⟨x, hx, y, hyS, z, hzS, geodesicTriple_of_ordered_offsets hnpos x y z hypos
       (by have := hg.pos; omega) (by omega) (by omega) (by omega)⟩
 
-/-- The geodesic-triple formulation used to introduce Lemma 4.6. -/
-theorem mixed_resolving_iff_geodesicTriple {n : Nat} (hn : 3 ≤ n) (S : Finset (Fin n)) :
-    (mixedSystem n (by omega)).Resolving S ↔ ContainsGeodesicTriple S := by
+theorem coord_mixed_resolving_iff_geodesicTriple {n : Nat} (hn : 3 ≤ n) (S : Finset (Fin n)) :
+    (coordMixedSystem n (by omega)).Resolving S ↔ ContainsGeodesicTriple S := by
   constructor
   · exact containsGeodesicTriple_of_mixed_resolving hn S
   · intro htriple
@@ -328,18 +326,29 @@ theorem mixed_resolving_iff_geodesicTriple {n : Nat} (hn : 3 ≤ n) (S : Finset 
       exact card_le_two_no_geodesicTriple (by omega : S.card ≤ 2) htriple
     · exact fun hb => no_geodesicTriple_in_block (by omega) hb htriple
 
-theorem mixed_resolving_cycleGraph_iff_cyclicGaps {n : Nat} (hn : 3 ≤ n) (S : Finset (Fin n)) :
+/-- Lemma 4.6, cyclic-gap form: a set of vertices of `C_n` is mixed resolving exactly
+when it has at least three vertices and every cyclic gap is at most half the cycle. -/
+theorem mixed_resolving_iff_cyclicGaps {n : Nat} (hn : 3 ≤ n) (S : Finset (Fin n)) :
     Graph.MixedResolving (SimpleGraph.cycleGraph n) S ↔
       3 ≤ S.card ∧ CyclicGapsAtMostHalf (by omega : 0 < n) S := by
-  rw [mixed_resolving_cycleGraph_iff hn, mixed_resolving_iff_cyclicGaps hn]
+  rw [mixed_resolving_cycleGraph_iff hn, coord_mixed_resolving_iff_cyclicGaps hn]
 
-theorem mixed_resolving_cycleGraph_iff_geodesicTriple {n : Nat} (hn : 3 ≤ n)
+/-- Lemma 4.6, span form: a set of vertices of `C_n` is not mixed resolving exactly
+when it has at most two vertices or its span is at most `⌈n/2⌉`. -/
+theorem mixed_nonResolving_iff_span {n : Nat} (hn : 3 ≤ n) (S : Finset (Fin n)) :
+    ¬ Graph.MixedResolving (SimpleGraph.cycleGraph n) S ↔
+      S.card ≤ 2 ∨ span (by omega) S ≤ (n + 1) / 2 := by
+  rw [mixed_resolving_cycleGraph_iff hn, coord_mixed_nonResolving_iff_span hn]
+
+/-- Lemma 4.6, geodesic-triple form: a set of vertices of `C_n` is mixed resolving
+exactly when it contains three distinct vertices whose pairwise distances sum to `n`. -/
+theorem mixed_resolving_iff_geodesicTriple {n : Nat} (hn : 3 ≤ n)
     (S : Finset (Fin n)) :
     Graph.MixedResolving (SimpleGraph.cycleGraph n) S ↔
       ∃ x ∈ S, ∃ y ∈ S, ∃ z ∈ S, x ≠ y ∧ y ≠ z ∧ z ≠ x ∧
         (SimpleGraph.cycleGraph n).dist x y + (SimpleGraph.cycleGraph n).dist y z +
           (SimpleGraph.cycleGraph n).dist z x = n := by
-  rw [mixed_resolving_cycleGraph_iff hn, mixed_resolving_iff_geodesicTriple hn]
+  rw [mixed_resolving_cycleGraph_iff hn, coord_mixed_resolving_iff_geodesicTriple hn]
   simp only [ContainsGeodesicTriple, GeodesicTriple, cycleGraph_dist (by omega : 2 ≤ n)]
 
 end ProbMetricDimProof.Cycle

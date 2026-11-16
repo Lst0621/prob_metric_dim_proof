@@ -1,14 +1,18 @@
-import ProbMetricDimProof.Cycle.MixedPDim
-import ProbMetricDimProof.Cycle.StandardResolving
+import ProbMetricDimProof.Cycle.MixedResolving
 import ProbMetricDimProof.Graph.Resolving
-import ProbMetricDimProof.PDim.InfiniteSampling
 import Mathlib.Combinatorics.SimpleGraph.Circulant
 
 /-!
-# The coordinate cycle model and the graph cycle
+# Mathlib's `cycleGraph` in coordinates
 
-The modular distance and the edge indices used by the cycle calculations are
-identified with graph distance and unordered edges of Mathlib's `cycleGraph`.
+Every cycle result in this library is stated for Mathlib's `cycleGraph n` and
+the graph systems `Graph.vertexSystem`, `Graph.edgeSystem`, and
+`Graph.mixedSystem`.  The proofs compute in coordinates: graph distance on
+`cycleGraph n` is the modular distance `Cycle.dist` (`cycleGraph_dist`), and edge
+`i` of the coordinate model is the graph edge `{i, i+1}` (`cycleEdgeEquiv`).
+This file proves that the coordinate systems `coordVertexSystem`,
+`coordEdgeSystem`, and `coordMixedSystem` have the same resolving sets as the
+graph systems once `n ≥ 3`.
 -/
 
 namespace ProbMetricDimProof.Cycle
@@ -217,7 +221,7 @@ noncomputable def cycleMixedObjectEquiv {n : Nat} (hn : 3 ≤ n) :
 theorem cycleGraph_mixed_dist {n : Nat} (hn : 3 ≤ n) (s : Fin n)
     (x : ResolverSystem.MixedObj (Fin n) (Fin n)) :
     (Graph.mixedSystem (cycleGraph n)).dist s (cycleMixedObjectEquiv hn x) =
-      (mixedSystem n (by omega)).dist s x := by
+      (coordMixedSystem n (by omega)).dist s x := by
   cases x with
   | vertex v => exact cycleGraph_dist (by omega) s v
   | edge e => exact cycleGraph_edgeDist hn s e
@@ -237,106 +241,54 @@ private theorem resolving_iff_objectEquiv {V X Y : Type*} [DecidableEq V]
     simpa only [← hd, e.apply_symm_apply] using hdist
 
 theorem vertex_resolving_cycleGraph_iff {n : Nat} (hn : 3 ≤ n) (S : Finset (Fin n)) :
-    (Graph.vertexSystem (cycleGraph n)).Resolving S ↔ (vertexSystem n).Resolving S :=
+    (Graph.vertexSystem (cycleGraph n)).Resolving S ↔ (coordVertexSystem n).Resolving S :=
   resolving_iff_objectEquiv _ _ (Equiv.refl _) (fun s x => cycleGraph_dist (by omega) s x) S
 
 theorem edge_resolving_cycleGraph_iff {n : Nat} (hn : 3 ≤ n) (S : Finset (Fin n)) :
-    (Graph.edgeSystem (cycleGraph n)).Resolving S ↔ (edgeSystem n (by omega)).Resolving S :=
+    (Graph.edgeSystem (cycleGraph n)).Resolving S ↔ (coordEdgeSystem n (by omega)).Resolving S :=
   resolving_iff_objectEquiv _ _ (cycleEdgeEquiv hn) (cycleGraph_edgeDist hn) S
 
 theorem vertex_family_cycleGraph {n : Nat} (hn : 3 ≤ n) :
-    (Graph.vertexSystem (cycleGraph n)).Resolving = (vertexSystem n).Resolving := by
+    (Graph.vertexSystem (cycleGraph n)).Resolving = (coordVertexSystem n).Resolving := by
   funext S
   exact propext (vertex_resolving_cycleGraph_iff hn S)
 
 theorem edge_family_cycleGraph {n : Nat} (hn : 3 ≤ n) :
-    (Graph.edgeSystem (cycleGraph n)).Resolving = (edgeSystem n (by omega)).Resolving := by
+    (Graph.edgeSystem (cycleGraph n)).Resolving = (coordEdgeSystem n (by omega)).Resolving := by
   funext S
   exact propext (edge_resolving_cycleGraph_iff hn S)
 
-theorem edgeResolving_cycleGraph_iff_vertexResolving {n : Nat} (hn : 3 ≤ n)
-    (S : Finset (Fin n)) :
-    (Graph.edgeSystem (cycleGraph n)).Resolving S ↔ (Graph.vertexSystem (cycleGraph n)).Resolving S := by
-  rw [edge_resolving_cycleGraph_iff hn, vertex_resolving_cycleGraph_iff hn]
-  exact edgeResolving_iff_vertexResolving hn S
-
-theorem odd_cycleGraph_vertex_pdimClosedForm {k : Nat} (hk : 1 ≤ k) :
-    pdimClosedForm (Fin (2 * k + 1)) (Graph.vertexSystem (cycleGraph (2 * k + 1))).Resolving =
-      (2 * ((2 * k + 1 : Nat) : Rat) - 1) / (((2 * k + 1 : Nat) : Rat) - 1) := by
-  rw [vertex_family_cycleGraph (by omega : 3 ≤ 2 * k + 1)]
-  exact odd_vertex_pdimClosedForm hk
-
-theorem even_cycleGraph_vertex_pdimClosedForm {k : Nat} (hk : 2 ≤ k) :
-    pdimClosedForm (Fin (2 * k)) (Graph.vertexSystem (cycleGraph (2 * k))).Resolving =
-      (2 * ((2 * k : Nat) : Rat) - 2) / (((2 * k : Nat) : Rat) - 2) := by
-  rw [vertex_family_cycleGraph (by omega : 3 ≤ 2 * k)]
-  exact even_vertex_pdimClosedForm hk
-
-theorem odd_cycleGraph_edge_pdimClosedForm {k : Nat} (hk : 1 ≤ k) :
-    pdimClosedForm (Fin (2 * k + 1)) (Graph.edgeSystem (cycleGraph (2 * k + 1))).Resolving =
-      (2 * ((2 * k + 1 : Nat) : Rat) - 1) / (((2 * k + 1 : Nat) : Rat) - 1) := by
-  rw [edge_family_cycleGraph (by omega : 3 ≤ 2 * k + 1)]
-  exact odd_edge_pdimClosedForm hk
-
-theorem even_cycleGraph_edge_pdimClosedForm {k : Nat} (hk : 2 ≤ k) :
-    pdimClosedForm (Fin (2 * k)) (Graph.edgeSystem (cycleGraph (2 * k))).Resolving =
-      (2 * ((2 * k : Nat) : Rat) - 2) / (((2 * k : Nat) : Rat) - 2) := by
-  rw [edge_family_cycleGraph (by omega : 3 ≤ 2 * k)]
-  exact even_edge_pdimClosedForm hk
-
-/-- The mixed resolving family in the cycle calculations is the actual graph family. -/
+/-- The coordinate mixed family is the mixed resolving family of `cycleGraph n`. -/
 theorem mixed_resolving_cycleGraph_iff {n : Nat} (hn : 3 ≤ n) (S : Finset (Fin n)) :
-    Graph.MixedResolving (cycleGraph n) S ↔ (mixedSystem n (by omega)).Resolving S :=
+    Graph.MixedResolving (cycleGraph n) S ↔ (coordMixedSystem n (by omega)).Resolving S :=
   resolving_iff_objectEquiv _ _ (cycleMixedObjectEquiv hn) (cycleGraph_mixed_dist hn) S
 
-theorem mixedPDim_cycleGraph_eq_coordinate {n : Nat} (hn : 3 ≤ n) :
-    Graph.mixedPDim (cycleGraph n) = mixedPDim n (by omega) := by
-  classical
-  have hfamily : Graph.MixedResolving (cycleGraph n) = MixedResolvingFamily n (by omega) := by
-    funext S
-    exact propext (mixed_resolving_cycleGraph_iff hn S)
-  unfold Graph.mixedPDim mixedPDim
-  rw [hfamily]
+theorem mixed_family_cycleGraph {n : Nat} (hn : 3 ≤ n) :
+    Graph.MixedResolving (cycleGraph n) = (coordMixedSystem n (by omega)).Resolving := by
+  funext S
+  exact propext (mixed_resolving_cycleGraph_iff hn S)
 
-theorem mixedPDim_cycleGraph_odd {k : Nat} (hk : 1 ≤ k) :
-    Graph.mixedPDim (cycleGraph (2 * k + 1)) =
-      5 + (1 : Rat) / ((k : Rat) * ((k + 1 : Nat) : Rat)) := by
-  rw [mixedPDim_cycleGraph_eq_coordinate (by omega), mixedPDim_odd_cycle hk]
+theorem mixedPDimClosedForm_cycleGraph_eq_coord {n : Nat} (hn : 3 ≤ n) :
+    Graph.mixedPDimClosedForm (cycleGraph n) =
+      pdimClosedForm (Fin n) (coordMixedSystem n (by omega)).Resolving := by
+  unfold Graph.mixedPDimClosedForm
+  exact pdimClosedForm_congr (mixed_resolving_cycleGraph_iff hn)
 
-theorem mixedPDim_cycleGraph_even {k : Nat} (hk : 2 ≤ k) :
-    Graph.mixedPDim (cycleGraph (2 * k)) =
-      5 + (1 : Rat) / ((k - 1 : Nat) : Rat) -
-        (1 : Rat) / ((2 * k - 1 : Nat) : Rat) - (4 : Rat) / ((k + 1 : Nat) : Rat) := by
-  rw [mixedPDim_cycleGraph_eq_coordinate (by omega), mixedPDim_even_cycle hk]
+/-- Lemma 4.6, odd cycles: a set of vertices of `C_{2k+1}` is not mixed resolving
+exactly when it lies in `k + 1` consecutive vertices. -/
+theorem odd_nonResolving_iff_block {k : Nat} (hk : 1 ≤ k) (S : Finset (Fin (2 * k + 1))) :
+    ¬ Graph.MixedResolving (cycleGraph (2 * k + 1)) S ↔
+      InSomeBlock (odd_len_pos k) (k + 1) S := by
+  rw [mixed_resolving_cycleGraph_iff (by omega)]
+  exact coord_odd_nonResolving_iff_block hk S
 
-/-- The existing cycle closed formulas are also actual i.i.d. hitting-time expectations
-for the graph-distance mixed resolving system. -/
-theorem expected_cycleGraph_mixed {n : Nat} [Nonempty (Fin n)]
-    [MeasurableSpace (Fin n)] [MeasurableSingletonClass (Fin n)] (hn : 3 ≤ n) :
-    (∫ ω, (unboundedHittingTime (Graph.MixedResolving (cycleGraph n)) ∅ ω).toReal
-      ∂iidDrawMeasure (Fin n)) = (mixedPDim n (by omega) : Real) := by
-  classical
-  rw [integral_hittingTime_eq_pdimClosedForm (Graph.MixedResolving (cycleGraph n))
-    (ResolverSystem.resolving_upwardClosed (Graph.mixedSystem (cycleGraph n)))
-    (Graph.full_mixed_resolving _ ⟨cycleGraph_preconnected⟩)]
-  change (Graph.mixedPDim (cycleGraph n) : Real) = _
-  rw [mixedPDim_cycleGraph_eq_coordinate hn]
-
-theorem expected_cycleGraph_vertex {n : Nat} [Nonempty (Fin n)]
-    [MeasurableSpace (Fin n)] [MeasurableSingletonClass (Fin n)] (hn : 3 ≤ n) :
-    (∫ ω, (unboundedHittingTime (Graph.vertexSystem (cycleGraph n)).Resolving ∅ ω).toReal
-      ∂iidDrawMeasure (Fin n)) = (pdimClosedForm (Fin n) (vertexSystem n).Resolving : Real) := by
-  rw [integral_hittingTime_eq_pdimClosedForm (Graph.vertexSystem (cycleGraph n)).Resolving
-    (ResolverSystem.resolving_upwardClosed _)
-    (Graph.full_vertex_resolving _ ⟨cycleGraph_preconnected⟩), vertex_family_cycleGraph hn]
-
-theorem expected_cycleGraph_edge {n : Nat} [Nonempty (Fin n)]
-    [MeasurableSpace (Fin n)] [MeasurableSingletonClass (Fin n)] (hn : 3 ≤ n) :
-    (∫ ω, (unboundedHittingTime (Graph.edgeSystem (cycleGraph n)).Resolving ∅ ω).toReal
-      ∂iidDrawMeasure (Fin n)) =
-      (pdimClosedForm (Fin n) (edgeSystem n (by omega)).Resolving : Real) := by
-  rw [integral_hittingTime_eq_pdimClosedForm (Graph.edgeSystem (cycleGraph n)).Resolving
-    (ResolverSystem.resolving_upwardClosed _)
-    (Graph.full_edge_resolving _ ⟨cycleGraph_preconnected⟩), edge_family_cycleGraph hn]
+/-- Lemma 4.6, even cycles: a set of vertices of `C_{2k}` is not mixed resolving
+exactly when it has at most two vertices or lies in `k` consecutive vertices. -/
+theorem even_nonResolving_iff_block_or_small {k : Nat} (hk : 2 ≤ k)
+    (S : Finset (Fin (2 * k))) :
+    ¬ Graph.MixedResolving (cycleGraph (2 * k)) S ↔
+      S.card ≤ 2 ∨ InSomeBlock (even_len_pos hk) k S := by
+  rw [mixed_resolving_cycleGraph_iff (by omega)]
+  exact coord_even_nonResolving_iff_block_or_small hk S
 
 end ProbMetricDimProof.Cycle

@@ -34,9 +34,9 @@ theorem tendsto_even_cycle_formula :
     (hp.const_mul 4)
   simpa [one_div, div_eq_mul_inv, sub_eq_add_neg, Function.comp_def] using h
 
-/-- Mixed-cycle closed-form values tend to five as the order tends to infinity. -/
-theorem tendsto_mixedPDim_cycle :
-    Tendsto (fun n : Nat => (mixedPDim (n + 3) (by omega) : Real)) atTop (𝓝 5) := by
+/-- Theorem 4.7, limit: the mixed values of `C_n` tend to five as `n → ∞`. -/
+theorem tendsto_mixedPDimClosedForm_cycle :
+    Tendsto (fun n : Nat => (Graph.mixedPDimClosedForm (SimpleGraph.cycleGraph (n + 3)) : Real)) atTop (𝓝 5) := by
   have hhalf : Tendsto (fun n : Nat => (n + 3) / 2) atTop atTop :=
     (Nat.tendsto_div_const_atTop (by decide : 2 ≠ 0)).comp
       (tendsto_add_atTop_nat 3)
@@ -51,19 +51,22 @@ theorem tendsto_mixedPDim_cycle :
   · simp only [if_pos he]
     have hk : 2 ≤ k := by omega
     have hnEq : n + 3 = 2 * k := by omega
-    have hformula := mixedPDim_even_cycle hk
+    have hformula := mixedPDimClosedForm_even_cycle hk
     have hcast := congrArg (fun q : Rat => (q : Real)) hformula
     have hk1 : 1 ≤ k := by omega
     have h2k1 : 1 ≤ 2 * k := by omega
     change (5 : Real) + 1 / ((k : Real) - 1) - 1 / (2 * (k : Real) - 1) -
-      4 / ((k : Real) + 1) = (mixedPDim (n + 3) _ : Real)
-    simpa [hnEq, Nat.cast_sub hk1, Nat.cast_sub h2k1] using hcast.symm
+      4 / ((k : Real) + 1) = (Graph.mixedPDimClosedForm (SimpleGraph.cycleGraph (n + 3)) : Real)
+    rw [hnEq]
+    simpa [Nat.cast_sub hk1, Nat.cast_sub h2k1] using hcast.symm
   · simp only [if_neg he]
     have hmod : (n + 3) % 2 = 1 := by omega
     have hk : 1 ≤ k := by omega
     have hnEq : n + 3 = 2 * k + 1 := by omega
-    have hcast := congrArg (fun q : Rat => (q : Real)) (mixedPDim_odd_cycle hk)
-    change (5 : Real) + 1 / ((k : Real) * (k + 1)) = (mixedPDim (n + 3) _ : Real)
-    simpa [hnEq] using hcast.symm
+    have hcast := congrArg (fun q : Rat => (q : Real)) (mixedPDimClosedForm_odd_cycle hk)
+    change (5 : Real) + 1 / ((k : Real) * (k + 1)) =
+      (Graph.mixedPDimClosedForm (SimpleGraph.cycleGraph (n + 3)) : Real)
+    rw [hnEq]
+    simpa using hcast.symm
 
 end ProbMetricDimProof.Cycle

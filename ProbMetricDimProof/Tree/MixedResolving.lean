@@ -106,9 +106,9 @@ theorem mixed_resolving_iff_contains_leaves
     exact hsep ⟨l, hle ((mem_treeLeavesFor G l).mpr hl), hdist⟩
 
 /-- Theorem 4.15, evaluated on the closed-form recurrence side. -/
-theorem mixedPDim_eq_card_mul_harmonic_leaves
+theorem mixedPDimClosedForm_eq_card_mul_harmonic_leaves
     (G : SimpleGraph V) [DecidableRel G.Adj] [Nontrivial V] (hT : G.IsTree) :
-    ProbMetricDimProof.Graph.mixedPDim G =
+    ProbMetricDimProof.Graph.mixedPDimClosedForm G =
       (Fintype.card V : Rat) * harmonic (treeLeavesFor G).card := by
   classical
   exact (pdimClosedForm_congr (mixed_resolving_iff_contains_leaves G hT)).trans

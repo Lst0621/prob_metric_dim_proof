@@ -2373,60 +2373,6 @@ theorem resolvingPolynomial_eq (G : SimpleGraph V) :
     resolvingPolynomial G =
       ProbMetricDimProof.resolvingPolynomial V (Resolving G) := rfl
 
-/-- Graph-facing standard tree resolving polynomial.
-
-The hypotheses separate the two graph-theoretic ingredients:
-
-* `hmodel` says that the chosen equivalence with the abstract
-  `StandardTreeVertex` type carries the exterior-major terminal-branch
-  condition to the abstract all-but-one branch family;
-* `hchar` is the standard tree characterization of resolving sets in graph
-  language.
-
-Under those graph facts, the polynomial identity follows from the fully
-formalized abstract counting theorem. -/
-theorem resolvingPolynomial_of_terminalBranchModel
-    (G : SimpleGraph V) [DecidableRel G.Adj]
-    {M : Type*} [Fintype M] [DecidableEq M]
-    (Branch : M -> Type*) [∀ m, Fintype (Branch m)]
-    [∀ m, DecidableEq (Branch m)]
-    (c : Nat) (b : ∀ m, Branch m -> Nat)
-    (e : V ≃ StandardTreeVertex Branch c b)
-    (hmodel : ∀ S : Finset V,
-      AllButOneTerminalBranches G S ↔
-        allButOneBranchFamily (c := c) (b := b) (S.map e.toEmbedding))
-    (hchar : ∀ S : Finset V, Resolving G S ↔ AllButOneTerminalBranches G S) :
-    resolvingPolynomial G = standardResolvingPolynomial Branch c b := by
-  classical
-  rw [resolvingPolynomial_eq]
-  exact (ProbMetricDimProof.resolvingPolynomial_equiv e
-    (Resolving G)
-    (fun S => allButOneBranchFamily (c := c) (b := b) S)
-    (fun S => (hchar S).trans (hmodel S))).trans
-      (resolvingPolynomial_allButOneBranchFamily Branch c b)
-
-/-- Variant accepting the all-major form of the classical characterization.
-
-The product data still correspond to exterior major vertices; the all-major
-condition is converted to the exterior-major condition before applying the
-product theorem. -/
-theorem resolvingPolynomial_of_terminalBranchModel_allMajors
-    (G : SimpleGraph V) [DecidableRel G.Adj]
-    {M : Type*} [Fintype M] [DecidableEq M]
-    (Branch : M -> Type*) [∀ m, Fintype (Branch m)]
-    [∀ m, DecidableEq (Branch m)]
-    (c : Nat) (b : ∀ m, Branch m -> Nat)
-    (e : V ≃ StandardTreeVertex Branch c b)
-    (hmodel : ∀ S : Finset V,
-      AllButOneTerminalBranches G S ↔
-        allButOneBranchFamily (c := c) (b := b) (S.map e.toEmbedding))
-    (hchar : ∀ S : Finset V,
-      Resolving G S ↔ AllButOneTerminalBranchesAtAllMajors G S) :
-    resolvingPolynomial G = standardResolvingPolynomial Branch c b := by
-  classical
-  exact resolvingPolynomial_of_terminalBranchModel G Branch c b e hmodel
-    (fun S => (hchar S).trans (allButOneTerminalBranchesAtAllMajors_iff G S))
-
 /-- A graph together with exterior-terminal-branch data satisfying the standard
 tree resolving-set characterization.  The type `ExteriorMajor` indexes the
 exterior major vertices used by the polynomial product; any vertices not lying
@@ -2461,9 +2407,12 @@ theorem TerminalBranchModel.resolvingPolynomial_eq
     resolvingPolynomial G =
       standardResolvingPolynomial model.Branch model.freeCount model.branchSize := by
   classical
-  exact resolvingPolynomial_of_terminalBranchModel G
-    model.Branch model.freeCount model.branchSize model.vertexEquiv
-    model.allButOne_eq model.resolving_iff_allButOne
+  rw [ProbMetricDimProof.Tree.Graph.resolvingPolynomial_eq]
+  exact (ProbMetricDimProof.resolvingPolynomial_equiv model.vertexEquiv
+    (Resolving G)
+    (fun S => allButOneBranchFamily (c := model.freeCount) (b := model.branchSize) S)
+    (fun S => (model.resolving_iff_allButOne S).trans (model.allButOne_eq S))).trans
+      (resolvingPolynomial_allButOneBranchFamily model.Branch model.freeCount model.branchSize)
 
 end Graph
 end Tree

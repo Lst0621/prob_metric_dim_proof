@@ -301,5 +301,48 @@ theorem full_extendedEdge_resolving [Fintype V] (G : SimpleGraph V) :
   exact full_extendedMixed_resolving G (.edge x) (.edge y)
     (fun heq => hxy (ResolverSystem.MixedObj.edge.inj heq))
 
+/-- An extended system whose observations are casts of natural observations
+resolves exactly the same sets. -/
+theorem extendedResolving_iff_of_dist_eq_coe {Obj : Type*}
+    (E : ExtendedResolverSystem V Obj) (M : ResolverSystem V Obj)
+    (h : ∀ s x, E.dist s x = M.dist s x) (S : Finset V) :
+    E.Resolving S ↔ M.Resolving S := by
+  simp only [ExtendedResolverSystem.Resolving, ResolverSystem.Resolving,
+    ResolverSystem.Separates, h, ne_eq, Nat.cast_inj]
+
+theorem extendedVertexSystem_dist_of_connected (G : SimpleGraph V) (hc : G.Connected)
+    (s x : V) : (extendedVertexSystem G).dist s x = (vertexSystem G).dist s x :=
+  (hc s x).coe_dist_eq_edist.symm
+
+theorem extendedEdgeSystem_dist_of_connected (G : SimpleGraph V) (hc : G.Connected)
+    (s : V) (e : G.edgeSet) :
+    (extendedEdgeSystem G).dist s e = (edgeSystem G).dist s e := by
+  obtain ⟨u, v, huv, rfl⟩ := exists_edge_endpoints G e
+  change min (G.edist s u) (G.edist s v) = ((min (G.dist s u) (G.dist s v) : ℕ) : ℕ∞)
+  rw [← (hc s u).coe_dist_eq_edist, ← (hc s v).coe_dist_eq_edist]
+  exact (Nat.mono_cast.map_min).symm
+
+theorem extendedMixedSystem_dist_of_connected (G : SimpleGraph V) (hc : G.Connected)
+    (s : V) (x : MixedObject G) :
+    (extendedMixedSystem G).dist s x = (mixedSystem G).dist s x := by
+  cases x with
+  | vertex v => exact extendedVertexSystem_dist_of_connected G hc s v
+  | edge e => exact extendedEdgeSystem_dist_of_connected G hc s e
+
+/-- On a connected graph, extended and natural vertex distances resolve the same sets. -/
+theorem extendedVertex_resolving_iff_connected (G : SimpleGraph V) (hc : G.Connected)
+    (S : Finset V) : (extendedVertexSystem G).Resolving S ↔ (vertexSystem G).Resolving S :=
+  extendedResolving_iff_of_dist_eq_coe _ _ (extendedVertexSystem_dist_of_connected G hc) S
+
+/-- On a connected graph, extended and natural edge distances resolve the same sets. -/
+theorem extendedEdge_resolving_iff_connected (G : SimpleGraph V) (hc : G.Connected)
+    (S : Finset V) : (extendedEdgeSystem G).Resolving S ↔ (edgeSystem G).Resolving S :=
+  extendedResolving_iff_of_dist_eq_coe _ _ (extendedEdgeSystem_dist_of_connected G hc) S
+
+/-- On a connected graph, extended and natural mixed distances resolve the same sets. -/
+theorem extendedMixed_resolving_iff_connected (G : SimpleGraph V) (hc : G.Connected)
+    (S : Finset V) : (extendedMixedSystem G).Resolving S ↔ MixedResolving G S :=
+  extendedResolving_iff_of_dist_eq_coe _ _ (extendedMixedSystem_dist_of_connected G hc) S
+
 end Graph
 end ProbMetricDimProof
