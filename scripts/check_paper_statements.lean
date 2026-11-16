@@ -1,0 +1,23 @@
+import ProbMetricDimProof
+
+/-! Axiom audit for the statements phrased exactly as in the journal manuscript. -/
+
+#print axioms ProbMetricDimProof.Tree.spiderGraph_isTree
+#print axioms ProbMetricDimProof.Tree.spiderGraph_resolving_iff
+#print axioms ProbMetricDimProof.Tree.spiderGraph_card_leaves
+#print axioms ProbMetricDimProof.Tree.Graph.spiderGraph_pdim
+#print axioms ProbMetricDimProof.Tree.Graph.balanced_spiderGraph_pdim
+#print axioms ProbMetricDimProof.Tree.Graph.star_spiderGraph_pdim
+#print axioms ProbMetricDimProof.Graph.toSimpleGraph_edist
+#print axioms ProbMetricDimProof.Graph.UnionNotion.blockResolving_iff_component
+#print axioms ProbMetricDimProof.Graph.UnionNotion.resolving_iff_components
+#print axioms ProbMetricDimProof.Tree.Graph.not_isPathGraph_iff_exists_major
+#print axioms ProbMetricDimProof.Tree.Graph.resolving_iff_allButOneTerminalBranches_of_not_path
+#print axioms ProbMetricDimProof.Tree.Graph.resolvingPolynomial_eq_canonicalTreePolynomial_of_not_path
+#print axioms ProbMetricDimProof.Tree.Graph.pdimClosedForm_eq_canonicalTreePolynomial_of_not_path
+#print axioms ProbMetricDimProof.Graph.mixed_resolving_completeGraph_iff
+#print axioms ProbMetricDimProof.Graph.mixed_nonResolvingCount_two_of_path
+#print axioms ProbMetricDimProof.Graph.UnionExamples.pathThreeGraph_eq_pathGraph
+#print axioms ProbMetricDimProof.Graph.UnionExamples.pathGraph_three_union_pdim
+#print axioms ProbMetricDimProof.Graph.UnionExamples.pathThree_union_pathThree_vs_lower_bound
+#print axioms ProbMetricDimProof.Graph.UnionExamples.pathSix_union_completeSix_near_lower_bound

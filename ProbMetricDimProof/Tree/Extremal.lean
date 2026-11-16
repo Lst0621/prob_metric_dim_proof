@@ -649,4 +649,46 @@ theorem mixed_tree_extremal (G : SimpleGraph V) [DecidableRel G.Adj]
   ⟨(mixedPDimClosedForm_tree_bounds G hT hn).1, (mixedPDimClosedForm_tree_bounds G hT hn).2,
     mixedPDimClosedForm_eq_path_iff G hT hn, mixedPDimClosedForm_eq_star_iff G hT hn⟩
 
+/-- A tree of order at least three fails to be a path exactly when it has a major vertex. -/
+theorem not_isPathGraph_iff_exists_major (G : SimpleGraph V) [DecidableRel G.Adj]
+    (hT : G.IsTree) (hn : 3 ≤ Fintype.card V) :
+    ¬ ProbMetricDimProof.Graph.IsPathGraph G ↔ ∃ m, IsMajor G m := by
+  constructor
+  · intro hP
+    by_contra hno
+    letI : Nontrivial V := Fintype.one_lt_card_iff_nontrivial.mp (by omega)
+    obtain ⟨l, hl⟩ := hT.exists_vert_degree_one_of_nontrivial
+    exact hP (ProbMetricDimProof.Graph.isPathGraph_of_resolving_singleton G hT.connected l
+      (resolving_singleton_leaf_of_no_major G hT hno hl))
+  · rintro ⟨m, hm⟩ hP
+    have h3 := three_le_card_leaves_of_major G hT hm
+    have h2 := (card_leaves_eq_two_iff_isPathGraph G hT hn).mpr hP
+    omega
+
+/-- Lemma 4.11 with the paper's hypothesis that the tree is not a path. -/
+theorem resolving_iff_allButOneTerminalBranches_of_not_path (G : SimpleGraph V)
+    [DecidableRel G.Adj] (hT : G.IsTree) (hn : 3 ≤ Fintype.card V)
+    (hP : ¬ ProbMetricDimProof.Graph.IsPathGraph G) (S : Finset V) :
+    Resolving G S ↔ AllButOneTerminalBranches G S :=
+  resolving_iff_allButOneTerminalBranches G hT ((not_isPathGraph_iff_exists_major G hT hn).mp hP) S
+
+/-- Theorem 4.13 with the paper's hypothesis that the tree is not a path. -/
+theorem resolvingPolynomial_eq_canonicalTreePolynomial_of_not_path (G : SimpleGraph V)
+    [DecidableRel G.Adj] (hT : G.IsTree) (hn : 3 ≤ Fintype.card V)
+    (hP : ¬ ProbMetricDimProof.Graph.IsPathGraph G) :
+    resolvingPolynomial G = canonicalTreePolynomial G :=
+  resolvingPolynomial_eq_canonicalTreePolynomial G hT ((not_isPathGraph_iff_exists_major G hT hn).mp hP)
+
+/-- The closed formula of Theorem 4.13, for standard and edge resolution of a non-path tree. -/
+theorem pdimClosedForm_eq_canonicalTreePolynomial_of_not_path (G : SimpleGraph V)
+    [DecidableRel G.Adj] (hT : G.IsTree) (hn : 3 ≤ Fintype.card V)
+    (hP : ¬ ProbMetricDimProof.Graph.IsPathGraph G) :
+    pdimClosedForm V (Resolving G) =
+        (Fintype.card V : Rat) * harmonic (Fintype.card V) -
+          ∑ k ∈ Finset.range (Fintype.card V),
+            ((canonicalTreePolynomial G).coeff k : Rat) / (Nat.choose (Fintype.card V - 1) k : Rat) ∧
+      pdimClosedForm V (EdgeResolving G) = pdimClosedForm V (Resolving G) :=
+  ⟨pdimClosedForm_eq_canonicalTreePolynomial_coeff_sum G hT
+    ((not_isPathGraph_iff_exists_major G hT hn).mp hP), edge_pdimClosedForm_eq G hT hn⟩
+
 end ProbMetricDimProof.Tree.Graph

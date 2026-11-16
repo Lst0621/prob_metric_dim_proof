@@ -21,6 +21,7 @@ variable {V : Type*} [Fintype V] [DecidableEq V]
 def IsSpiderCenter (G : SimpleGraph V) [DecidableRel G.Adj] (c : V) : Prop :=
   IsMajor G c ∧ ∀ m, IsMajor G m → m = c
 
+omit [DecidableEq V] in
 theorem terminalLeafFor_spiderCenter_iff (G : SimpleGraph V) [DecidableRel G.Adj]
     {c l : V} (hc : IsSpiderCenter G c) : IsTerminalLeafFor G c l ↔ IsLeaf G l := by
   refine ⟨And.left, fun hl => ⟨hl, hc.1, ?_, ?_⟩⟩
@@ -42,6 +43,7 @@ noncomputable def spiderCenter (G : SimpleGraph V) [DecidableRel G.Adj]
   obtain ⟨l, hl⟩ := hT.exists_vert_degree_one_of_nontrivial
   exact ⟨l, (terminalLeafFor_spiderCenter_iff G hc).mpr hl⟩
 
+omit [DecidableEq V] in
 @[simp]
 theorem spiderCenter_val (G : SimpleGraph V) [DecidableRel G.Adj]
     (hT : G.IsTree) (c : V) (hc : IsSpiderCenter G c) : (spiderCenter G hT c hc).val = c := by
@@ -57,6 +59,7 @@ noncomputable def spiderLegSize (G : SimpleGraph V) [DecidableRel G.Adj]
     (l : SpiderLeg G hT c hc) : Nat :=
   canonicalBranchSize G (spiderCenter G hT c hc) l
 
+omit [DecidableEq V] in
 /-- Each leg has a terminal leaf and hence a positive number of vertices. -/
 theorem spiderLegSize_pos (G : SimpleGraph V) [DecidableRel G.Adj]
     (hT : G.IsTree) (c : V) (hc : IsSpiderCenter G c) (l : SpiderLeg G hT c hc) :
@@ -279,7 +282,7 @@ theorem isSpiderCenter_of_star_center (G : SimpleGraph V) [DecidableRel G.Adj]
     have hset : G.neighborFinset c = (Finset.univ : Finset V).erase c := by
       ext x
       simp only [SimpleGraph.mem_neighborFinset, hc, Finset.mem_erase, Finset.mem_univ,
-        and_true, true_and, eq_self_iff_true, ne_eq, not_true_eq_false, and_false, or_false]
+        and_true, true_and, ne_eq, not_true_eq_false, and_false, or_false]
     rw [hset]
     simp
   refine ⟨by unfold IsMajor; omega, ?_⟩

@@ -311,6 +311,14 @@ theorem mixed_resolvingCount_two_of_path (G : SimpleGraph V)
   norm_num [Polynomial.coeff_X_pow_mul', Polynomial.coeff_one_add_X_pow] at hc
   exact_mod_cast hc
 
+/-- Proposition 6.5: `N_2^m(P_n) = C(n,2) - 1`. -/
+theorem mixed_nonResolvingCount_two_of_path (G : SimpleGraph V)
+    (hn : 2 ≤ Fintype.card V) (hP : IsPathGraph G) :
+    nonResolvingCount V (MixedResolving G) 2 = Nat.choose (Fintype.card V) 2 - 1 := by
+  have h := resolvingCount_add_nonResolvingCount (MixedResolving G) 2
+  rw [mixed_resolvingCount_two_of_path G hn hP] at h
+  omega
+
 theorem mixed_nonResolvingCount_two_of_not_path (G : SimpleGraph V) (hc : G.Connected)
     (hP : ¬ IsPathGraph G) :
     nonResolvingCount V (MixedResolving G) 2 = Nat.choose (Fintype.card V) 2 := by

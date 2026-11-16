@@ -65,5 +65,59 @@ theorem pathSix_union_completeSix_pdim :
     Polynomial.coeff_X_pow, Polynomial.coeff_X, Polynomial.coeff_one, Finset.sum_range_succ,
     Finset.Nat.antidiagonal_eq_map, Finset.sum_map, Nat.choose]
 
+/-- The distance-table graph used for `P_3` in Example 5.4 is Mathlib's path. -/
+theorem pathThreeGraph_eq_pathGraph : pathThreeGraph = pathGraph 3 := by
+  ext u v
+  rw [pathGraph_adj]
+  change pathThreeTable u v = 1 ↔ _
+  revert u v
+  decide
+
+theorem firstGraph_union_pathGraph_three_pdim :
+    UnionNotion.standard.pdim (firstGraph ⊕g pathGraph 3) = 1011 / 140 := by
+  rw [← pathThreeGraph_eq_pathGraph]
+  exact firstGraph_union_pathThree_pdim
+
+theorem secondGraph_union_pathGraph_three_pdim :
+    UnionNotion.standard.pdim (secondGraph ⊕g pathGraph 3) = 1989 / 280 := by
+  rw [← pathThreeGraph_eq_pathGraph]
+  exact secondGraph_union_pathThree_pdim
+
+theorem pathGraph_three_union_pdim :
+    UnionNotion.standard.pdim (pathGraph 3 ⊕g pathGraph 3) = 9 / 2 := by
+  rw [← pathThreeGraph_eq_pathGraph]
+  exact pathThree_union_pathThree_pdim
+
+private theorem standard_pdim_pathGraph {n : Nat} (hn : 2 ≤ n) :
+    UnionNotion.standard.pdim (pathGraph n) = (2 * (n : Rat) - 3) / ((n : Rat) - 1) := by
+  haveI : NeZero n := ⟨by omega⟩
+  rw [UnionNotion.standard_pdim_eq_connected _ ⟨pathGraph_preconnected _⟩, path_pdimClosedForm hn]
+
+private theorem standard_pdim_completeSix :
+    UnionNotion.standard.pdim (⊤ : SimpleGraph (Fin 6)) = 87 / 10 := by
+  rw [UnionNotion.standard_pdim_eq_connected _ connected_top,
+    pdimClosedForm_completeGraph_vertex (by decide)]
+  norm_num [harmonic, Finset.sum_range_succ]
+
+/-- Following Theorem 5.5: for `P_6 ⊔ K_6` the lower bound is `2 pdim(K_6) = 87/5`, and the
+exact value exceeds it by less than half a percent. -/
+theorem pathSix_union_completeSix_near_lower_bound :
+    max ((12 : Rat) / 6 * UnionNotion.standard.pdim (pathGraph 6))
+        ((12 : Rat) / 6 * UnionNotion.standard.pdim (⊤ : SimpleGraph (Fin 6))) = 87 / 5 ∧
+      (87 : Rat) / 5 < UnionNotion.standard.pdim ((pathGraph 6) ⊕g (⊤ : SimpleGraph (Fin 6))) ∧
+      UnionNotion.standard.pdim ((pathGraph 6) ⊕g (⊤ : SimpleGraph (Fin 6))) <
+        (1 + 1 / 200) * (87 / 5) := by
+  rw [standard_pdim_pathGraph (by decide), standard_pdim_completeSix,
+    pathSix_union_completeSix_pdim]
+  norm_num
+
+/-- Following Theorem 5.5: for `P_3 ⊔ P_3` the lower bound is `2 pdim(P_3) = 3`, and the exact
+value `9/2` is `3/2` times it. -/
+theorem pathThree_union_pathThree_vs_lower_bound :
+    (6 : Rat) / 3 * UnionNotion.standard.pdim (pathGraph 3) = 3 ∧
+      UnionNotion.standard.pdim (pathGraph 3 ⊕g pathGraph 3) = 3 / 2 * 3 := by
+  rw [standard_pdim_pathGraph (by decide), pathGraph_three_union_pdim]
+  norm_num
+
 end UnionExamples
 end ProbMetricDimProof.Graph

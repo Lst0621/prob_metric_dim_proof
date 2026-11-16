@@ -229,4 +229,13 @@ theorem mixedPDimClosedForm_completeGraph [Nontrivial V] :
   · exact Or.inl huv
   · exact Or.inr huv
 
+/-- Proposition 4.4: the only mixed resolving set of `K_n` is the full vertex set. -/
+theorem mixed_resolving_completeGraph_iff [Nontrivial V] (S : Finset V) :
+    MixedResolving (⊤ : SimpleGraph V) S ↔ S = Finset.univ := by
+  classical
+  refine ⟨fun hS => ?_, fun hS => hS ▸ full_mixed_resolving _ SimpleGraph.connected_top⟩
+  have h := mixedPDimClosedForm_completeGraph (V := V)
+  rw [mixedPDimClosedForm, pdimClosedForm_eq_couponCollector_iff] at h
+  exact h S hS
+
 end ProbMetricDimProof.Graph

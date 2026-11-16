@@ -51,12 +51,12 @@ statement; those distinctions are recorded below.
 | Subdivision distance identities and edge-resolution reduction, Lemma 4.1 | `Graph.Subdivision` |
 | Polynomial integral representation and convergence, Section 3.2 | `PDim.PolynomialIntegral` |
 | Cyclic-gap, minimal span, and geodesic-triple formulations, Lemma 4.6 | `Cycle.GeodesicGaps` |
-| Extended-distance blockwise criterion, qualified union product, component bounds and strictness, Section 5 | `Graph.ExtendedResolving`, `Graph.DisjointUnion` |
+| Extended-distance blockwise criterion, qualified union product, component bounds and strictness, Section 5 | `Graph.ExtendedResolving`, `Graph.DisjointUnion`, `Graph.ComponentResolving` (Lemma 5.1 with each component as its own induced connected graph) |
 | Without-replacement union slowing factors and component bounds, Section 5 | `Graph.UnionWithoutReplacement` (with actual permutation-space expectations) |
 | Union counterexample and quoted numerical evaluations, Section 5 | `Graph.DisjointUnion`, `Graph.UnionExamples` |
 | Sampling-order reversal, Example 3.4 | `Graph.MatrixReversalExample` (full vertex/edge matrices, certified graph distances, complete standard resolving families, profiles and both sampling expectations) |
 | Seven-vertex mixed-profile comparison in Section 7 | `Graph.MatrixG7Example` (full G7/C7 matrices and complete mixed resolving families, both polynomials, coefficient crossing and exact difference `23/60`) |
-| Arbitrary, balanced, and star spider formulas, Corollary 4.16 | `Tree.SpiderCoupons`, `Tree.StarsSpiders`, `Tree.SpiderOrderedExpectation` (including the ordered-prefix product-and-sum formula on an actual tree) |
+| Arbitrary, balanced, and star spider formulas, Corollary 4.16 | `Tree.SpiderCoupons`, `Tree.StarsSpiders`, `Tree.SpiderOrderedExpectation` (including the ordered-prefix product-and-sum formula on an actual tree), `Tree.SpiderGraph` (the spider built from leg lengths `k`, with certified distances, tree structure, resolving criterion, leaf count, and all three formulas in terms of `k`) |
 
 The non-path tree hypothesis is represented by existence of a degree-at-least-
 three vertex; the criterion also has a wrapper using at least three leaves.
@@ -148,7 +148,8 @@ notions (`UnionNotion.pdim_eq_connectedSystem` and its standard, edge, and
 mixed specializations). The union counterexample, `P3 ⊔ P3`, and
 `P6 ⊔ K6` evaluations are separately certified.
 
-Example 3.4 and the G7/C7 comparison are additionally certified by a reusable
+Example 3.4, the G7/C7 comparison, and the P4/C4 profiles of Example 6.6 are
+additionally certified by a reusable
 distance-matrix checker. It proves that the vertex entries are actual shortest-
 path distances, every edge appears exactly once, and every edge entry is the
 minimum of its endpoint distances. The claimed resolving families are checked
@@ -156,7 +157,7 @@ on the entire vertex powerset, proving both soundness and completeness.
 
 | Manuscript item | Status |
 | --- | --- |
-| Example 6.6: mixed profiles and expectations of P4 versus C4 | Direct numerical specialization of the proved path and cycle formulas. |
+| Example 6.6: mixed profiles and expectations of P4 versus C4 | Certified in `Graph.MatrixP4C4Example` from literal distance matrices and complete mixed resolving families; the general `pdim_m(C_n) < pdim_m(P_n)` for `n ≥ 4` is also proved. |
 | Example 6.6: `pdim_m(C_n) ≤ 11/2` for every `n ≥ 3` | Proved in Lean, including actual expected hitting times. |
 | Exhaustive connected-graph checks for orders four through nine | Not certified in Lean. |
 | Conjecture 7.1: cycles uniquely minimize the mixed expectation | Open in the manuscript and unproved in Lean; this is not an existing paper proof awaiting translation. |
@@ -177,6 +178,10 @@ vertex consequence, complete-minus-an-edge examples, and without-replacement
 extrema and equality cases.
 `lake env lean scripts/check_matrix_examples.lean` audits the distance-matrix
 soundness theorem, complete claimed resolving families, and the exact
-sampling-reversal and G7/C7 results.
+sampling-reversal, G7/C7, and P4/C4 results.
+`lake env lean scripts/check_paper_statements.lean` audits the paper-form
+statements: spiders from leg lengths, Lemma 5.1 on component graphs, the
+non-path tree wrappers, Proposition 4.4, Proposition 6.5, and the Section 5
+numerical remarks.
 `lake env lean scripts/check_cycle_bounds.lean` audits the uniform mixed-cycle
 bound.

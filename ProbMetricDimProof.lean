@@ -53,6 +53,7 @@ import ProbMetricDimProof.Graph.WithoutReplacementExtremal
 import ProbMetricDimProof.Graph.Subdivision
 import ProbMetricDimProof.Graph.ExtendedResolving
 import ProbMetricDimProof.Graph.DisjointUnion
+import ProbMetricDimProof.Graph.ComponentResolving
 import ProbMetricDimProof.Graph.UnionWithoutReplacement
 import ProbMetricDimProof.Graph.UnionExamples
 import ProbMetricDimProof.Graph.MatrixData
@@ -60,6 +61,7 @@ import ProbMetricDimProof.Graph.MatrixObjects
 import ProbMetricDimProof.Graph.DistanceMatrix
 import ProbMetricDimProof.Graph.MatrixReversalExample
 import ProbMetricDimProof.Graph.MatrixG7Example
+import ProbMetricDimProof.Graph.MatrixP4C4Example
 import ProbMetricDimProof.PDim.PolynomialIntegral
 import ProbMetricDimProof.Hypercube.GraphModel
 import ProbMetricDimProof.Hypercube.Affine
@@ -85,3 +87,4 @@ import ProbMetricDimProof.Tree.CoTwoCount
 import ProbMetricDimProof.Tree.SpiderCoupons
 import ProbMetricDimProof.Tree.StarsSpiders
 import ProbMetricDimProof.Tree.SpiderOrderedExpectation
+import ProbMetricDimProof.Tree.SpiderGraph

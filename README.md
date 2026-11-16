@@ -198,7 +198,9 @@ identifies table row separation with actual graph resolution.
 
 The literal data and complete subset lists are in
 `Graph.MatrixReversalExample` (Example 3.4, matrices 11×6 and 13×6) and
-`Graph.MatrixG7Example` (Section 7, matrices 16×7 and 14×7). Subset lists use
+`Graph.MatrixG7Example` (Section 7, matrices 16×7 and 14×7), and
+`Graph.MatrixP4C4Example` (Example 6.6, matrices 7×4 and 8×4, with the graphs
+identified with `pathGraph 4` and `cycleGraph 4`). Subset lists use
 integer masks whose bit `i` selects vertex `i`. Kernel computation checks both
 the validity of the matrices and the soundness and completeness of the lists.
 Run `lake env lean scripts/check_matrix_examples.lean` for the axiom audit.
@@ -228,9 +230,13 @@ standard-tree construction.
 
 ## Remaining scope
 
-The five requested theorem groups are proved. The sampling-order reversal and
-G7/C7 comparison are also certified using literal distance matrices and complete
-resolving-subset lists. Example 6.6's uniform cycle bound is also proved in Lean.
+The five requested theorem groups are proved. The sampling-order reversal,
+G7/C7 comparison, and P4/C4 profiles of Example 6.6 are also certified using
+literal distance matrices and complete resolving-subset lists. Example 6.6's
+uniform cycle bound is also proved in Lean. Spiders are also constructed
+directly from their leg lengths (`Tree.SpiderGraph`), and Lemma 5.1 is also
+stated with each component as its own connected graph
+(`Graph.ComponentResolving`).
 Reported exhaustive graph enumerations are not certified in Lean; their scope
 is recorded in `STATUS.md`.
 

@@ -1,5 +1,6 @@
 import ProbMetricDimProof.Graph.MatrixReversalExample
 import ProbMetricDimProof.Graph.MatrixG7Example
+import ProbMetricDimProof.Graph.MatrixP4C4Example
 
 /-! Axiom audit for certified tables, complete subset lists, and sample values. -/
 
@@ -22,3 +23,9 @@ import ProbMetricDimProof.Graph.MatrixG7Example
 #print axioms ProbMetricDimProof.Graph.MatrixG7Example.mixed_expectation_difference_cycleGraph
 #print axioms ProbMetricDimProof.Graph.MatrixG7Example.g7Graph_more_resolving_four_sets
 #print axioms ProbMetricDimProof.Graph.MatrixG7Example.g7Graph_fewer_resolving_triples
+#print axioms ProbMetricDimProof.Graph.MatrixP4C4Example.p4Certificate
+#print axioms ProbMetricDimProof.Graph.MatrixP4C4Example.c4Certificate
+#print axioms ProbMetricDimProof.Graph.MatrixP4C4Example.pathGraph_four_mixed_profile
+#print axioms ProbMetricDimProof.Graph.MatrixP4C4Example.cycleGraph_four_mixed_profile
+#print axioms ProbMetricDimProof.Graph.MatrixP4C4Example.cycleGraph_four_lt_pathGraph_four
+#print axioms ProbMetricDimProof.Graph.MatrixP4C4Example.cycleGraph_mixed_pdim_lt_pathGraph
