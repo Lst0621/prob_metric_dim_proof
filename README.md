@@ -1,5 +1,7 @@
 # Probabilistic Metric Dimension: Lean Formalization
 
+[![Build Lean proof](https://github.com/Lst0621/prob_metric_dim_proof/actions/workflows/build-lean.yml/badge.svg?branch=main)](https://github.com/Lst0621/prob_metric_dim_proof/actions/workflows/build-lean.yml)
+
 Lean 4 and Mathlib formalization of results from *Probabilistic metric
 dimension of graphs*.
 
