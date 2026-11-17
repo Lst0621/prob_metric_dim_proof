@@ -51,3 +51,6 @@ jobs:
 
       - name: Check vertex-cover reduction and arithmetic decoder
         run: lake env lean scripts/check_hardness.lean
+
+      - name: Audit full counting completeness and source reduction
+        run: lake env lean scripts/check_completeness.lean

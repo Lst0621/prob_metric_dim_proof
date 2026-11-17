@@ -195,8 +195,23 @@ uses explicit landmark codes, verified Bareiss elimination, binary rational
 arithmetic, and exact Lagrange interpolation. `gadgetQueryIso` identifies every
 encoded query with the connected abstract gadget.
 
-Source-problem #P-hardness and composition into CSLib's bit-oracle machine
-model remain open. There is no formal #P-completeness theorem yet.
+`Hardness.coverCount_sharpPMetricHard` now proves source hardness by a
+polynomial-time metric reduction from CSLib's verified 0/1-permanent theorem.
+The construction independently clones true matrix cells; integer division
+extracts the maximum partial-matching count, which equals the permanent.
+`Hardness.coverCount_computableInPolyTimeWithOracle` composes the graph queries
+and decoder into one strict polynomial-time bit-oracle program.
+
+`Hardness.scaledAdjacencyPdim_sharpPComplete` proves #P membership and hardness
+under polynomial-time Turing reductions, explicitly quantified over every
+CSLib #P function and input encoding. The function is natural-valued: connected
+graphs return `(n - 1)! * pdim(G)`, while empty and disconnected inputs return
+zero. No parsimonious/single-query hardness, rational-valued #P membership,
+or without-replacement, edge, mixed, PP, or approximation complexity theorem
+is claimed.
+`scaledAdjacencyPdim_sharpPHard_connected` strengthens the hardness result to
+an oracle whose answers are constrained only on connected graphs; arbitrary
+answers on disconnected inputs cannot affect the result.
 
 ## Validation
 
@@ -230,3 +245,8 @@ reduction, its query construction and decoding time certificates, and the
 isomorphisms connecting its queries to the actual graph oracle. Kernel checks
 cover rational arithmetic, linear solving, interpolation, invalid source
 inputs, and recovery from seven factorial-scaled answers for a single edge.
+`lake env lean scripts/check_completeness.lean` audits the full #P-completeness
+theorem, its Valiant source theorem, metric reduction, and strict oracle
+composition. Kernel checks cover batch decoding, bit queries, coefficient
+extraction, true-cell enumeration, and empty, zero, ragged, and small matrix
+inputs. The complete theorem uses only standard Lean axioms.

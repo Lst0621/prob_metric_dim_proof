@@ -6,8 +6,9 @@ import ProbMetricDimProof.Complexity.GadgetQuery
 The query generator and answer decoder are certified polynomial-time machines
 on explicit encodings. Their composition with `scaledAdjacencyPdim` is proved
 equal to the vertex-cover count on every input. Invalid endpoints or loops
-return zero and issue no queries. This establishes the reduction component;
-it does not assert that the source counting problem is already proved #P-hard.
+return zero and issue no queries. `Complexity.PermanentCoverReduction` proves
+source hardness, `Complexity.OracleReduction` supplies strict bit-oracle
+composition, and `Complexity.Completeness` gives the final theorem.
 -/
 
 namespace ProbMetricDimProof.Hardness

@@ -23,7 +23,9 @@ adds an algebraic decoder, and `Complexity.ReductionBounds` gives polynomial
 query and vertex-count bounds. Machine implementations of construction and
 recovery are supplied by `Complexity.CoverReduction`, with machine-based time
 certificates and correctness for the actual graph oracle. Source-problem
-hardness and composition into CSLib's bit-oracle reduction model remain open.
+hardness is proved in `Complexity.PermanentCoverReduction`, and
+`Complexity.OracleReduction` supplies strict bit-oracle composition.
+`Complexity.Completeness` combines them into the #P-completeness theorem.
 `Complexity.GraphMembership` uses CSLib Frontier to prove #P membership for
 the scaled graph problem under adjacency-table input.
 -/

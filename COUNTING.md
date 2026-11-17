@@ -21,6 +21,14 @@ Kernel checking and the mathematical statements are unchanged.
 
 ## Proved results
 
+`ProbMetricDimProof.Hardness.scaledAdjacencyPdim_sharpPComplete` proves both
+membership in CSLib's #P and that every #P function, under every input encoding,
+is computable in polynomial time with the bit graph of `scaledAdjacencyPdim`
+as oracle. It uses CSLib's strict multi-tape oracle-machine certificates.
+This is #P-completeness under polynomial-time Turing reductions; CSLib's
+parsimonious `SharpPHard` and single-query `SharpPMetricHard` are stronger
+notions and are not asserted for graph pdim.
+
 `ProbMetricDimProof.Counting.scaledAdjacencyPdim_mem_SharpP` states
 
 ```lean
@@ -75,6 +83,7 @@ lake build
 lake env lean scripts/check_counting.lean
 lake env lean scripts/check_membership.lean
 lake env lean scripts/check_hardness.lean
+lake env lean scripts/check_completeness.lean
 ```
 
 Elan selects the pinned toolchain automatically. The downloader materializes
@@ -93,7 +102,7 @@ disconnected two-vertex counts by kernel computation. It rejects incorrect
 distance tables and noncanonical distance words, and accepts the explicit
 path-three distance certificate.
 
-## Remaining work
+## Hardness reduction
 
 The vertex-cover reduction now has concrete query and decoding algorithms.
 `Hardness.coverReduction_correct` states
@@ -123,8 +132,37 @@ model.
 signed arithmetic, a nontrivial solve, interpolation, source conventions, and
 the complete seven-answer decoder for a single edge by kernel computation.
 
-Still unproved: the source vertex-cover counter's #P-hardness and composition
-of the verified query/decoder components into CSLib's bit-oracle machine
-model. CSLib supplies machine-based #SAT and 0/1-permanent completeness; a
-source-to-vertex-cover reduction is still needed. The project currently has
-no #P-completeness theorem for graph pdim.
+The source-hardness bridge is `metricReducible_permanent_coverCount`. The
+vertices are true cells of the Boolean table, with cells in the same row or
+column in conflict. Independent subsets are partial matchings of size at most
+`n`; size-`n` subsets correspond bijectively to the supported permutations
+counted by the permanent. With `v` true cells, replacing each vertex by `v+2`
+independent copies gives weight `B = 2^(v+2)-1` per active cell. The total cover
+count equals the matching polynomial at `B`; division by `B^n` extracts its
+top coefficient because `B > 2^v`. Both the graph construction and binary
+postprocessing have polynomial-time machine certificates. This transfers
+CSLib's verified Valiant theorem to the source vertex-cover counter.
+
+`batch_polyTimeOracleProgram` packs a batch into a padded square array of
+fixed-width binary answers. Its one bit-reading program has a polynomial
+clock against arbitrary replies. The #P output bound supplies enough bits for
+each actual answer, and the decoder discards padding. The same program is
+correct against every language answering the oracle's encoded bits.
+`coverCount_polyTimeOracleProgram` applies it to the graph query family.
+`scaledAdjacencyPdim_sharpPHard` then reduces every #P function through the
+permanent and vertex-cover counter to that graph oracle.
+`coverQueries_connected` proves every actual query graph is connected.
+`scaledAdjacencyPdim_sharpPHard_connected` supplies one uniform program for
+every oracle that answers correctly on connected graph inputs, allowing
+arbitrary answers on disconnected inputs. Thus hardness already holds for
+the connected-graph problem.
+
+`scripts/check_completeness.lean` audits this full chain, including the upstream
+Valiant theorem, and checks batch decoding, bit reads, coefficient extraction,
+source enumeration, and empty, zero, ragged, and small matrix cases by kernel
+proofs. The complete theorem depends only on `propext`, `Classical.choice`,
+and `Quot.sound`.
+
+The formal target is the natural-valued scaled graph function. This work does
+not claim parsimonious/single-query graph hardness or complexity theorems for
+without-replacement, edge, mixed, PP, or approximation variants.

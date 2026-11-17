@@ -110,3 +110,12 @@ import ProbMetricDimProof.Complexity.CanonicalCode
 import ProbMetricDimProof.Complexity.GadgetEncoding
 import ProbMetricDimProof.Complexity.GadgetQuery
 import ProbMetricDimProof.Complexity.CoverReduction
+import ProbMetricDimProof.Complexity.BatchOracle
+import ProbMetricDimProof.Complexity.OracleReduction
+import ProbMetricDimProof.Complexity.CloneCounting
+import ProbMetricDimProof.Complexity.CountExtraction
+import ProbMetricDimProof.Complexity.MatchingSource
+import ProbMetricDimProof.Complexity.MatrixCellEncoding
+import ProbMetricDimProof.Complexity.GraphCoverEncoding
+import ProbMetricDimProof.Complexity.PermanentCoverReduction
+import ProbMetricDimProof.Complexity.Completeness

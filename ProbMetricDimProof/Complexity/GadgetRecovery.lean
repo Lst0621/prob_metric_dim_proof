@@ -8,7 +8,8 @@ This is a concrete decoder with a multi-tape polynomial-time certificate.
 Its inputs are vertex and edge counts in unary and oracle answers in binary.
 Correctness is proved for answers equal to `(n - 1)! * pdim` of the gadget
 queries. `Complexity.CoverReduction` supplies the encoded adjacency queries and
-their time certificates. Source-problem hardness is a separate obligation.
+their time certificates. `Complexity.PermanentCoverReduction` proves source
+hardness, and `Complexity.Completeness` gives the complete Turing theorem.
 -/
 
 namespace ProbMetricDimProof.Hardness

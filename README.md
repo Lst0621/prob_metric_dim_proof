@@ -236,9 +236,11 @@ The `Complexity` modules develop the counting argument for
 `(n - 1)! * pdim(G)`. The project proves membership
 in a machine-based class #P for Boolean graph adjacency-table input and for
 explicit observation-table input, using
-[CSLib Frontier](https://github.com/cslib-community/cslib-frontier). A full
-#P-completeness theorem for connected graphs under adjacency encoding is not
-yet formalized. This direction is not in the manuscript.
+[CSLib Frontier](https://github.com/cslib-community/cslib-frontier). The scaled
+graph function is also proved #P-hard under polynomial-time Turing reductions,
+giving #P-completeness in the library's bit-oracle machine model. Connected
+inputs return `(n - 1)! * pdim(G)`; empty and disconnected inputs return zero.
+This direction is not in the manuscript.
 
 - `Complexity.Integrality`: `(n - 1)! * pdim = ∑_k k! (n - 1 - k)! N_k`, which
   is a natural number.
@@ -288,6 +290,18 @@ yet formalized. This direction is not in the manuscript.
   their composition with the actual `scaledAdjacencyPdim` oracle counts vertex
   covers. An efficient graph-pdim algorithm therefore gives an efficient
   vertex-cover counter in the same machine model.
+- `Complexity.BatchOracle` and `Complexity.OracleReduction`: one strict
+  polynomial-time bit-oracle program combines the query generator and decoder.
+- `Complexity.CloneCounting`, `Complexity.CountExtraction`, and
+  `Complexity.MatchingSource`: cloning evaluates a subset-count polynomial at
+  a large base; integer division extracts the perfect-matching coefficient.
+- `Complexity.MatrixCellEncoding`, `Complexity.GraphCoverEncoding`, and
+  `Complexity.PermanentCoverReduction`: a polynomial-time metric reduction
+  from CSLib's #P-complete 0/1 permanent to the encoded vertex-cover counter.
+- `Complexity.Completeness`: `scaledAdjacencyPdim_sharpPComplete` combines #P
+  membership with an oracle-machine reduction for every function in #P.
+  `scaledAdjacencyPdim_sharpPHard_connected` proves hardness even when the
+  oracle is specified only on connected graph inputs.
 
 `Counting.scaledTablePdim_mem_SharpP` has the actual
 conclusion `scaledTablePdim ∈ Cslib.Complexity.SharpP tableEncoding`, uniformly
@@ -303,11 +317,15 @@ count is not multiplied by distance certificates, and
 `factorial_mul_pdimClosedForm_adjacency` identifies the output with the original
 graph expression on every connected input.
 
-The remaining complexity work is a formal #P-hardness proof for the source
-vertex-cover counter and composition of the verified query/decoder components
-into CSLib's bit-oracle machine model. The library provides verified #SAT and
-0/1-permanent hardness, but the source-to-vertex-cover bridge is not yet proved.
-Run `lake env lean scripts/check_hardness.lean` for reduction and decoder audits,
+`Hardness.scaledAdjacencyPdim_sharpPComplete` states membership in CSLib's #P
+and that every #P function is computable in polynomial time with this function's
+bit graph as oracle. This is Turing completeness; no parsimonious or single-query
+hardness theorem is claimed. The exact theorem concerns the natural-valued
+factorial-scaled function, rather than placing rational-valued pdim itself in #P.
+Without-replacement, edge, mixed, PP, and approximation complexity results are
+not established by this theorem.
+Run `lake env lean scripts/check_completeness.lean` for the complete hardness
+chain and source-reduction checks, `lake env lean scripts/check_hardness.lean` for reduction and decoder audits,
 `lake env lean scripts/check_counting.lean` for the shared results, and see
 [`COUNTING.md`](COUNTING.md) for the machine-based build and audit.
 
