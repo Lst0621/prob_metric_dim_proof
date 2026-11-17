@@ -230,6 +230,31 @@ edge families for every tree of order at least three, including paths.
 The mixed-tree characterization and formula are proved independently of the
 standard-tree construction.
 
+## Counting complexity
+
+The `Complexity` modules formalize the mathematics behind #P-completeness of
+`(n - 1)! * pdim(G)` for connected graphs. This result is not in the
+manuscript.
+
+- `Complexity.Integrality`: `(n - 1)! * pdim = ∑_k k! (n - 1 - k)! N_k`, which
+  is a natural number (#P membership certificate).
+- `Complexity.PairLumping`: if resolution depends only on which equal-size
+  blocks a set meets, pdim is the block-level value scaled by `n / (s |P|)`.
+- `Complexity.RequiredBlock`: the closed form with a block of required
+  coupons, and recovery of the profile from consecutive block sizes.
+- `Complexity.GadgetGraph`: a connected diameter-two gadget graph built from
+  an edge list, and its exact resolving-set characterization.
+- `Complexity.VertexCover`: interpolation over edge multiplicities recovers the
+  number of vertex covers.
+- `Complexity.SharpPHardness`: `vertexCoverCount_eq_of_pdim_eq`, which says that
+  pdim values of polynomially many gadget graphs determine the number of
+  vertex covers, together with the explicit pdim formula
+  `gadget_pdimClosedForm` and existence of landmark codes.
+
+Every recovery step is an explicit rational linear solve. Polynomial running
+time, the class #P, and the #P-completeness of counting vertex covers are not
+formalized, because Mathlib has no model of polynomial time.
+
 ## Remaining scope
 
 The five requested theorem groups are proved. The sampling-order reversal,

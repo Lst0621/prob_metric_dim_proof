@@ -88,3 +88,9 @@ import ProbMetricDimProof.Tree.SpiderCoupons
 import ProbMetricDimProof.Tree.StarsSpiders
 import ProbMetricDimProof.Tree.SpiderOrderedExpectation
 import ProbMetricDimProof.Tree.SpiderGraph
+import ProbMetricDimProof.Complexity.Integrality
+import ProbMetricDimProof.Complexity.PairLumping
+import ProbMetricDimProof.Complexity.RequiredBlock
+import ProbMetricDimProof.Complexity.GadgetGraph
+import ProbMetricDimProof.Complexity.VertexCover
+import ProbMetricDimProof.Complexity.SharpPHardness
