@@ -4,6 +4,8 @@ on:
   push:
     branches:
       - main
+  pull_request:
+  workflow_dispatch:
 
 permissions:
   contents: read
@@ -11,13 +13,41 @@ permissions:
 jobs:
   build:
     runs-on: ubuntu-latest
+    env:
+      LAKE_CACHE_DIR: ${{ github.workspace }}/.lake/cache
     steps:
       - name: Checkout repository
         uses: actions/checkout@v6
 
-      - name: Build Lean proof
+      - name: Install pinned Lean
         uses: leanprover/lean-action@v1
         with:
-          build: "true"
+          auto-config: "false"
+          build: "false"
           test: "false"
           lint: "false"
+          use-mathlib-cache: "false"
+          use-github-cache: "false"
+
+      - name: Cache downloaded dependencies and compiled proofs
+        uses: actions/cache@v5
+        with:
+          path: .lake
+          key: lake-${{ runner.os }}-${{ hashFiles('lean-toolchain', 'lake-manifest.json') }}-${{ github.sha }}
+          restore-keys: |
+            lake-${{ runner.os }}-${{ hashFiles('lean-toolchain', 'lake-manifest.json') }}-
+
+      - name: Download pinned packages and proof caches
+        run: bash scripts/fetch_dependencies.sh
+
+      - name: Build all Lean proofs
+        run: lake build
+
+      - name: Check counting identities and decoder
+        run: lake env lean scripts/check_counting.lean
+
+      - name: Audit counting membership axioms
+        run: lake env lean scripts/check_membership.lean
+
+      - name: Check vertex-cover reduction and arithmetic decoder
+        run: lake env lean scripts/check_hardness.lean

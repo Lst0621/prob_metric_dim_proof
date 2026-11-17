@@ -1,0 +1,11 @@
+[[cache.service]]
+name = "cslib-mit"
+kind = "s3"
+artifactEndpoint = "https://complexitycache.csail.mit.edu/a0"
+revisionEndpoint = "https://complexitycache.csail.mit.edu/r0"
+
+[[cache.service]]
+name = "cslib-gcs"
+kind = "s3"
+artifactEndpoint = "https://storage.googleapis.com/complexitylib-lake-cache/a0"
+revisionEndpoint = "https://storage.googleapis.com/complexitylib-lake-cache/r0"

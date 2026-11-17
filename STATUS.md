@@ -163,6 +163,41 @@ on the entire vertex powerset, proving both soundness and completeness.
 | Conjecture 7.1: cycles uniquely minimize the mixed expectation | Open in the manuscript and unproved in Lean; this is not an existing paper proof awaiting translation. |
 | Questions 7.3–7.6: grids, local operations, simpler tree formulas, variance extrema | Open questions rather than proved results. |
 
+## Counting-complexity extension
+
+The shared package now proves the exact subset-witness counting identity,
+an executable observation-table count equal to the scaled pdim closed form,
+an explicit inverse-matrix profile decoder, and polynomial structural bounds
+on the gadget query family. The decoder is algebraic; Mathlib's matrix inverse
+is not claimed to be a polynomial-time implementation.
+
+The unified project pins Lean/Mathlib `v4.36.0` and CSLib Frontier, with the
+tracked compatibility patch described in `COUNTING.md`.
+`Counting.scaledTablePdim_mem_SharpP` proves actual membership in
+`Cslib.Complexity.SharpP` under a framed unary observation-table encoding,
+uniformly over input sizes. The polynomial-time nonresolution and factorial
+computations are certified against the library's multitape Turing-machine
+model. The theorem and its shared mathematical bridge use only the standard
+Lean axioms.
+
+`Counting.scaledAdjacencyPdim_mem_SharpP` now proves #P membership for Boolean
+adjacency input. Exactly one `n³`-bit canonical distance certificate is accepted
+on a connected graph; empty and disconnected inputs return zero. The natural
+output is proved equal to `(n - 1)! * pdimClosedForm` of the actual represented
+graph. The local certificate verifies actual shortest distances, rather than
+assuming the observations match a graph.
+
+`Hardness.coverReduction_correct` now proves that concrete Boolean adjacency
+queries and a natural-valued decoder recover the source vertex-cover count
+from the actual `scaledAdjacencyPdim` oracle. Both `polyTime_coverQueries` and
+`polyTime_coverDecode` use CSLib's multi-tape machine model. The implementation
+uses explicit landmark codes, verified Bareiss elimination, binary rational
+arithmetic, and exact Lagrange interpolation. `gadgetQueryIso` identifies every
+encoded query with the connected abstract gadget.
+
+Source-problem #P-hardness and composition into CSLib's bit-oracle machine
+model remain open. There is no formal #P-completeness theorem yet.
+
 ## Validation
 
 `lake build` checks every module. Main result axioms are inspected with
@@ -185,3 +220,13 @@ non-path tree wrappers, Proposition 4.4, Proposition 6.5, and the Section 5
 numerical remarks.
 `lake env lean scripts/check_cycle_bounds.lean` audits the uniform mixed-cycle
 bound.
+`lake env lean scripts/check_counting.lean` audits the subset counting,
+observation-table interpretation, query size bounds, and profile decoder, and
+checks the empty, singleton, path-three, and complete-three counts by kernel
+computation. `lake env lean scripts/check_membership.lean`
+audits the machine-based #P membership theorem and its efficiency certificates.
+`lake env lean scripts/check_hardness.lean` audits the concrete vertex-cover
+reduction, its query construction and decoding time certificates, and the
+isomorphisms connecting its queries to the actual graph oracle. Kernel checks
+cover rational arithmetic, linear solving, interpolation, invalid source
+inputs, and recovery from seven factorial-scaled answers for a single edge.

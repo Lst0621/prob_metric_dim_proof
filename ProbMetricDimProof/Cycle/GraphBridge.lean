@@ -76,7 +76,7 @@ theorem dist_le_cwDist_graph {n : Nat} (hn : 2 ≤ n) (u v : Fin n) :
   haveI : Nonempty (Fin n) := ⟨u⟩
   have hc : (cycleGraph n).Connected := ⟨cycleGraph_preconnected⟩
   induction h : cwDist u v using Nat.strong_induction_on generalizing u v with
-  | h d ih =>
+  | ind d ih =>
     by_cases heq : u = v
     · subst v
       simp

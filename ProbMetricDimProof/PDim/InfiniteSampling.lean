@@ -32,7 +32,7 @@ instance iidDrawMeasure_isProbability : IsProbabilityMeasure (iidDrawMeasure V) 
 omit [Fintype V] [DecidableEq V] [Nonempty V] [MeasurableSingletonClass V] in
 theorem measurable_streamPrefix (t : Nat) :
     Measurable (streamPrefix t : (Nat → V) → Fin t → V) :=
-  measurable_pi_lambda _ (fun i => measurable_pi_apply i.val)
+  Measurable.of_eval (fun i => measurable_pi_apply i.val)
 
 omit [DecidableEq V] in
 /-- Finite marginals of the infinite sample space are exactly the uniform draw laws. -/

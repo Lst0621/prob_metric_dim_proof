@@ -5,8 +5,11 @@ import ProbMetricDimProof.PDim.PolynomialFormula
 
 Multiplying the closed form by `(n - 1)!` clears every denominator:
 `(n - 1)! * pdim = ∑_{k < n} k! (n - 1 - k)! N_k`.  The right-hand side counts
-the triples `(S, i, j)` with `S` non-resolving of size `k`, `i < k!` and
-`j < (n - 1 - k)!`, which is the #P membership certificate.
+the triples `(S, i, j)` with `S` non-resolving of size `k < n`, `i < k!` and
+`j < (n - 1 - k)!`. This counting identity alone makes no running-time claim
+for an arbitrary decidable family. `Complexity.MatrixMembership` and
+`Complexity.GraphMembership` prove machine-based #P membership for explicit
+observation-table and graph adjacency input, respectively.
 -/
 
 namespace ProbMetricDimProof

@@ -16,10 +16,16 @@ The mathematical content of the #P-hardness reduction:
 * `factorial_mul_pdimClosedForm` (in `Complexity.Integrality`): `(n-1)! pdim` is
   a natural number with an explicit counting formula.
 
-Every step of the recovery is a linear solve over the rationals, so together
-with #P-completeness of counting vertex covers this gives #P-hardness of
-`(n-1)! * pdim` under polynomial-time Turing reductions.  Mathlib has no model
-of polynomial time, so that last sentence is not formalized.
+These identities underlie a polynomial-time Turing reduction from counting
+vertex covers to `(n-1)! * pdim`. This module proves determination of the count;
+it does not prove a machine-based hardness statement. `Complexity.ProfileRecovery`
+adds an algebraic decoder, and `Complexity.ReductionBounds` gives polynomial
+query and vertex-count bounds. Machine implementations of construction and
+recovery are supplied by `Complexity.CoverReduction`, with machine-based time
+certificates and correctness for the actual graph oracle. Source-problem
+hardness and composition into CSLib's bit-oracle reduction model remain open.
+`Complexity.GraphMembership` uses CSLib Frontier to prove #P membership for
+the scaled graph problem under adjacency-table input.
 -/
 
 namespace ProbMetricDimProof.Hardness

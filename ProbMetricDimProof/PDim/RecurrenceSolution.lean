@@ -107,7 +107,7 @@ theorem expectedFrom_unique
     (P Q : BooleanLatticeHittingRecurrence A) (S : Finset V) :
     P.expectedFrom S = Q.expectedFrom S := by
   induction h : Fintype.card V - S.card using Nat.strong_induction_on generalizing S with
-  | h m ih =>
+  | ind m ih =>
     by_cases hAS : A S
     · rw [P.absorbing_zero S hAS, Q.absorbing_zero S hAS]
     · rw [P.recurrence S hAS, Q.recurrence S hAS]
@@ -145,7 +145,7 @@ end BooleanLatticeHittingRecurrence
 theorem recurrenceValue_nonneg (A : Finset V → Prop) [DecidablePred A] (S : Finset V) :
     0 ≤ recurrenceValue A S := by
   induction h : Fintype.card V - S.card using Nat.strong_induction_on generalizing S with
-  | h m ih =>
+  | ind m ih =>
     rw [recurrenceValue]
     split_ifs
     · exact le_rfl

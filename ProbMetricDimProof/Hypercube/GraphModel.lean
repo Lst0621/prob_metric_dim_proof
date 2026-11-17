@@ -78,7 +78,7 @@ theorem hdist_update (x y : Vertex I) (i : I) (b : Bool) :
 theorem exists_walk_hdist (x y : Vertex I) :
     ∃ p : (cubeGraph I).Walk x y, p.length = hdist x y := by
   induction h : hdist x y using Nat.strong_induction_on generalizing x y with
-  | h n ih =>
+  | ind n ih =>
     by_cases heq : x = y
     · subst y; exact ⟨.nil, by simpa using h⟩
     · obtain ⟨i, hi⟩ : ∃ i, x i ≠ y i := Function.ne_iff.mp heq

@@ -206,7 +206,7 @@ theorem secondMomentValue_nonneg
     (hfull : A (Finset.univ : Finset V)) (S : Finset V) :
     0 ≤ secondMomentValue A S := by
   induction hcard : Fintype.card V - S.card using Nat.strong_induction_on generalizing S with
-  | h m ih =>
+  | ind m ih =>
     by_cases hAS : A S
     · rw [secondMomentValue_absorbing A S hAS]
     · have hproper := secondMoment_card_lt A hfull S hAS
@@ -519,7 +519,7 @@ theorem samplingSecondLimit_eq_secondMomentValue
     (hfull : A (Finset.univ : Finset V)) (S : Finset V) :
     samplingSecondLimit A S = (secondMomentValue A S : Real) := by
   induction h : Fintype.card V - S.card using Nat.strong_induction_on generalizing S with
-  | h m ih =>
+  | ind m ih =>
     by_cases hAS : A S
     · rw [samplingSecondLimit_absorbing A S hAS, secondMomentValue_absorbing A S hAS]
       simp

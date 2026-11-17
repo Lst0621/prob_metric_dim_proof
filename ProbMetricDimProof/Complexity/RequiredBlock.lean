@@ -157,7 +157,7 @@ theorem coeffs_eq_zero_of_sum_monic (p : Nat → Rat[X]) (hmonic : ∀ k, (p k).
     intro c hsum k hk
     rw [Finset.sum_range_succ] at hsum
     have htop : c M = 0 := by
-      have hcoeff := congrArg (fun P => Polynomial.coeff P M) hsum
+      have hcoeff := congrArg (fun P : Rat[X] => P.coeff M) hsum
       simp only [coeff_add, finsetSum_coeff, coeff_C_mul, coeff_zero] at hcoeff
       have hlow : (∑ x ∈ Finset.range M, c x * (p x).coeff M) = 0 := by
         apply Finset.sum_eq_zero

@@ -1,2 +1,2 @@
-# cache and other artifacts produced by Lean's Lake build tool
-.lake/
+# Downloaded Lake packages, compiled proofs, and local download caches at any depth.
+**/.lake/

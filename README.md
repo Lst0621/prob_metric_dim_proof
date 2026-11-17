@@ -232,16 +232,43 @@ standard-tree construction.
 
 ## Counting complexity
 
-The `Complexity` modules formalize the mathematics behind #P-completeness of
-`(n - 1)! * pdim(G)` for connected graphs. This result is not in the
-manuscript.
+The `Complexity` modules develop the counting argument for
+`(n - 1)! * pdim(G)`. The project proves membership
+in a machine-based class #P for Boolean graph adjacency-table input and for
+explicit observation-table input, using
+[CSLib Frontier](https://github.com/cslib-community/cslib-frontier). A full
+#P-completeness theorem for connected graphs under adjacency encoding is not
+yet formalized. This direction is not in the manuscript.
 
 - `Complexity.Integrality`: `(n - 1)! * pdim = ∑_k k! (n - 1 - k)! N_k`, which
-  is a natural number (#P membership certificate).
+  is a natural number.
+- `Complexity.CountingWitness`: the weighted profile sum counts each smaller
+  non-resolving subset with the exact factorial witness multiplicity; Boolean
+  masks represent subsets bijectively.
+- `Complexity.ObservationTable`: an executable weighted subset count equals
+  the scaled pdim closed form of the table's observation system. Tables of
+  actual graph distances give the same count as the graph.
+- `Graph.DistanceCertificate`: zero, predecessor, and edge-Lipschitz checks
+  uniquely certify actual shortest distances; connected graph distances fit
+  in blocks of width `n`.
+- `Complexity.AdjacencyTable`: total interpretation of Boolean adjacency tables
+  as undirected simple graphs, with an executable local distance checker.
+- `Complexity.GraphMembership`: actual #P membership for the scaled graph
+  problem under adjacency encoding. Exactly one canonical distance certificate
+  is accepted on connected input. Disconnected and empty inputs return zero.
 - `Complexity.PairLumping`: if resolution depends only on which equal-size
   blocks a set meets, pdim is the block-level value scaled by `n / (s |P|)`.
 - `Complexity.RequiredBlock`: the closed form with a block of required
   coupons, and recovery of the profile from consecutive block sizes.
+- `Complexity.ProfileRecovery`: an explicit reciprocal-binomial matrix inverse
+  and a correctness theorem recovering every rational profile, including the
+  empty profile. This algebraic inverse has no machine-time bound here.
+- `Complexity.ProfileAlgorithm` and `Complexity.RationalArithmetic`: executable
+  profile recovery using CSLib's verified Bareiss solver, with binary rational
+  sums and products and machine-based polynomial-time certificates.
+- `Complexity.InterpolationAlgorithm` and `Complexity.GadgetRecovery`: exact
+  recovery of vertex-cover counts from factorial-scaled gadget answers,
+  including polynomial-time normalization, profile solving, and interpolation.
 - `Complexity.GadgetGraph`: a connected diameter-two gadget graph built from
   an edge list, and its exact resolving-set characterization.
 - `Complexity.VertexCover`: interpolation over edge multiplicities recovers the
@@ -250,10 +277,39 @@ manuscript.
   pdim values of polynomially many gadget graphs determine the number of
   vertex covers, together with the explicit pdim formula
   `gadget_pdimClosedForm` and existence of landmark codes.
+- `Complexity.ReductionBounds`: the explicit landmark base
+  `2v + e(e + 1) + 2`, at most `(e + 1)(v + e(e + 1))` queries, and at most
+  `8v + 6e(e + 1) + 3` vertices per query graph.
+- `Complexity.CanonicalCode`, `Complexity.GadgetEncoding`, and
+  `Complexity.GadgetQuery`: explicit landmark codes, polynomial-time Boolean
+  adjacency-table generation, and a proved isomorphism to the connected gadget.
+- `Complexity.CoverReduction`: a uniform query generator and natural-valued
+  decoder, both certified polynomial-time. `coverReduction_correct` proves
+  their composition with the actual `scaledAdjacencyPdim` oracle counts vertex
+  covers. An efficient graph-pdim algorithm therefore gives an efficient
+  vertex-cover counter in the same machine model.
 
-Every recovery step is an explicit rational linear solve. Polynomial running
-time, the class #P, and the #P-completeness of counting vertex covers are not
-formalized, because Mathlib has no model of polynomial time.
+`Counting.scaledTablePdim_mem_SharpP` has the actual
+conclusion `scaledTablePdim ∈ Cslib.Complexity.SharpP tableEncoding`, uniformly
+over all table sizes. The encoding frames rows and writes natural entries in
+unary. The proof uses polynomial-time checking of nonresolution, binary
+factorial computation, and exact counting closure. It introduces no local
+definition of #P or assumptions about a verifier's efficiency.
+
+`Counting.scaledAdjacencyPdim_mem_SharpP` proves membership for graph adjacency
+input in the same machine-based class. Its distance certificate has `n³` bits,
+with canonical unary distance blocks. `verifyDistanceWord_unique` proves the
+count is not multiplied by distance certificates, and
+`factorial_mul_pdimClosedForm_adjacency` identifies the output with the original
+graph expression on every connected input.
+
+The remaining complexity work is a formal #P-hardness proof for the source
+vertex-cover counter and composition of the verified query/decoder components
+into CSLib's bit-oracle machine model. The library provides verified #SAT and
+0/1-permanent hardness, but the source-to-vertex-cover bridge is not yet proved.
+Run `lake env lean scripts/check_hardness.lean` for reduction and decoder audits,
+`lake env lean scripts/check_counting.lean` for the shared results, and see
+[`COUNTING.md`](COUNTING.md) for the machine-based build and audit.
 
 ## Remaining scope
 
@@ -279,7 +335,19 @@ Proposition 7.2, the hypercube profile comparison, is formalized in the
 
 ## Verification
 
-Run `lake build` from this directory. The root `ProbMetricDimProof.lean`
+The project pins stable Lean and Mathlib `v4.36.0`. From this directory run:
+
+```sh
+export LAKE_CACHE_DIR="$PWD/.lake/cache"
+bash scripts/fetch_dependencies.sh
+lake build
+```
+
+The downloader fetches locked packages, restores available proof caches, and
+applies the tracked CSLib compatibility patch. Downloaded packages and caches
+stay in ignored `.lake/` folders.
+GitHub Actions runs the same setup, build, and counting audits on pushes and
+pull requests. The root `ProbMetricDimProof.lean`
 imports every project proof module. Main result dependencies can be inspected
 with `#print axioms`; the formalization uses standard Lean axioms and no
 `sorry`, `admit`, or custom axioms.

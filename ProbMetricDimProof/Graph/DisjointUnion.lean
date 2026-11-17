@@ -1,4 +1,5 @@
 import ProbMetricDimProof.Graph.ExtendedResolving
+import ProbMetricDimProof.Graph.DistanceCertificate
 import ProbMetricDimProof.PDim.PolynomialFormula
 import ProbMetricDimProof.PDim.PolynomialIntegral
 import ProbMetricDimProof.PDim.WithoutReplacement
@@ -1019,34 +1020,8 @@ theorem disjointUnion_edist_eq_table {U : Type*} (K : SimpleGraph U) (d : U → 
     (hzero : ∀ u v, d u v = 0 ↔ u = v)
     (hstep : ∀ u v, u ≠ v → ∃ w, K.Adj u w ∧ d w v + 1 = d u v)
     (hlip : ∀ u w v, K.Adj u w → d u v ≤ d w v + 1)
-    (u v : U) : K.edist u v = (d u v : ℕ∞) := by
-  have hex : ∀ n u v, d u v = n → ∃ p : K.Walk u v, p.length = n := by
-    intro n
-    induction n using Nat.strong_induction_on with
-    | h n ih =>
-      intro u v hn
-      by_cases huv : u = v
-      · subst v
-        have hn0 : n = 0 := hn.symm.trans ((hzero u u).mpr rfl)
-        exact ⟨.nil, by simp only [Walk.length_nil]; omega⟩
-      · obtain ⟨w, huw, hd⟩ := hstep u v huv
-        obtain ⟨p, hp⟩ := ih (d w v) (by omega) w v rfl
-        exact ⟨.cons huw p, by simp only [Walk.length_cons]; omega⟩
-  have hlo : ∀ {a b : U} (p : K.Walk a b), d a b ≤ p.length := by
-    intro a b p
-    induction p with
-    | nil => simp [(hzero _ _).mpr rfl]
-    | @cons a w b haw p ih =>
-      have hh := hlip a w b haw
-      simp only [Walk.length_cons]
-      omega
-  apply le_antisymm
-  · obtain ⟨p, hp⟩ := hex (d u v) u v rfl
-    simpa only [hp] using p.edist_le
-  · unfold SimpleGraph.edist
-    apply le_iInf
-    intro p
-    exact_mod_cast hlo p
+    (u v : U) : K.edist u v = (d u v : ℕ∞) :=
+  (VertexDistanceCertificate.mk hzero hstep hlip).edist_eq u v
 
 /-- A certified table gives the same standard resolving family as graph distances. -/
 theorem disjointUnion_standard_table_resolving_iff {U : Type*} (K : SimpleGraph U)

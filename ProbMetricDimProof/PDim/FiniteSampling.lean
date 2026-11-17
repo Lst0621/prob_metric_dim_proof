@@ -157,7 +157,7 @@ theorem samplingLimit_eq_recurrenceValue
     (hfull : A (Finset.univ : Finset V)) (S : Finset V) :
     samplingLimit A S = (recurrenceValue A S : Real) := by
   induction h : Fintype.card V - S.card using Nat.strong_induction_on generalizing S with
-  | h m ih =>
+  | ind m ih =>
     by_cases hAS : A S
     · rw [samplingLimit_absorbing A S hAS, recurrenceValue_of_absorbing A S hAS]
       simp

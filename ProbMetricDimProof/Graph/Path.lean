@@ -35,7 +35,7 @@ theorem path_dist {n : Nat} (u v : Fin n) :
   have hupper (a b : Fin n) (hab : a.val ≤ b.val) :
       (pathGraph n).dist a b ≤ b.val - a.val := by
     induction h : b.val - a.val using Nat.strong_induction_on generalizing a b with
-    | h d ih =>
+    | ind d ih =>
       by_cases heq : a = b
       · simp [heq]
       · have hlt : a.val < b.val := by
