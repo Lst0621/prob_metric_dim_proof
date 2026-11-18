@@ -52,6 +52,9 @@ jobs:
       - name: Check edge and mixed counting completeness
         run: lake env lean scripts/check_edge_mixed.lean
 
+      - name: Check infinity-aware disconnected graph completeness
+        run: lake env lean scripts/check_disconnected.lean
+
       - name: Check vertex-cover reduction and arithmetic decoder
         run: lake env lean scripts/check_hardness.lean
 

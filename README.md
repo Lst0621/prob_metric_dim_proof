@@ -250,6 +250,15 @@ even though the number of objects differs. The corresponding
 `Hardness.scaledAdjacencyMixedPdim_sharpPComplete` prove completeness under
 polynomial-time Turing reductions, already with connected query graphs.
 
+The infinity-aware functions `scaledInfinityVertexPdim`,
+`scaledInfinityEdgePdim`, and `scaledInfinityMixedPdim` cover disconnected graphs
+as well. They use the actual extended shortest-path distance: unreachable pairs
+have distance infinity. All three are #P-complete under polynomial-time Turing
+reductions, and agree with the earlier functions on connected inputs.
+The older `scaledAdjacency*` functions retain their zero-on-disconnected convention.
+Internally, infinity is encoded by the vertex count, above every finite shortest
+distance. A unique local distance certificate prevents extra counting multiplicity.
+
 - `Complexity.Integrality`: `(n - 1)! * pdim = ∑_k k! (n - 1 - k)! N_k`, which
   is a natural number.
 - `Complexity.CountingWitness`: the weighted profile sum counts each smaller
@@ -276,6 +285,12 @@ polynomial-time Turing reductions, already with connected query graphs.
   first inverts the polynomial substitution `X ↦ 2X + X²`.
 - `Complexity.EdgeMixedCompleteness`: #P-completeness of both factorial-scaled
   means under strict polynomial-time bit-oracle reductions.
+- `Graph.ExtendedDistance`, `Graph.InfinityDistanceCertificate`, and
+  `Complexity.InfinityAdjacency`: infinity-aware observations and a unique
+  polynomial-time distance verifier for all finite graphs.
+- `Complexity.InfinityMembership` and `Complexity.InfinityCompleteness`: shared
+  membership and completeness for vertex, edge, and mixed pdim on connected or
+  disconnected inputs, with the same factorial scaling.
 - `Complexity.PairLumping`: if resolution depends only on which equal-size
   blocks a set meets, pdim is the block-level value scaled by `n / (s |P|)`.
 - `Complexity.RequiredBlock`: the closed form with a block of required
@@ -344,6 +359,9 @@ The edge and mixed functions have the same Turing completeness result.
 Without-replacement complexity, PP, and approximation results remain open here.
 Run `lake env lean scripts/check_edge_mixed.lean` for their axiom audits and
 kernel-checked single-edge, path, triangle, singleton, and disconnected cases.
+Run `lake env lean scripts/check_disconnected.lean` to audit the infinity-aware
+theorems and verify isolated vertices, disconnected edges, mixed components,
+and rejection of incorrect reachability certificates.
 Run `lake env lean scripts/check_completeness.lean` for the complete hardness
 chain and source-reduction checks, `lake env lean scripts/check_hardness.lean` for reduction and decoder audits,
 `lake env lean scripts/check_counting.lean` for the shared results, and see

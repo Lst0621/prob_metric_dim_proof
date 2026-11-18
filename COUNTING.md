@@ -83,6 +83,30 @@ and `EdgeMixedCompleteness` composes it with the verified permanent-to-cover
 source reduction. Every query graph is connected. The hardness theorem also
 allows arbitrary oracle answers on disconnected inputs.
 
+The separate infinity-aware extension computes genuine values on disconnected
+graphs. Its public functions are `scaledInfinityVertexPdim`,
+`scaledInfinityEdgePdim`, and `scaledInfinityMixedPdim`. They have the same
+adjacency-matrix input and factorial scaling. `Graph.infinityDist` represents
+infinity by `n`, while every finite shortest distance is less than `n`.
+`decode_infinityDist` and `decode_infinityEdgeDist` prove agreement with actual
+extended distances; `infinityResolving_iff_extended` proves the exact resolving
+semantics. Full vertex selection resolves all objects for every graph.
+
+`verifyInfinityDistances` checks bounded entries, zeros, decreasing predecessors
+for finite positive entries, closure of infinity across adjacent vertices, and
+the finite-distance Lipschitz inequalities. The shared certificate theorem proves
+that an entry is finite exactly when its endpoints are reachable, and proves
+the exact shortest distance. Its canonical unary encoding has exactly one
+accepted certificate on every input, including disconnected and empty graphs.
+Thus the same weighted-subset witnesses establish #P membership for all three
+functions without a connectivity promise.
+
+`scaledInfinityAdjacencyPdim_eq_connected` proves agreement with the existing
+connected functions. The connected-query hardness programs therefore transfer
+to the new functions, yielding `scaledInfinityAdjacencyPdim_sharpPComplete` for
+all three notions. `scripts/check_disconnected.lean` audits the complete chain
+and checks exact scaled values on disconnected graphs by kernel computation.
+
 `ProbMetricDimProof.Counting.scaledTablePdim_mem_SharpP` states
 
 ```lean

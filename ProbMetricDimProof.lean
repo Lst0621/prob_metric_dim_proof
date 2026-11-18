@@ -122,3 +122,4 @@ import ProbMetricDimProof.Complexity.Completeness
 import ProbMetricDimProof.Complexity.EdgeMixedMembership
 import ProbMetricDimProof.Complexity.ForkGadget
 import ProbMetricDimProof.Complexity.EdgeMixedCompleteness
+import ProbMetricDimProof.Complexity.InfinityCompleteness

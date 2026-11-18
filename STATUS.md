@@ -235,6 +235,21 @@ or without-replacement, PP, or approximation complexity theorem is claimed.
 an oracle whose answers are constrained only on connected graphs; arbitrary
 answers on disconnected inputs cannot affect the result.
 
+The genuine disconnected extension is also formalized for all three notions.
+`Graph.infinityDist` encodes unreachable pairs by the vertex count, and
+`decode_infinityDist` identifies this code with Mathlib's extended distance.
+The encoding preserves edge minima and exactly the resolving families.
+`InfinityDistanceCertificate` proves existence, soundness, and uniqueness of
+finite-distance and unreachability certificates. Selecting every vertex resolves
+every object, including on disconnected graphs.
+`Counting.scaledInfinityAdjacencyPdim_mem_SharpP` and
+`Hardness.scaledInfinityAdjacencyPdim_sharpPComplete` are shared theorems for
+vertex, edge, and mixed expectations. `scaledInfinityAdjacencyPdim_eq_connected`
+connects them to the older definitions, so the existing connected-query hardness
+constructions transfer unchanged. Empty inputs return zero; disconnected inputs
+now receive their actual infinity-aware scaled expectation through these new
+functions. The older zero-on-disconnected functions remain available.
+
 ## Validation
 
 `lake build` checks every module. Main result axioms are inspected with
@@ -265,6 +280,9 @@ audits the machine-based #P membership theorem and its efficiency certificates.
 `lake env lean scripts/check_edge_mixed.lean` audits edge/mixed completeness,
 the fork characterizations, encoder, and recovery certificates, and checks
 exact graph counts and the decoder by kernel computation.
+`lake env lean scripts/check_disconnected.lean` audits all three infinity-aware
+completeness theorems and checks isolated vertices, an edge with an isolated
+vertex, two disjoint edges, empty and singleton inputs, and incorrect certificates.
 `lake env lean scripts/check_hardness.lean` audits the concrete vertex-cover
 reduction, its query construction and decoding time certificates, and the
 isomorphisms connecting its queries to the actual graph oracle. Kernel checks
