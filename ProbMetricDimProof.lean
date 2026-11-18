@@ -119,3 +119,6 @@ import ProbMetricDimProof.Complexity.MatrixCellEncoding
 import ProbMetricDimProof.Complexity.GraphCoverEncoding
 import ProbMetricDimProof.Complexity.PermanentCoverReduction
 import ProbMetricDimProof.Complexity.Completeness
+import ProbMetricDimProof.Complexity.EdgeMixedMembership
+import ProbMetricDimProof.Complexity.ForkGadget
+import ProbMetricDimProof.Complexity.EdgeMixedCompleteness

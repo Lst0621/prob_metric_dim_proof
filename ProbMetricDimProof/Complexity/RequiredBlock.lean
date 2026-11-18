@@ -195,12 +195,12 @@ theorem inv_choose_eq_rising {m M k : Nat} (hk : k < M) :
   rw [← hfacQ, ← hrise]
   field_simp
 
-/-- `M` consecutive values of the required-block functional determine the
-first `M` profile entries. -/
-theorem eq_of_requireLeft_sums_eq (M m₀ : Nat) (a b : Nat → Rat)
-    (h : ∀ j < M,
-      (∑ k ∈ Finset.range M, a k / (Nat.choose (m₀ + j + M - 1) (m₀ + j + k) : Rat)) =
-        ∑ k ∈ Finset.range M, b k / (Nat.choose (m₀ + j + M - 1) (m₀ + j + k) : Rat)) :
+/-- Any `M` distinct required-block sizes determine the first `M` profile entries. -/
+theorem eq_of_requireLeft_sums_eq_points (M : Nat) (point : Fin M → Nat)
+    (hpoint : Function.Injective point) (a b : Nat → Rat)
+    (h : ∀ j : Fin M,
+      (∑ k ∈ Finset.range M, a k / (Nat.choose (point j + M - 1) (point j + k) : Rat)) =
+        ∑ k ∈ Finset.range M, b k / (Nat.choose (point j + M - 1) (point j + k) : Rat)) :
     ∀ k < M, a k = b k := by
   set P : Rat[X] := ∑ k ∈ Finset.range M,
     Polynomial.C ((a k - b k) * ((M - 1 - k)! : Rat)) * risingFromOne k with hP
@@ -215,21 +215,22 @@ theorem eq_of_requireLeft_sums_eq (M m₀ : Nat) (a b : Nat → Rat)
       inv_choose_eq_rising (Finset.mem_range.mp hk)]
     simp only [eval_mul, eval_C]
     ring
-  have hzero : ∀ j : Fin M, P.eval ((fun j : Fin M => ((m₀ + j : Nat) : Rat)) j) = 0 := by
+  have hzero : ∀ j : Fin M, P.eval (point j : Rat) = 0 := by
     intro j
-    have hj := heval (m₀ + j)
-    rw [h j j.isLt, sub_self] at hj
-    have hne : ((m₀ + j : Nat)! : Rat) / ((m₀ + j + M - 1)! : Rat) ≠ 0 := by
+    have hj := heval (point j)
+    rw [h j, sub_self] at hj
+    have hne : ((point j)! : Rat) / ((point j + M - 1)! : Rat) ≠ 0 := by
       apply div_ne_zero <;> exact_mod_cast Nat.factorial_ne_zero _
     exact (mul_eq_zero.mp hj).resolve_left hne
   have hPzero : P = 0 := by
     rcases Nat.eq_zero_or_pos M with hM | hM
     · simp [hP, hM]
     apply eq_zero_of_natDegree_lt_card_of_eval_eq_zero P
-      (f := fun j : Fin M => ((m₀ + j : Nat) : Rat))
+      (f := fun j : Fin M => (point j : Rat))
     · intro i j hij
-      have : m₀ + (i : Nat) = m₀ + j := by simpa using hij
-      exact Fin.ext (by omega)
+      apply hpoint
+      change (point i : Rat) = (point j : Rat) at hij
+      exact_mod_cast hij
     · exact hzero
     · rw [Fintype.card_fin]
       have hle : P.natDegree ≤ M - 1 := by
@@ -247,6 +248,18 @@ theorem eq_of_requireLeft_sums_eq (M m₀ : Nat) (a b : Nat → Rat)
     (by rw [← hP, hPzero]) k hk
   have hf : ((M - 1 - k)! : Rat) ≠ 0 := by exact_mod_cast Nat.factorial_ne_zero _
   exact sub_eq_zero.mp ((mul_eq_zero.mp hc).resolve_right hf)
+
+/-- The original consecutive-query interface is a specialization. -/
+theorem eq_of_requireLeft_sums_eq (M m₀ : Nat) (a b : Nat → Rat)
+    (h : ∀ j < M,
+      (∑ k ∈ Finset.range M, a k / (Nat.choose (m₀ + j + M - 1) (m₀ + j + k) : Rat)) =
+        ∑ k ∈ Finset.range M, b k / (Nat.choose (m₀ + j + M - 1) (m₀ + j + k) : Rat)) :
+    ∀ k < M, a k = b k :=
+  eq_of_requireLeft_sums_eq_points M (fun j => m₀ + j.val)
+    (by
+      intro i j hij
+      change m₀ + i.val = m₀ + j.val at hij
+      exact Fin.ext (Nat.add_left_cancel hij)) a b (fun j => h j j.isLt)
 
 end Determinacy
 

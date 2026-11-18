@@ -187,6 +187,29 @@ output is proved equal to `(n - 1)! * pdimClosedForm` of the actual represented
 graph. The local certificate verifies actual shortest distances, rather than
 assuming the observations match a graph.
 
+`Counting.scaledAdjacencyEdgePdim_mem_SharpP` and
+`Counting.scaledAdjacencyMixedPdim_mem_SharpP` extend membership to the edge
+and mixed expectations, scaled by `(n - 1)!` with `n` the vertex count.
+Rectangular observation tables separate landmarks from objects. Canonical
+edge enumeration and the existing distance-matrix certificate identify every
+object with an actual graph edge or mixed object. The same unique distance
+certificate prevents extra counting multiplicity. Empty/disconnected inputs
+again return zero.
+
+`Complexity.ForkGadget` supplies a shared connected construction for edge and
+mixed hardness. `fork_edge_resolving_iff` and `fork_mixed_resolving_iff` prove
+the full cover-constraint characterizations, including necessity and sufficiency.
+Edge resolution requires one leaf from each pair; mixed resolution requires
+both. The only residual collisions encode source-edge cover constraints.
+`ForkQuery` proves the generated Boolean table is isomorphic to this graph.
+`forkCoverReduction_correct` recovers vertex-cover counts from the actual graph
+oracle. Query construction, rational profile solving, pair-profile inversion,
+and interpolation all have polynomial-time machine certificates.
+`scaledAdjacencyEdgePdim_sharpPComplete` and
+`scaledAdjacencyMixedPdim_sharpPComplete` give #P-completeness under polynomial-time
+Turing reductions. `scaledAdjacencyEdgeMixedPdim_sharpPHard_connected` proves
+hardness with answers constrained only on connected graphs.
+
 `Hardness.coverReduction_correct` now proves that concrete Boolean adjacency
 queries and a natural-valued decoder recover the source vertex-cover count
 from the actual `scaledAdjacencyPdim` oracle. Both `polyTime_coverQueries` and
@@ -207,8 +230,7 @@ under polynomial-time Turing reductions, explicitly quantified over every
 CSLib #P function and input encoding. The function is natural-valued: connected
 graphs return `(n - 1)! * pdim(G)`, while empty and disconnected inputs return
 zero. No parsimonious/single-query hardness, rational-valued #P membership,
-or without-replacement, edge, mixed, PP, or approximation complexity theorem
-is claimed.
+or without-replacement, PP, or approximation complexity theorem is claimed.
 `scaledAdjacencyPdim_sharpPHard_connected` strengthens the hardness result to
 an oracle whose answers are constrained only on connected graphs; arbitrary
 answers on disconnected inputs cannot affect the result.
@@ -240,6 +262,9 @@ observation-table interpretation, query size bounds, and profile decoder, and
 checks the empty, singleton, path-three, and complete-three counts by kernel
 computation. `lake env lean scripts/check_membership.lean`
 audits the machine-based #P membership theorem and its efficiency certificates.
+`lake env lean scripts/check_edge_mixed.lean` audits edge/mixed completeness,
+the fork characterizations, encoder, and recovery certificates, and checks
+exact graph counts and the decoder by kernel computation.
 `lake env lean scripts/check_hardness.lean` audits the concrete vertex-cover
 reduction, its query construction and decoding time certificates, and the
 isomorphisms connecting its queries to the actual graph oracle. Kernel checks

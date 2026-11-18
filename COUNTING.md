@@ -48,6 +48,41 @@ existence and uniqueness theorems ensure exactly one distance certificate is
 accepted for a connected graph. The count then includes only the intended
 subset and factorial witnesses; guessing distances adds no multiplicity.
 
+The same adjacency encoding now has two additional membership theorems:
+
+```lean
+scaledAdjacencyEdgePdim ∈ Cslib.Complexity.SharpP adjacencyEncoding
+scaledAdjacencyMixedPdim ∈ Cslib.Complexity.SharpP adjacencyEncoding
+```
+
+Both functions return `(n - 1)!` times the corresponding expectation on connected
+input and zero on empty/disconnected input. The sampled set still consists of
+vertices. Edge observations are minimum endpoint distances; mixed observations
+contain vertex and edge rows. `RectangularMembership` keeps the vertex count
+separate from the row count. `EdgeEnumeration` proves that every unordered edge
+occurs exactly once, and the certified matrix equivalences identify these rows
+with actual graph objects.
+
+`Hardness.scaledAdjacencyEdgePdim_sharpPComplete` and
+`Hardness.scaledAdjacencyMixedPdim_sharpPComplete` also prove hardness under
+polynomial-time Turing reductions. A connected fork gadget has two pendant
+leaves per landmark coordinate and a pair of critical edges per source edge.
+The full resolving-family theorems prove that these critical edges impose
+exactly the cover constraint. Edge resolution requires each leaf pair to be
+hit; mixed resolution requires every leaf. Required-coupon interpolation
+recovers the free profile in both cases, using distinct required-block sizes.
+For mixed queries, an invertible triangular system undoes the substitution
+`X ↦ 2X + X²` caused by the paired choices. Repeated source edges and the
+existing interpolation then recover the vertex-cover count.
+
+`forkQueryIso` identifies the explicit adjacency input with the abstract graph.
+`forkCoverReduction_correct` proves exact recovery from actual natural oracle
+answers; both query generation and decoding have machine-based polynomial-time
+certificates. `ForkOracleReduction` supplies the strict bit-oracle program,
+and `EdgeMixedCompleteness` composes it with the verified permanent-to-cover
+source reduction. Every query graph is connected. The hardness theorem also
+allows arbitrary oracle answers on disconnected inputs.
+
 `ProbMetricDimProof.Counting.scaledTablePdim_mem_SharpP` states
 
 ```lean
@@ -82,6 +117,7 @@ bash scripts/fetch_dependencies.sh
 lake build
 lake env lean scripts/check_counting.lean
 lake env lean scripts/check_membership.lean
+lake env lean scripts/check_edge_mixed.lean
 lake env lean scripts/check_hardness.lean
 lake env lean scripts/check_completeness.lean
 ```
@@ -165,4 +201,4 @@ and `Quot.sound`.
 
 The formal target is the natural-valued scaled graph function. This work does
 not claim parsimonious/single-query graph hardness or complexity theorems for
-without-replacement, edge, mixed, PP, or approximation variants.
+without-replacement, PP, or approximation variants.

@@ -49,6 +49,9 @@ jobs:
       - name: Audit counting membership axioms
         run: lake env lean scripts/check_membership.lean
 
+      - name: Check edge and mixed counting completeness
+        run: lake env lean scripts/check_edge_mixed.lean
+
       - name: Check vertex-cover reduction and arithmetic decoder
         run: lake env lean scripts/check_hardness.lean
 

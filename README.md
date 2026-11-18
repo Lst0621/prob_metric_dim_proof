@@ -242,6 +242,14 @@ giving #P-completeness in the library's bit-oracle machine model. Connected
 inputs return `(n - 1)! * pdim(G)`; empty and disconnected inputs return zero.
 This direction is not in the manuscript.
 
+`scaledAdjacencyEdgePdim_mem_SharpP` and
+`scaledAdjacencyMixedPdim_mem_SharpP` also prove membership for the factorial-scaled
+edge and mixed expectations. The factorial uses the number of sampled vertices,
+even though the number of objects differs. The corresponding
+`Hardness.scaledAdjacencyEdgePdim_sharpPComplete` and
+`Hardness.scaledAdjacencyMixedPdim_sharpPComplete` prove completeness under
+polynomial-time Turing reductions, already with connected query graphs.
+
 - `Complexity.Integrality`: `(n - 1)! * pdim = ∑_k k! (n - 1 - k)! N_k`, which
   is a natural number.
 - `Complexity.CountingWitness`: the weighted profile sum counts each smaller
@@ -258,6 +266,16 @@ This direction is not in the manuscript.
 - `Complexity.GraphMembership`: actual #P membership for the scaled graph
   problem under adjacency encoding. Exactly one canonical distance certificate
   is accepted on connected input. Disconnected and empty inputs return zero.
+- `Complexity.RectangularMembership` and `Complexity.EdgeMixedMembership`:
+  separate object and landmark counts, enumerate actual unordered edges once,
+  and prove machine-based #P membership for edge and mixed graph pdim.
+- `Complexity.ForkEdgeResolving` and `Complexity.ForkMixedResolving`: exact
+  cover-constraint characterizations of a shared connected fork gadget.
+- `Complexity.ForkRecovery` and `Complexity.ForkCoverReduction`: certified
+  query construction and exact recovery of vertex-cover counts. Mixed recovery
+  first inverts the polynomial substitution `X ↦ 2X + X²`.
+- `Complexity.EdgeMixedCompleteness`: #P-completeness of both factorial-scaled
+  means under strict polynomial-time bit-oracle reductions.
 - `Complexity.PairLumping`: if resolution depends only on which equal-size
   blocks a set meets, pdim is the block-level value scaled by `n / (s |P|)`.
 - `Complexity.RequiredBlock`: the closed form with a block of required
@@ -322,8 +340,10 @@ and that every #P function is computable in polynomial time with this function's
 bit graph as oracle. This is Turing completeness; no parsimonious or single-query
 hardness theorem is claimed. The exact theorem concerns the natural-valued
 factorial-scaled function, rather than placing rational-valued pdim itself in #P.
-Without-replacement, edge, mixed, PP, and approximation complexity results are
-not established by this theorem.
+The edge and mixed functions have the same Turing completeness result.
+Without-replacement complexity, PP, and approximation results remain open here.
+Run `lake env lean scripts/check_edge_mixed.lean` for their axiom audits and
+kernel-checked single-edge, path, triangle, singleton, and disconnected cases.
 Run `lake env lean scripts/check_completeness.lean` for the complete hardness
 chain and source-reduction checks, `lake env lean scripts/check_hardness.lean` for reduction and decoder audits,
 `lake env lean scripts/check_counting.lean` for the shared results, and see
