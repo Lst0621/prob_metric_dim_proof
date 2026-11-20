@@ -37,49 +37,33 @@ def verifyDistances (A : List (List Bool)) (D : List (List Nat)) : Bool :=
             (List.range A.length).all fun w =>
               !(adjacent A u w) || decide (entry D u v ≤ entry D w v + 1))
 
-private theorem zeroCheck_iff (d u v : Nat) :
-    ((d == 0) == (u == v)) = true ↔ (d = 0 ↔ u = v) := by
-  rw [beq_iff_eq, Bool.eq_iff_iff]
+theorem beq_eq_beq_iff (a b c d : Nat) :
+    (a == b) = (c == d) ↔ (a = b ↔ c = d) := by
+  rw [Bool.eq_iff_iff]
   simp only [beq_iff_eq]
+
+theorem all_range_iff_fin (n : Nat) (p : Nat → Bool) :
+    (List.range n).all p = true ↔ ∀ i : Fin n, p i = true := by
+  simp [Fin.forall_iff]
+
+theorem any_range_iff_fin (n : Nat) (p : Nat → Bool) :
+    (List.range n).any p = true ↔ ∃ i : Fin n, p i = true := by
+  simp [Fin.exists_iff]
 
 theorem verifyDistances_iff (A : List (List Bool)) (D : List (List Nat)) :
     verifyDistances A D = true ↔ 0 < A.length ∧
       Graph.VertexDistanceCertificate (adjacencyGraph A)
         (fun u v => entry D u.val v.val) := by
-  simp only [verifyDistances, Bool.and_eq_true, zeroCheck_iff, decide_eq_true_eq,
-    List.all_eq_true, List.mem_range, Bool.or_eq_true, List.any_eq_true, Bool.not_eq_true']
-  simp only [beq_iff_eq]
+  simp only [verifyDistances, Bool.and_eq_true, decide_eq_true_eq,
+    all_range_iff_fin, any_range_iff_fin, Bool.or_eq_true, Bool.not_eq_true',
+    Bool.eq_false_iff, beq_iff_eq, beq_eq_beq_iff, Fin.val_inj, or_iff_not_imp_left, not_not]
+  apply and_congr_right
+  intro _
   constructor
-  · rintro ⟨hpos, h⟩
-    refine ⟨hpos, ?_⟩
-    constructor
-    · intro u v
-      simpa only [Fin.ext_iff] using (h u.val u.isLt v.val v.isLt).1
-    · intro u v huv
-      rcases (h u.val u.isLt v.val v.isLt).2.1 with heq | ⟨w, hw, hadj, hdist⟩
-      · exact (huv (Fin.ext heq)).elim
-      · exact ⟨⟨w, hw⟩, hadj, hdist⟩
-    · intro u w v huw
-      rcases (h u.val u.isLt v.val v.isLt).2.2 w.val w.isLt with hno | hle
-      · change adjacent A u.val w.val = true at huw
-        rw [huw] at hno
-        contradiction
-      · exact hle
-  · rintro ⟨hpos, C⟩
-    refine ⟨hpos, ?_⟩
-    intro u hu v hv
-    refine ⟨?_, ?_, ?_⟩
-    · simpa only [Fin.ext_iff] using C.zero ⟨u, hu⟩ ⟨v, hv⟩
-    · by_cases huv : u = v
-      · exact Or.inl huv
-      · obtain ⟨w, hw, hd⟩ := C.predecessor ⟨u, hu⟩ ⟨v, hv⟩ (by
-          intro heq
-          exact huv (congrArg Fin.val heq))
-        exact Or.inr ⟨w.val, w.isLt, hw, hd⟩
-    · intro w hw
-      by_cases hadj : adjacent A u w = true
-      · exact Or.inr (C.edge_lipschitz ⟨u, hu⟩ ⟨w, hw⟩ ⟨v, hv⟩ hadj)
-      · exact Or.inl (Bool.eq_false_iff.mpr hadj)
+  · intro h
+    exact ⟨fun u v => (h u v).1, fun u v => (h u v).2.1, fun u w v => (h u v).2.2 w⟩
+  · intro C u v
+    exact ⟨C.zero u v, C.predecessor u v, fun w => C.edge_lipschitz u w v⟩
 
 theorem connected_of_verifyDistances {A : List (List Bool)} {D : List (List Nat)}
     (h : verifyDistances A D = true) : (adjacencyGraph A).Connected := by

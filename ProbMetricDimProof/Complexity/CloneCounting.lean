@@ -115,29 +115,9 @@ theorem card_cloneSupport_fiber (I : Finset V) :
 theorem card_cloneFilter (C : Finset V → Prop) [DecidablePred C] :
     ((Finset.univ : Finset (Finset (V × T))).filter fun S => C (cloneSupport S)).card =
       ∑ I : Finset V, if C I then (2 ^ Fintype.card T - 1) ^ I.card else 0 := by
-  rw [Finset.card_eq_sum_card_fiberwise (f := cloneSupport)
-    (t := (Finset.univ : Finset (Finset V)))]
-  · apply Finset.sum_congr rfl
-    intro I _
-    by_cases hC : C I
-    · rw [if_pos hC]
-      have hfilter :
-          (((Finset.univ : Finset (Finset (V × T))).filter fun S => C (cloneSupport S)).filter
-            fun S => cloneSupport S = I) = Finset.univ.filter fun S => cloneSupport S = I := by
-        ext S
-        simp only [Finset.mem_filter, Finset.mem_univ, true_and]
-        constructor
-        · exact And.right
-        · intro hS
-          exact ⟨hS.symm ▸ hC, hS⟩
-      rw [hfilter, ← Fintype.card_subtype]
-      exact card_cloneSupport_fiber I
-    · rw [if_neg hC]
-      apply Finset.card_eq_zero.mpr
-      apply Finset.eq_empty_iff_forall_notMem.mpr
-      intro S hS
-      simp only [Finset.mem_filter, Finset.mem_univ, true_and] at hS
-      exact hC (hS.2 ▸ hS.1)
-  · simp
+  rw [Finset.card_filter, ← Fintype.sum_fiberwise' (cloneSupport (T := T))
+    (fun I => if C I then 1 else 0)]
+  simp only [Finset.sum_const, Finset.card_univ, card_cloneSupport_fiber, smul_ite,
+    nsmul_one, nsmul_zero, Nat.cast_id]
 
 end ProbMetricDimProof.Hardness

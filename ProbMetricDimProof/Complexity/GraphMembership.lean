@@ -165,29 +165,11 @@ theorem graphDistanceTable_count (A : List (List Bool)) :
     (tableCount (graphDistanceTable A) : Rat) =
       ((A.length - 1).factorial : Rat) *
         pdimClosedForm (Fin A.length) (Graph.vertexSystem (adjacencyGraph A)).Resolving := by
-  classical
-  let e : Fin (graphDistanceTable A).length ≃ Fin A.length :=
-    finCongr (length_graphDistanceTable A)
-  have hd : ∀ s x, (Graph.vertexSystem (adjacencyGraph A)).dist (e s) (e x) =
-      (observationSystem (graphDistanceTable A)).dist s x := by
-    intro s x
-    have hs : s.val < A.length := by simpa only [length_graphDistanceTable] using s.isLt
-    have hx : x.val < A.length := by simpa only [length_graphDistanceTable] using x.isLt
-    change (adjacencyGraph A).dist (e s) (e x) = entry (graphDistanceTable A) x.val s.val
-    rw [entry_graphDistanceTable]
-    simp only [graphDistance, dite_eq_left hx, dite_eq_left hs]
-    rw [SimpleGraph.dist_comm]
-    rfl
-  have hres := ResolverSystem.resolving_equiv (observationSystem (graphDistanceTable A))
-    (Graph.vertexSystem (adjacencyGraph A)) e e hd
-  have hp : pdimClosedForm (Fin (graphDistanceTable A).length)
-        (observationSystem (graphDistanceTable A)).Resolving =
-      pdimClosedForm (Fin A.length) (Graph.vertexSystem (adjacencyGraph A)).Resolving := by
-    rw [pdimClosedForm_eq_harmonic_sub_functional, pdimClosedForm_eq_harmonic_sub_functional,
-      resolvingPolynomial_equiv e _ _ hres, Fintype.card_congr e]
-  have h := factorial_mul_pdimClosedForm_observationSystem (graphDistanceTable A)
-  rw [hp, length_graphDistanceTable] at h
-  exact h.symm
+  have bridge := factorial_mul_graph_pdim_of_table (graphDistanceTable A)
+  rw [length_graphDistanceTable] at bridge
+  apply (bridge (adjacencyGraph A) ?_).symm
+  intro s x
+  simp [entry_graphDistanceTable, graphDistance, s.isLt, x.isLt, SimpleGraph.dist_comm]
 
 theorem graphDistanceTable_count_eq {A : List (List Bool)}
     (hconn : (adjacencyGraph A).Connected) :

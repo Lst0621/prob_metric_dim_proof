@@ -1,4 +1,5 @@
 import ProbMetricDimProof.Complexity.GadgetGraph
+import Mathlib.Data.Finset.Interval
 
 /-!
 # From cover-constraint counts to vertex covers
@@ -66,63 +67,24 @@ variable (D : EdgeList α ε)
 theorem card_superset (W : Finset ε) :
     ((Finset.univ : Finset (Finset ε)).filter fun Y => W ⊆ Y).card =
       2 ^ (Fintype.card ε - W.card) := by
-  rw [← Finset.card_compl, ← Finset.card_powerset]
-  apply Finset.card_nbij' (fun Y => Y \ W) (fun Z => Z ∪ W)
-  · intro Y _
-    simp only [Finset.coe_powerset, Set.mem_preimage, Set.mem_powerset_iff, Finset.coe_subset]
-    intro g hg
-    simp only [Finset.mem_sdiff] at hg
-    simpa using hg.2
-  · intro Z _
+  have h : Finset.univ.filter (fun Y : Finset ε => W ⊆ Y) = Finset.Icc W Finset.univ := by
+    ext Y
     simp
-  · intro Y hY
-    simp only [Finset.coe_filter, Finset.mem_univ, true_and, Set.mem_setOf_eq] at hY
-    exact Finset.sdiff_union_of_subset hY
-  · intro Z hZ
-    simp only [Finset.coe_powerset, Set.mem_preimage, Set.mem_powerset_iff,
-      Finset.coe_subset] at hZ
-    show (Z ∪ W) \ W = Z
-    rw [Finset.union_sdiff_right]
-    apply Finset.sdiff_eq_self_of_disjoint
-    rw [Finset.disjoint_left]
-    intro g hgZ hgW
-    simpa [hgW] using hZ hgZ
+  rw [h, Finset.card_Icc_finset (Finset.subset_univ _), Finset.card_univ]
 
 /-- Solutions of the cover constraint, sorted by their vertex part. -/
 theorem card_coverConstraint :
     ((Finset.univ : Finset (Finset (α ⊕ ε))).filter (coverConstraint D)).card =
       ∑ X : Finset α, 2 ^ (Fintype.card ε - (D.uncovered X).card) := by
-  have hpair : ((Finset.univ : Finset (Finset (α ⊕ ε))).filter (coverConstraint D)).card =
-      ((Finset.univ : Finset (Finset α × Finset ε)).filter fun XY =>
-        D.uncovered XY.1 ⊆ XY.2).card := by
-    apply Finset.card_nbij' (fun U => (U.toLeft, U.toRight)) (fun XY => XY.1.disjSum XY.2)
-    · intro U hU
-      simp only [Finset.coe_filter, Finset.mem_univ, true_and, Set.mem_setOf_eq] at hU ⊢
-      intro g hg
-      simp only [EdgeList.uncovered, Finset.mem_filter, Finset.mem_univ, true_and] at hg
-      rcases hU g with h | h | h
-      · simpa using h
-      · exact absurd (by simpa using h) hg.1
-      · exact absurd (by simpa using h) hg.2
-    · intro XY hXY
-      simp only [Finset.coe_filter, Finset.mem_univ, true_and, Set.mem_setOf_eq] at hXY ⊢
-      intro g
-      by_cases hs : D.src g ∈ XY.1
-      · exact Or.inr (Or.inl (by simpa using hs))
-      by_cases hd : D.dst g ∈ XY.1
-      · exact Or.inr (Or.inr (by simpa using hd))
-      have hmem : g ∈ D.uncovered XY.1 := by simp [EdgeList.uncovered, hs, hd]
-      exact Or.inl (by simpa using hXY hmem)
-    · intro U _
-      exact Finset.toLeft_disjSum_toRight
-    · intro XY _
-      simp
-  rw [hpair, Finset.card_filter, Fintype.sum_prod_type]
-  apply Finset.sum_congr rfl
-  intro X _
-  rw [← Finset.card_filter]
-  dsimp only
-  exact card_superset _
+  have hcover (X : Finset α) (Y : Finset ε) :
+      coverConstraint D (X.disjSum Y) ↔ D.uncovered X ⊆ Y := by
+    simp only [coverConstraint, Finset.inr_mem_disjSum, Finset.inl_mem_disjSum,
+      Finset.subset_iff, EdgeList.uncovered, Finset.mem_filter, Finset.mem_univ, true_and]
+    grind
+  rw [Finset.card_filter, ← Finset.sumEquiv.toEquiv.symm.sum_comp
+    (fun U => if coverConstraint D U then 1 else 0), Fintype.sum_prod_type]
+  change (∑ X : Finset α, ∑ Y : Finset ε, if coverConstraint D (X.disjSum Y) then 1 else 0) = _
+  simp_rw [hcover, ← Finset.card_filter, card_superset]
 
 theorem card_coverConstraint_copies (r : Nat) :
     ((Finset.univ : Finset (Finset (α ⊕ (ε × Fin r)))).filter

@@ -161,19 +161,15 @@ theorem vertexCoverCount_eq_of_gadget_pdim_eq (D D' : EdgeList α ε) (m₀ : Na
     have hpos : 0 < m₀ + j + M := by omega
     rw [gadget_pdimClosedForm _ c hpos, gadget_pdimClosedForm _ c' hpos] at hcc
     have hfac : ((2 * (m₀ + j + M) + 1 : Nat) : Rat) / ((2 * (m₀ + j + M) : Nat) : Rat) ≠ 0 := by
-      have h1 : ((2 * (m₀ + j + M) + 1 : Nat) : Rat) ≠ 0 := by positivity
-      have h2 : ((2 * (m₀ + j + M) : Nat) : Rat) ≠ 0 := by
-        exact_mod_cast (show 2 * (m₀ + j + M) ≠ 0 by omega)
-      exact div_ne_zero h1 h2
-    have := mul_left_cancel₀ hfac hcc
-    linarith
-  rw [card_filter_eq_sum_resolvingCount, card_filter_eq_sum_resolvingCount]
+      apply div_ne_zero
+      · positivity
+      · exact_mod_cast (show 2 * (m₀ + j + M) ≠ 0 by omega)
+    exact sub_right_injective (mul_left_cancel₀ hfac hcc)
+  simp only [card_filter_eq_sum_resolvingCount, Finset.sum_range_succ,
+    resolvingCount_top _ (coverConstraint_univ _), Nat.add_right_cancel_iff]
   apply Finset.sum_congr rfl
   intro k hk
-  rcases lt_trichotomy k M with hkM | rfl | hkM
-  · exact_mod_cast hprofile k hkM
-  · rw [resolvingCount_top _ (coverConstraint_univ _), resolvingCount_top _ (coverConstraint_univ _)]
-  · rw [resolvingCount_eq_zero_of_lt _ hkM, resolvingCount_eq_zero_of_lt _ hkM]
+  exact_mod_cast hprofile k (Finset.mem_range.mp hk)
 
 open Classical in
 /-- The recovery theorem with every pair of valid codes allowed, and a single

@@ -26,57 +26,32 @@ def verifyInfinityDistances (A : List (List Bool)) (D : List (List Nat)) : Bool 
       (List.range A.length).all fun w =>
         infinityNeighborCheck (((A.length, entry D u v), entry D w v), adjacent A u w))
 
-private theorem bool_eq_check (a b c d : Nat) :
-    (a == b) = (c == d) ↔ (a = b ↔ c = d) := by
-  rw [Bool.eq_iff_iff]
-  simp only [beq_iff_eq]
-
 theorem verifyInfinityDistances_iff (A : List (List Bool)) (D : List (List Nat)) :
     verifyInfinityDistances A D = true ↔
       Graph.InfinityDistanceCertificate (adjacencyGraph A) (fun u v => entry D u v) := by
-  simp only [verifyInfinityDistances, infinityEntryCheck, infinityNeighborCheck,
-    Bool.and_eq_true, decide_eq_true_eq,
-    List.all_eq_true, List.mem_range, Bool.or_eq_true, List.any_eq_true,
-    Bool.not_eq_true', beq_iff_eq, bool_eq_check, Bool.eq_false_iff, and_assoc]
+  simp only [verifyInfinityDistances, infinityEntryCheck, infinityNeighborCheck, Bool.and_eq_true,
+    decide_eq_true_eq, all_range_iff_fin, any_range_iff_fin, Bool.or_eq_true, Bool.not_eq_true',
+    beq_iff_eq, beq_eq_beq_iff, Bool.eq_false_iff, Fin.val_inj, ← imp_iff_not_or, and_assoc]
   constructor
   · intro h
     constructor
-    · intro u v; simpa using (h u u.isLt v v.isLt).1
     · intro u v
-      simpa only [Fin.ext_iff] using (h u u.isLt v v.isLt).2.1
-    · intro u v hfinite huv
-      rcases (h u u.isLt v v.isLt).2.2.1 with (heq | hinf) | ⟨w, hw, ha, hd⟩
-      · exact (huv (Fin.ext heq)).elim
-      · simp only [Fintype.card_fin] at hfinite
-        omega
-      · exact ⟨⟨w, hw⟩, ha, hd⟩
-    · intro u w v huw
-      have hh := (h u u.isLt v v.isLt).2.2.2 w w.isLt
-      simpa only [Fintype.card_fin] using (hh.resolve_left (fun hn => hn huw)).1
-    · intro u w v huw
-      have hh := (h u u.isLt v v.isLt).2.2.2 w w.isLt
-      exact (hh.resolve_left (fun hn => hn huw)).2
-  · intro C u hu v hv
-    let u' : Fin A.length := ⟨u, hu⟩
-    let v' : Fin A.length := ⟨v, hv⟩
-    refine ⟨by simpa using C.bound u' v', ?_, ?_, ?_⟩
-    · simpa only [u', v', Fin.ext_iff] using C.zero u' v'
-    · by_cases heq : u = v
-      · exact Or.inl (Or.inl heq)
-      · by_cases hinf : entry D u v = A.length
-        · exact Or.inl (Or.inr hinf)
-        · have hfinite : entry D u v < Fintype.card (Fin A.length) := by
-            have := C.bound u' v'
-            simp only [Fintype.card_fin] at *
-            change entry D u v ≤ A.length at this
-            omega
-          obtain ⟨w, ha, hd⟩ := C.predecessor u' v' hfinite (fun h => heq (congrArg Fin.val h))
-          exact Or.inr ⟨w.val, w.isLt, ha, hd⟩
-    · intro w hw
-      by_cases ha : adjacent A u w = true
-      · exact Or.inr ⟨by simpa only [Fintype.card_fin] using C.infinite_neighbors u' ⟨w, hw⟩ v' ha,
-          C.edge_lipschitz u' ⟨w, hw⟩ v' ha⟩
-      · exact Or.inl ha
+      simpa using (h u v).1
+    · exact fun u v => (h u v).2.1
+    · intro u v hfinite hne
+      rw [Fintype.card_fin] at hfinite
+      exact (h u v).2.2.1.resolve_left (not_or.mpr ⟨hne, hfinite.ne⟩)
+    · intro u w v hadj
+      simpa using ((h u v).2.2.2 w hadj).1
+    · exact fun u w v hadj => ((h u v).2.2.2 w hadj).2
+  · intro C u v
+    have hbound : entry D u v ≤ A.length := by simpa using C.bound u v
+    refine ⟨hbound, C.zero u v, ?_, fun w hadj => ⟨?_, C.edge_lipschitz u w v hadj⟩⟩
+    · apply or_iff_not_imp_left.mpr
+      rintro h
+      obtain ⟨hne, hfinite⟩ := not_or.mp h
+      exact C.predecessor u v (by simpa using lt_of_le_of_ne hbound hfinite) hne
+    · simpa using C.infinite_neighbors u w v hadj
 
 noncomputable def infinityGraphDistance (A : List (List Bool)) (u v : Nat) : Nat :=
   if hu : u < A.length then if hv : v < A.length then

@@ -50,7 +50,7 @@ def strideRequiredTable (M base step : Nat) : RatTable :=
 theorem strideRequiredTable_toMatrix (M base step : Nat) :
     (strideRequiredTable M base step).toMatrix = strideRequiredMatrix M base step := by
   ext j k
-  simp [strideRequiredTable, strideRequiredMatrix, RatTable.toMatrix, RatTable.entry]
+  simp [strideRequiredTable, strideRequiredMatrix, requiredMatrixAt, RatTable.toMatrix, RatTable.entry]
 
 def solveStrideRequiredProfile (M base step : Nat) (values : List Rat) : List Rat :=
   (ratSolve ⟨strideRequiredTable M base step, values⟩).solution.getD []

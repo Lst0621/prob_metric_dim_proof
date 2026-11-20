@@ -184,76 +184,36 @@ theorem eq_or_gadget_twins_of_landmarks (sel : Fin m → Bool) (x y : GadgetVert
     (h : ∀ i, (gadgetGraph D c).dist (some (Sum.inl i, sel i)) x =
       (gadgetGraph D c).dist (some (Sum.inl i, sel i)) y) :
     x = y ∨ ∃ g b, x = some (Sum.inr (Sum.inr g), b) ∧ y = some (Sum.inr (Sum.inr g), !b) := by
-  have hcode : ∀ k, (c.code k).Nonempty := fun k =>
-    Finset.card_pos.mp (lt_of_lt_of_le (by norm_num) (c.two_le_card k))
-  have hcode2 : ∀ k (j : Fin m), ∃ i ∈ c.code k, i ≠ j := fun k j =>
-    Finset.exists_mem_ne (lt_of_lt_of_le (by norm_num) (c.two_le_card k)) j
-  -- a landmark vertex against a non-landmark vertex
-  have hland_other : ∀ (j : Fin m) (b : Bool) (q : α ⊕ ε) (b' : Bool),
-      ¬ ∀ i, (gadgetGraph D c).dist (some (Sum.inl i, sel i)) (some (Sum.inl j, b)) =
-        (gadgetGraph D c).dist (some (Sum.inl i, sel i)) (some (Sum.inr q, b')) := by
-    intro j b q b' hall
-    obtain ⟨i, hi, hij⟩ := hcode2 (codeKey (q, b')) j
-    have := hall i
-    rw [landmark_dist_landmark, landmark_dist_other, if_neg hij, if_pos hi] at this
-    omega
-  have hhub_land : ∀ (j : Fin m) (b : Bool),
-      ¬ ∀ i, (gadgetGraph D c).dist (some (Sum.inl i, sel i)) none =
-        (gadgetGraph D c).dist (some (Sum.inl i, sel i)) (some (Sum.inl j, b)) := by
-    intro j b hall
-    have := hall j
-    rw [landmark_dist_hub, landmark_dist_landmark, if_pos rfl] at this
-    split_ifs at this; omega
-  have hhub_other : ∀ (q : α ⊕ ε) (b : Bool),
-      ¬ ∀ i, (gadgetGraph D c).dist (some (Sum.inl i, sel i)) none =
-        (gadgetGraph D c).dist (some (Sum.inl i, sel i)) (some (Sum.inr q, b)) := by
-    intro q b hall
-    obtain ⟨i, hi⟩ := hcode (codeKey (q, b))
-    have := hall i
-    rw [landmark_dist_hub, landmark_dist_other, if_pos hi] at this
-    omega
-  rcases x with _ | ⟨(j | q), b⟩ <;> rcases y with _ | ⟨(j' | q'), b'⟩
-  · exact Or.inl rfl
-  · exact absurd h (hhub_land j' b')
-  · exact absurd h (hhub_other q' b')
-  · exact absurd (fun i => (h i).symm) (hhub_land j b)
-  · -- two landmarks
-    by_cases hjj : j = j'
-    · subst hjj
-      by_cases hbb : b = b'
-      · exact Or.inl (by rw [hbb])
-      · have := h j
-        rw [landmark_dist_landmark, landmark_dist_landmark, if_pos rfl, if_pos rfl] at this
-        cases b <;> cases b' <;> cases hs : sel j <;> simp [hs] at this hbb
-    · have := h j
-      rw [landmark_dist_landmark, landmark_dist_landmark, if_pos rfl, if_neg hjj] at this
-      split_ifs at this; omega
-  · exact absurd h (hland_other j b q' b')
-  · exact absurd (fun i => (h i).symm) (hhub_other q b)
-  · exact absurd (fun i => (h i).symm) (hland_other j' b' q b)
-  · -- two non-landmark vertices: equal codes
-    have hcodes : c.code (codeKey (q, b)) = c.code (codeKey (q', b')) := by
-      ext i
-      have := h i
-      rw [landmark_dist_other, landmark_dist_other] at this
-      by_cases h1 : i ∈ c.code (codeKey (q, b)) <;> by_cases h2 : i ∈ c.code (codeKey (q', b'))
-      · exact iff_of_true h1 h2
-      · rw [if_pos h1, if_neg h2] at this; omega
-      · rw [if_neg h1, if_pos h2] at this; omega
-      · exact iff_of_false h1 h2
-    have hkey := c.injective hcodes
-    rcases q with x | g <;> rcases q' with x' | g'
-    · simp only [codeKey_inl, Sum.inl.injEq, Prod.mk.injEq] at hkey
-      obtain ⟨rfl, rfl⟩ := hkey
+  -- The coordinates at distance other than one encode the vertex's kind and label.
+  let signature : GadgetVertex α ε m → Finset (Fin m)
+    | none => ∅
+    | some (.inl j, _) => {j}
+    | some (.inr q, b) => c.code (codeKey (q, b))
+  have mem_signature (v : GadgetVertex α ε m) (i : Fin m) :
+      i ∈ signature v ↔ (gadgetGraph D c).dist (some (.inl i, sel i)) v ≠ 1 := by
+    rcases v with _ | ⟨(j | q), b⟩
+    · simp [signature, landmark_dist_hub]
+    · simp only [signature, Finset.mem_singleton, landmark_dist_landmark]
+      split_ifs <;> simp_all
+    · simp only [signature, landmark_dist_other]
+      split_ifs <;> simp_all
+  have hs : signature x = signature y := Finset.ext fun i => by
+    rw [mem_signature, mem_signature, h i]
+  have hc := congrArg Finset.card hs
+  rcases x with _ | ⟨(j | q), b⟩ <;> rcases y with _ | ⟨(j' | q'), b'⟩ <;>
+    simp only [signature, Finset.card_empty, Finset.card_singleton] at hs hc
+  -- The empty set, a singleton, and a code of size at least two have distinct sizes.
+  all_goals try grind only [LandmarkCode.two_le_card]
+  · obtain rfl := Finset.singleton_injective hs
+    have hj := h j
+    simp only [landmark_dist_landmark, ite_true, eq_self] at hj
+    cases b <;> cases b' <;> cases hsel : sel j <;> simp_all
+  · have hkey := c.injective hs
+    rcases q with a | g <;> rcases q' with a' | g' <;> simp [codeKey] at hkey
+    · obtain ⟨rfl, rfl⟩ := hkey
       exact Or.inl rfl
-    · simp at hkey
-    · simp at hkey
-    · simp only [codeKey_inr, Sum.inr.injEq] at hkey
-      subst hkey
-      by_cases hbb : b = b'
-      · exact Or.inl (by rw [hbb])
-      · refine Or.inr ⟨g, b, rfl, ?_⟩
-        cases b <;> cases b' <;> first | rfl | exact absurd rfl hbb
+    · subst g'
+      cases b <;> cases b' <;> simp
 
 /-! ### The resolving criterion -/
 

@@ -41,59 +41,25 @@ theorem weighted_cloneFilter (C : Finset V → Prop) [DecidablePred C] (x : Int)
     (∑ S : Finset (V × T), if C (cloneSupport S) then x ^ S.card else 0) =
       ∑ I : Finset V, if C I then
         (∑ U : {U : Finset T // U.Nonempty}, x ^ U.val.card) ^ I.card else 0 := by
-  rw [← (Equiv.sigmaFiberEquiv (cloneSupport (V := V) (T := T))).sum_comp
-    (fun S => if C (cloneSupport S) then x ^ S.card else 0), Fintype.sum_sigma]
+  rw [← Fintype.sum_fiberwise (cloneSupport (T := T))
+    (fun S => if C (cloneSupport S) then x ^ S.card else 0)]
   apply Finset.sum_congr rfl
   intro I _
-  have hh : (fun S : {S : Finset (V × T) // cloneSupport S = I} =>
-      if C (cloneSupport S.val) then x ^ S.val.card else 0) =
-      (fun S : {S : Finset (V × T) // cloneSupport S = I} =>
-        if C I then x ^ S.val.card else 0) := by
-    funext S
-    rw [S.property]
   change (∑ S : {S : Finset (V × T) // cloneSupport S = I},
     if C (cloneSupport S.val) then x ^ S.val.card else 0) = _
-  rw [hh]
-  by_cases h : C I
-  · simp only [h, ite_eq_left]
-    exact weighted_cloneSupport_fiber I x
-  · simp [h]
+  have hs (S : {S : Finset (V × T) // cloneSupport S = I}) : cloneSupport S.val = I := S.property
+  simp_rw [hs]
+  by_cases h : C I <;> simp [h, weighted_cloneSupport_fiber]
 
 theorem nonempty_bool_weight (x : Int) :
     (∑ U : {U : Finset Bool // U.Nonempty}, x ^ U.val.card) = 2 * x + x ^ 2 := by
-  let a : {U : Finset Bool // U.Nonempty} := ⟨{false}, by simp⟩
-  let b : {U : Finset Bool // U.Nonempty} := ⟨{true}, by simp⟩
-  let c : {U : Finset Bool // U.Nonempty} := ⟨{false, true}, by simp⟩
-  have h : (Finset.univ : Finset {U : Finset Bool // U.Nonempty}) = {a, b, c} := by
-    ext U
-    simp only [Finset.mem_univ, Finset.mem_insert, Finset.mem_singleton, true_iff]
-    by_cases hf : false ∈ U.val
-    · by_cases ht : true ∈ U.val
-      · right; right; apply Subtype.ext; ext z; cases z <;> simp_all [c]
-      · left; apply Subtype.ext; ext z; cases z <;> simp_all [a]
-    · right; left; apply Subtype.ext
-      have ht : true ∈ U.val := by
-        obtain ⟨z, hz⟩ := U.property
-        cases z <;> simp_all
-      ext z
-      cases z <;> simp_all [b]
-  change (∑ U ∈ (Finset.univ : Finset {U : Finset Bool // U.Nonempty}), x ^ U.val.card) = _
-  rw [h]
-  have hab : a ≠ b := by
-    intro hh
-    have he := Finset.ext_iff.mp (congrArg Subtype.val hh) false
-    simp [a, b] at he
-  have hac : a ≠ c := by
-    intro hh
-    have he := Finset.ext_iff.mp (congrArg Subtype.val hh) true
-    simp [a, c] at he
-  have hbc : b ≠ c := by
-    intro hh
-    have he := Finset.ext_iff.mp (congrArg Subtype.val hh) false
-    simp [b, c] at he
-  rw [Finset.sum_insert (by simp [hab, hac]), Finset.sum_insert (by simp [hbc]), Finset.sum_singleton]
-  simp [a, b, c]
-  ring
+  rw [← Finset.sum_subtype (Finset.univ.erase (∅ : Finset Bool))
+    (by simp [Finset.nonempty_iff_ne_empty]) (fun U => x ^ U.card)]
+  have hall : (∑ U : Finset Bool, x ^ U.card) = (x + 1) ^ 2 := by
+    simpa using Fintype.sum_pow_mul_eq_add_pow Bool x 1
+  rw [← Finset.sum_erase_add _ _ (Finset.mem_univ ∅)] at hall
+  simp only [Finset.card_empty, pow_zero] at hall
+  linarith
 
 theorem resolvingPolynomial_pairs (C : Finset V → Prop) [DecidablePred C] :
     resolvingPolynomial (V × Bool) (fun S => C (cloneSupport S)) =

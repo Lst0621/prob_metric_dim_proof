@@ -17,38 +17,20 @@ namespace ProbMetricDimProof
 open scoped BigOperators Matrix
 
 def strideRequiredMatrix (M base step : Nat) : Matrix (Fin M) (Fin M) Rat :=
-  fun j k => 1 / (Nat.choose (base + step * j.val + M - 1) (base + step * j.val + k.val) : Rat)
+  requiredMatrixAt fun j => base + step * j.val
 
 theorem strideRequiredMatrix_mulVec (M base step : Nat) (a : Nat → Rat) (j : Fin M) :
     (strideRequiredMatrix M base step *ᵥ (fun k => a k.val)) j =
       ∑ k ∈ Finset.range M, a k /
-        (Nat.choose (base + step * j.val + M - 1) (base + step * j.val + k) : Rat) := by
-  simp only [Matrix.mulVec, dotProduct, strideRequiredMatrix, one_div_mul_eq_div]
-  exact Fin.sum_univ_eq_sum_range (fun k : Nat => a k /
-    (Nat.choose (base + step * j.val + M - 1) (base + step * j.val + k) : Rat)) M
+        (Nat.choose (base + step * j.val + M - 1) (base + step * j.val + k) : Rat) :=
+  requiredMatrixAt_mulVec (fun i : Fin M => base + step * i.val) a j
 
 theorem strideRequiredMatrix_injective (M base step : Nat) (hs : 0 < step) :
     Function.Injective (strideRequiredMatrix M base step).mulVec := by
-  intro a b hab
-  let a' : Nat → Rat := fun k => if h : k < M then a ⟨k, h⟩ else 0
-  let b' : Nat → Rat := fun k => if h : k < M then b ⟨k, h⟩ else 0
-  have ha : (fun k : Fin M => a' k.val) = a := by funext k; simp [a', k.isLt]
-  have hb : (fun k : Fin M => b' k.val) = b := by funext k; simp [b', k.isLt]
-  have hpoint : Function.Injective (fun j : Fin M => base + step * j.val) := by
-    intro i j hij
-    exact Fin.ext (Nat.eq_of_mul_eq_mul_left hs (Nat.add_left_cancel hij))
-  have hvals : ∀ j : Fin M,
-      (∑ k ∈ Finset.range M, a' k /
-        (Nat.choose (base + step * j.val + M - 1) (base + step * j.val + k) : Rat)) =
-      ∑ k ∈ Finset.range M, b' k /
-        (Nat.choose (base + step * j.val + M - 1) (base + step * j.val + k) : Rat) := by
-    intro j
-    rw [← strideRequiredMatrix_mulVec M base step a' j,
-      ← strideRequiredMatrix_mulVec M base step b' j, ha, hb]
-    exact congrFun hab j
-  have hc := eq_of_requireLeft_sums_eq_points M _ hpoint a' b' hvals
-  funext k
-  simpa [a', b', k.isLt] using hc k.val k.isLt
+  apply Matrix.mulVec_injective_of_det_ne_zero
+  apply requiredMatrixAt_det_ne_zero
+  intro i j hij
+  exact Fin.ext (Nat.eq_of_mul_eq_mul_left hs (Nat.add_left_cancel hij))
 
 /-- The reciprocal-binomial matrix for consecutive query sizes. -/
 def requiredBlockMatrix (M m₀ : Nat) : Matrix (Fin M) (Fin M) Rat :=
