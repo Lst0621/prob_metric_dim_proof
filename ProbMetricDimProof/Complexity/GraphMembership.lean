@@ -90,40 +90,43 @@ private theorem read_encodeDistanceTable (n a : Nat) (D : List (List Nat))
     readDistance n (encodeDistanceTable n D) a = entry D (a / n) (a % n) :=
   Cslib.Complexity.countP_unaryBlocks hvalue hfit
 
-/-- A connected graph's actual distances fit into the fixed unary blocks and decode exactly. -/
-theorem decode_encode_graphDistanceTable {A : List (List Bool)}
-    (hconn : (adjacencyGraph A).Connected) :
-    decodeDistanceTable A.length (encodeDistanceTable A.length (graphDistanceTable A)) =
-      graphDistanceTable A := by
-  have hn : 0 < A.length := by
-    have := Fintype.card_pos_iff.mpr hconn.nonempty
-    simpa using this
-  unfold decodeDistanceTable graphDistanceTable
+/-- Encoding and decoding a bounded table preserves its declared square of entries. -/
+theorem decode_encodeDistanceTable (n : Nat) (D : List (List Nat))
+    (hbound : ∀ u < n, ∀ v < n, entry D u v ≤ n) :
+    decodeDistanceTable n (encodeDistanceTable n D) =
+      (List.range n).map (fun u => (List.range n).map fun v => entry D u v) := by
+  unfold decodeDistanceTable
   apply List.map_congr_left
   intro u hu
   apply List.map_congr_left
   intro v hv
   have hu' := List.mem_range.mp hu
   have hv' := List.mem_range.mp hv
-  have hflat : A.length * u + v < A.length * A.length := by
-    have := Nat.mul_le_mul_left A.length (Nat.succ_le_of_lt hu')
+  have hn : 0 < n := by omega
+  have hflat : n * u + v < n * n := by
+    have := Nat.mul_le_mul_left n (Nat.succ_le_of_lt hu')
     nlinarith
-  have hdiv : (A.length * u + v) / A.length = u := by
+  have hdiv : (n * u + v) / n = u := by
     rw [Nat.mul_add_div hn, Nat.div_eq_of_lt hv', Nat.add_zero]
-  have hmod : (A.length * u + v) % A.length = v := by
-    rw [Nat.mul_add_mod, Nat.mod_eq_of_lt hv']
-  have hvalue : entry (graphDistanceTable A)
-      ((A.length * u + v) / A.length) ((A.length * u + v) % A.length) ≤ A.length := by
-    rw [hdiv, hmod, entry_graphDistanceTable]
-    simp only [graphDistance, dite_eq_left hu', dite_eq_left hv']
-    have := Graph.dist_lt_card hconn (⟨u, hu'⟩ : Fin A.length) ⟨v, hv'⟩
-    simpa using this.le
-  have hfit : A.length * (A.length * u + v + 1) ≤ A.length * A.length * A.length := by
-    have := Nat.mul_le_mul_left A.length (Nat.succ_le_of_lt hflat)
+  have hmod : (n * u + v) % n = v := by rw [Nat.mul_add_mod, Nat.mod_eq_of_lt hv']
+  have hfit : n * (n * u + v + 1) ≤ n * n * n := by
+    have := Nat.mul_le_mul_left n (Nat.succ_le_of_lt hflat)
     simpa only [Nat.mul_assoc] using this
-  change readDistance A.length (encodeDistanceTable A.length (graphDistanceTable A))
-    (A.length * u + v) = graphDistance A u v
-  rw [read_encodeDistanceTable _ _ _ hvalue hfit, hdiv, hmod, entry_graphDistanceTable]
+  rw [read_encodeDistanceTable _ _ _ (by simpa only [hdiv, hmod] using hbound u hu' v hv') hfit,
+    hdiv, hmod]
+
+/-- A connected graph's actual distances fit into the fixed unary blocks and decode exactly. -/
+theorem decode_encode_graphDistanceTable {A : List (List Bool)}
+    (hconn : (adjacencyGraph A).Connected) :
+    decodeDistanceTable A.length (encodeDistanceTable A.length (graphDistanceTable A)) =
+      graphDistanceTable A := by
+  have hh := decode_encodeDistanceTable A.length (graphDistanceTable A) (by
+    intro u hu v hv
+    rw [entry_graphDistanceTable]
+    simp only [graphDistance, dite_eq_left hu, dite_eq_left hv]
+    simpa using (Graph.dist_lt_card hconn ⟨u, hu⟩ ⟨v, hv⟩).le)
+  change _ = (List.range A.length).map (fun u => (List.range A.length).map fun v => graphDistance A u v)
+  simpa only [entry_graphDistanceTable] using hh
 
 theorem verify_encoded_graphDistanceTable {A : List (List Bool)}
     (hconn : (adjacencyGraph A).Connected) :
@@ -246,6 +249,12 @@ theorem polyTime_adjacent {α : Type} {enc : α ↪ List Bool}
     ComputableInPolyTime (fun a => adjacent (A a) (u a) (v a)) enc encBool := by
   unfold adjacent adjacencyEncoding at *
   fun_prop
+
+@[fun_prop]
+theorem polyTime_adjacencyOrder {α : Type} {enc : α ↪ List Bool} {A : α → List (List Bool)}
+    (hA : ComputableInPolyTime A enc adjacencyEncoding) :
+    ComputableInPolyTime (fun x => (A x).length) enc encUnary :=
+  (ComputableInPolyTime.length_list (encList encBool)).comp (g := A) hA
 
 @[fun_prop]
 theorem polyTime_verifyDistances :

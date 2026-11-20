@@ -13,10 +13,20 @@ attribute [local instance] Classical.propDecidable
 
 def decodeInfinity (n d : Nat) : ℕ∞ := if d = n then ⊤ else (d : ℕ∞)
 
+theorem decodeInfinity_injective (n : Nat) : Function.Injective (decodeInfinity n) := by
+  intro a b hab
+  by_cases han : a = n <;> by_cases hbn : b = n <;> simp_all [decodeInfinity, eq_comm]
+
 theorem decodeInfinity_eq_iff {n a b : Nat} (_ha : a ≤ n) (_hb : b ≤ n) :
-    decodeInfinity n a = decodeInfinity n b ↔ a = b := by
-  by_cases han : a = n <;> by_cases hbn : b = n <;>
-    simp_all [decodeInfinity, eq_comm]
+    decodeInfinity n a = decodeInfinity n b ↔ a = b := (decodeInfinity_injective n).eq_iff
+
+/-- Injectively recoding observations preserves every resolving set. -/
+theorem resolving_iff_of_injective_observations {V Obj : Type*} [DecidableEq V]
+    (M : ResolverSystem V Obj) (E : ExtendedResolverSystem V Obj) (f : Nat → ℕ∞)
+    (hf : Function.Injective f) (hd : ∀ s x, E.dist s x = f (M.dist s x)) (S : Finset V) :
+    M.Resolving S ↔ E.Resolving S := by
+  simp only [ExtendedResolverSystem.Resolving, ResolverSystem.Resolving,
+    ResolverSystem.Separates, hd, ne_eq, hf.eq_iff]
 
 theorem decodeInfinity_min {n a b : Nat} (ha : a ≤ n) (hb : b ≤ n) :
     decodeInfinity n (min a b) = min (decodeInfinity n a) (decodeInfinity n b) := by
@@ -151,15 +161,9 @@ theorem infinity_mixed_codes_injective (G : SimpleGraph V)
   simpa only [decode_infinityMixedDist] using hh
 
 theorem full_infinity_mixed_resolving (G : SimpleGraph V) :
-    (infinityMixedSystem G).Resolving Finset.univ := by
-  classical
-  intro X Y hXY
-  by_contra hsep
-  apply hXY
-  apply infinity_mixed_codes_injective G
-  intro s
-  by_contra hdist
-  exact hsep ⟨s, Finset.mem_univ s, hdist⟩
+    (infinityMixedSystem G).Resolving Finset.univ :=
+  (resolving_iff_of_injective_observations _ _ _ (decodeInfinity_injective _)
+    (fun s x => (decode_infinityMixedDist G s x).symm) _).mpr (full_extendedMixed_resolving G)
 
 theorem full_infinity_vertex_resolving (G : SimpleGraph V) :
     (infinityVertexSystem G).Resolving Finset.univ := by

@@ -51,28 +51,18 @@ def AnswersConnectedInfinityPdimBits (notion : PdimNotion) (A : Set (List Bool))
 theorem scaledInfinityAdjacencyPdim_sharpPHard_connected (notion : PdimNotion)
     {α : Type} {enc : α ↪ List Bool} {f : α → Nat} (hf : f ∈ SharpP enc) :
     PolyTimeOracleProgram enc encNat (AnswersConnectedInfinityPdimBits notion) (· = f) := by
-  cases notion with
-  | vertex =>
-    obtain ⟨program, hprogram, hcorrect⟩ := scaledAdjacencyPdim_sharpPHard_connected hf
-    refine ⟨program, hprogram, fun A hA => hcorrect A ?_⟩
-    intro G hc i
-    have hh := hA G hc i
-    rw [scaledInfinityAdjacencyPdim_eq_connected .vertex G hc] at hh
-    exact hh
-  | edge =>
-    obtain ⟨program, hprogram, hcorrect⟩ := scaledAdjacencyEdgeMixedPdim_sharpPHard_connected .edge hf
-    refine ⟨program, hprogram, fun A hA => hcorrect A ?_⟩
-    intro G hc i
-    have hh := hA G hc i
-    rw [scaledInfinityAdjacencyPdim_eq_connected .edge G hc] at hh
-    exact hh
-  | mixed =>
-    obtain ⟨program, hprogram, hcorrect⟩ := scaledAdjacencyEdgeMixedPdim_sharpPHard_connected .mixed hf
-    refine ⟨program, hprogram, fun A hA => hcorrect A ?_⟩
-    intro G hc i
-    have hh := hA G hc i
-    rw [scaledInfinityAdjacencyPdim_eq_connected .mixed G hc] at hh
-    exact hh
+  have hlegacy : PolyTimeOracleProgram enc encNat
+      (fun A => ∀ G : List (List Bool), (adjacencyGraph G).Connected → ∀ i,
+        encPair adjacencyEncoding encNat (G, i) ∈ A ↔ (connectedScaledPdim notion G).testBit i)
+      (· = f) := by
+    cases notion with
+    | vertex => exact scaledAdjacencyPdim_sharpPHard_connected hf
+    | edge => exact scaledAdjacencyEdgeMixedPdim_sharpPHard_connected .edge hf
+    | mixed => exact scaledAdjacencyEdgeMixedPdim_sharpPHard_connected .mixed hf
+  obtain ⟨program, hprogram, hcorrect⟩ := hlegacy
+  refine ⟨program, hprogram, fun A hA => hcorrect A ?_⟩
+  intro G hc i
+  simpa only [scaledInfinityAdjacencyPdim_eq_connected notion G hc] using hA G hc i
 
 theorem scaledInfinityAdjacencyPdim_sharpPHard (notion : PdimNotion)
     {α : Type} {enc : α ↪ List Bool} {f : α → Nat} (hf : f ∈ SharpP enc) :

@@ -29,21 +29,15 @@ noncomputable def infinitySystem (notion : PdimNotion) (A : List (List Bool)) :
   | .edge => Graph.infinityEdgeSystem (adjacencyGraph A)
   | .mixed => Graph.infinityMixedSystem (adjacencyGraph A)
 
-noncomputable def extendedObservation (notion : PdimNotion) (A : List (List Bool)) :
-    Fin A.length → InfinityObject notion A → ℕ∞ :=
-  match notion with
-  | .vertex => (adjacencyGraph A).edist
-  | .edge => Graph.extendedEdgeDist (adjacencyGraph A)
-  | .mixed => fun s x => match x with
-      | .vertex v => (adjacencyGraph A).edist s v
-      | .edge e => Graph.extendedEdgeDist (adjacencyGraph A) s e
-
 noncomputable def extendedSystem (notion : PdimNotion) (A : List (List Bool)) :
     ExtendedResolverSystem (Fin A.length) (InfinityObject notion A) :=
   match notion with
   | .vertex => Graph.extendedVertexSystem (adjacencyGraph A)
   | .edge => Graph.extendedEdgeSystem (adjacencyGraph A)
   | .mixed => Graph.extendedMixedSystem (adjacencyGraph A)
+
+noncomputable abbrev extendedObservation (notion : PdimNotion) (A : List (List Bool)) :
+    Fin A.length → InfinityObject notion A → ℕ∞ := (extendedSystem notion A).dist
 
 theorem infinitySystem_resolving_univ (notion : PdimNotion) (A : List (List Bool)) :
     (infinitySystem notion A).Resolving Finset.univ := by
@@ -83,45 +77,24 @@ theorem decode_infinityObservation (notion : PdimNotion) (A : List (List Bool))
     change Graph.decodeInfinity A.length (Graph.infinityEdgeDist (adjacencyGraph A) s x) =
       Graph.extendedEdgeDist (adjacencyGraph A) s x
     simpa only [Fintype.card_fin] using Graph.decode_infinityEdgeDist (adjacencyGraph A) s x
-  | mixed => cases x with
-    | vertex v =>
-      change Graph.decodeInfinity A.length (Graph.infinityDist (adjacencyGraph A) s v) =
-        (adjacencyGraph A).edist s v
-      simpa only [Fintype.card_fin] using Graph.decode_infinityDist (adjacencyGraph A) s v
-    | edge e =>
-      change Graph.decodeInfinity A.length (Graph.infinityEdgeDist (adjacencyGraph A) s e) =
-        Graph.extendedEdgeDist (adjacencyGraph A) s e
-      simpa only [Fintype.card_fin] using Graph.decode_infinityEdgeDist (adjacencyGraph A) s e
+  | mixed =>
+    change Graph.decodeInfinity A.length ((Graph.infinityMixedSystem (adjacencyGraph A)).dist s x) =
+      (Graph.extendedMixedSystem (adjacencyGraph A)).dist s x
+    simpa only [Fintype.card_fin] using Graph.decode_infinityMixedDist (adjacencyGraph A) s x
+
+theorem infinityResolving_iff_extendedSystem (notion : PdimNotion) (A : List (List Bool))
+    (S : Finset (Fin A.length)) :
+    (infinitySystem notion A).Resolving S ↔ (extendedSystem notion A).Resolving S :=
+  Graph.resolving_iff_of_injective_observations _ _ _ (Graph.decodeInfinity_injective _)
+    (fun s x => (decode_infinityObservation notion A s x).symm) S
 
 /-- The sentinel encoding gives exactly the resolving notion with actual infinite distances. -/
 theorem infinityResolving_iff_extended (notion : PdimNotion) (A : List (List Bool))
     (S : Finset (Fin A.length)) :
     (infinitySystem notion A).Resolving S ↔
       ∀ x y : InfinityObject notion A, x ≠ y →
-        ∃ s ∈ S, extendedObservation notion A s x ≠ extendedObservation notion A s y := by
-  constructor
-  · intro h x y hxy
-    obtain ⟨s, hs, hd⟩ := h x y hxy
-    refine ⟨s, hs, fun heq => hd ?_⟩
-    apply (Graph.decodeInfinity_eq_iff (infinityObservation_le notion A s x)
-      (infinityObservation_le notion A s y)).mp
-    simpa only [decode_infinityObservation] using heq
-  · intro h x y hxy
-    obtain ⟨s, hs, hd⟩ := h x y hxy
-    refine ⟨s, hs, fun heq => hd ?_⟩
-    simpa only [decode_infinityObservation] using congrArg (Graph.decodeInfinity A.length) heq
-
-theorem infinityResolving_iff_extendedSystem (notion : PdimNotion) (A : List (List Bool))
-    (S : Finset (Fin A.length)) :
-    (infinitySystem notion A).Resolving S ↔ (extendedSystem notion A).Resolving S := by
-  have hd : ∀ s x, (extendedSystem notion A).dist s x = extendedObservation notion A s x := by
-    intro s x
-    cases notion with
-    | vertex => rfl
-    | edge => rfl
-    | mixed => cases x <;> rfl
-  simp only [ExtendedResolverSystem.Resolving, hd]
-  exact infinityResolving_iff_extended notion A S
+        ∃ s ∈ S, extendedObservation notion A s x ≠ extendedObservation notion A s y :=
+  infinityResolving_iff_extendedSystem notion A S
 
 def infinityRows (notion : PdimNotion) (A : List (List Bool)) (D : List (List Nat)) :
     List (List Nat) :=
@@ -168,14 +141,9 @@ theorem infinityRow_observation (notion : PdimNotion) (A : List (List Bool)) (D 
       infinityDist_eq_of_verify h, infinityDist_eq_of_verify h,
       Graph.infinityDist_comm _ s, Graph.infinityDist_comm _ s]
   | mixed =>
-    let i' : Fin (A.length + (adjacencyEdges A).length) := finCongr (length_mixedObservationRows A D) i
-    change _ = entry (mixedObservationRows A D) i' s
+    obtain ⟨k, rfl⟩ := (finCongr (length_mixedObservationRows A D)).symm.surjective i
+    change _ = entry (mixedObservationRows A D) k s
     rw [entry_mixedObservationRows]
-    generalize hi : i' = k
-    have hieq : i = (finCongr (length_mixedObservationRows A D)).symm k := by
-      apply (finCongr (length_mixedObservationRows A D)).injective
-      simpa only [Equiv.apply_symm_apply] using hi
-    subst i
     refine Fin.addCases (fun v => ?_) (fun e => ?_) k
     · simp [infinityObjectEquiv, finCongr, infinitySystem, Graph.infinityMixedSystem,
         Graph.mixedObjectSumEquiv, ResolverSystem.mixedSystem, edgeMixedMatrix,

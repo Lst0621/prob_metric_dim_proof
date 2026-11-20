@@ -85,6 +85,11 @@ noncomputable def infinityGraphDistance (A : List (List Bool)) (u v : Nat) : Nat
 noncomputable def infinityGraphDistanceTable (A : List (List Bool)) : List (List Nat) :=
   (List.range A.length).map fun u => (List.range A.length).map fun v => infinityGraphDistance A u v
 
+theorem entry_infinityGraphDistanceTable_nat (A : List (List Bool)) (u v : Nat) :
+    entry (infinityGraphDistanceTable A) u v = infinityGraphDistance A u v := by
+  by_cases hu : u < A.length <;> by_cases hv : v < A.length <;>
+    simp [entry, infinityGraphDistanceTable, infinityGraphDistance, List.getD, hu, hv]
+
 theorem entry_infinityGraphDistanceTable (A : List (List Bool)) (u v : Fin A.length) :
     entry (infinityGraphDistanceTable A) u v = Graph.infinityDist (adjacencyGraph A) u v := by
   simp [entry, infinityGraphDistanceTable, infinityGraphDistance, List.getD, u.isLt, v.isLt]
@@ -123,46 +128,14 @@ theorem verifyInfinityDistanceWord_unique {A : List (List Bool)} {word word' : L
 theorem decode_encode_infinityGraphDistanceTable (A : List (List Bool)) :
     decodeDistanceTable A.length (encodeDistanceTable A.length (infinityGraphDistanceTable A)) =
       infinityGraphDistanceTable A := by
-  by_cases hn : A.length = 0
-  · simp [decodeDistanceTable, infinityGraphDistanceTable, hn]
-  have hn' : 0 < A.length := by omega
-  unfold decodeDistanceTable infinityGraphDistanceTable
-  apply List.map_congr_left
-  intro u hu
-  apply List.map_congr_left
-  intro v hv
-  have hu' := List.mem_range.mp hu
-  have hv' := List.mem_range.mp hv
-  have hdiv : (A.length * u + v) / A.length = u := by
-    rw [Nat.mul_add_div hn', Nat.div_eq_of_lt hv', Nat.add_zero]
-  have hmod : (A.length * u + v) % A.length = v := by
-    rw [Nat.mul_add_mod, Nat.mod_eq_of_lt hv']
-  have hflat : A.length * u + v < A.length * A.length := by
-    have := Nat.mul_le_mul_left A.length (Nat.succ_le_of_lt hu')
-    nlinarith
-  have hvalue : entry (infinityGraphDistanceTable A)
-      ((A.length * u + v) / A.length) ((A.length * u + v) % A.length) ≤ A.length := by
-    rw [hdiv, hmod]
-    change entry (infinityGraphDistanceTable A) (⟨u, hu'⟩ : Fin A.length)
-      (⟨v, hv'⟩ : Fin A.length) ≤ A.length
-    calc
-      _ = Graph.infinityDist (adjacencyGraph A) ⟨u, hu'⟩ ⟨v, hv'⟩ :=
-        entry_infinityGraphDistanceTable A ⟨u, hu'⟩ ⟨v, hv'⟩
-      _ ≤ A.length := by simpa only [Fintype.card_fin] using
-        Graph.infinityDist_le (adjacencyGraph A) ⟨u, hu'⟩ ⟨v, hv'⟩
-  have hfit : A.length * (A.length * u + v + 1) ≤ A.length * A.length * A.length := by
-    have := Nat.mul_le_mul_left A.length (Nat.succ_le_of_lt hflat)
-    simpa only [Nat.mul_assoc] using this
-  change readDistance A.length (encodeDistanceTable A.length (infinityGraphDistanceTable A))
-    (A.length * u + v) = infinityGraphDistance A u v
-  have hh : readDistance A.length (encodeDistanceTable A.length (infinityGraphDistanceTable A))
-      (A.length * u + v) = entry (infinityGraphDistanceTable A)
-        ((A.length * u + v) / A.length) ((A.length * u + v) % A.length) :=
-    Cslib.Complexity.countP_unaryBlocks hvalue hfit
-  change readDistance A.length (encodeDistanceTable A.length (infinityGraphDistanceTable A))
-    (A.length * u + v) = _ at hh
-  rw [hh, hdiv, hmod]
-  simpa [infinityGraphDistance, hu', hv'] using entry_infinityGraphDistanceTable A ⟨u, hu'⟩ ⟨v, hv'⟩
+  have hh := decode_encodeDistanceTable A.length (infinityGraphDistanceTable A) (by
+    intro u hu v hv
+    rw [entry_infinityGraphDistanceTable_nat]
+    simp only [infinityGraphDistance, dite_eq_left hu, dite_eq_left hv]
+    simpa only [Fintype.card_fin] using Graph.infinityDist_le (adjacencyGraph A) ⟨u, hu⟩ ⟨v, hv⟩)
+  change _ = (List.range A.length).map
+    (fun u => (List.range A.length).map fun v => infinityGraphDistance A u v)
+  simpa only [entry_infinityGraphDistanceTable_nat] using hh
 
 theorem verify_encoded_infinityGraphDistanceTable (A : List (List Bool)) :
     verifyInfinityDistanceWord A (encodeDistanceTable A.length (infinityGraphDistanceTable A)) = true := by
@@ -181,48 +154,11 @@ theorem verify_encoded_infinityGraphDistanceTable (A : List (List Bool)) :
   unfold infinityNeighborCheck
   fun_prop
 
-set_option maxHeartbeats 1000000 in
 @[fun_prop] theorem polyTime_verifyInfinityDistances :
     ComputableInPolyTime (fun p : List (List Bool) × List (List Nat) => verifyInfinityDistances p.1 p.2)
       (encPair adjacencyEncoding tableEncoding) encBool := by
   unfold verifyInfinityDistances
-  apply ComputableInPolyTime.allWithInput (encA := encUnary) (by fun_prop)
-  apply ComputableInPolyTime.allWithInput (encA := encUnary) (by fun_prop)
-  apply ComputableInPolyTime.bool_and'
-  · apply polyTime_infinityEntryCheck.comp
-      (g := fun p : ((List (List Bool) × List (List Nat)) × Nat) × Nat =>
-        (((p.1.1.1.length, p.1.2), p.2), entry p.1.1.2 p.1.2 p.2))
-    fun_prop
-  · apply ComputableInPolyTime.bool_and'
-    · fun_prop (config := { maxSteps := 2048 })
-    · apply ComputableInPolyTime.allWithInput (encA := encUnary) (by fun_prop)
-      apply polyTime_infinityNeighborCheck.comp
-        (g := fun p : (((List (List Bool) × List (List Nat)) × Nat) × Nat) × Nat =>
-          (((p.1.1.1.1.length, entry p.1.1.1.2 p.1.1.2 p.1.2),
-            entry p.1.1.1.2 p.2 p.1.2), adjacent p.1.1.1.1 p.1.1.2 p.2))
-      let encN := encPair (encPair (encPair (encPair adjacencyEncoding tableEncoding)
-        encUnary) encUnary) encUnary
-      have hz : ComputableInPolyTime
-          (id : ((((List (List Bool) × List (List Nat)) × Nat) × Nat) × Nat) → _)
-          encN encN := by fun_prop
-      have hgraph := hz.fst'.fst'.fst'.fst'
-      have htable := hz.fst'.fst'.fst'.snd'
-      have hu := hz.fst'.fst'.snd'
-      have hv := hz.fst'.snd'
-      have hwidx := hz.snd'
-      have hn := (ComputableInPolyTime.length_list (encList encBool)).comp
-        (g := fun p : (((List (List Bool) × List (List Nat)) × Nat) × Nat) × Nat => p.1.1.1.1)
-        hgraph
-      have hd := polyTime_tableEntry
-        (D := fun p : (((List (List Bool) × List (List Nat)) × Nat) × Nat) × Nat => p.1.1.1.2)
-        (u := fun p => p.1.1.2) (v := fun p => p.1.2) htable hu hv
-      have hw := polyTime_tableEntry
-        (D := fun p : (((List (List Bool) × List (List Nat)) × Nat) × Nat) × Nat => p.1.1.1.2)
-        (u := fun p => p.2) (v := fun p => p.1.2) htable hwidx hv
-      have ha := polyTime_adjacent
-        (A := fun p : (((List (List Bool) × List (List Nat)) × Nat) × Nat) × Nat => p.1.1.1.1)
-        (u := fun p => p.1.1.2) (v := fun p => p.2) hgraph hu hwidx
-      exact ((hn.prod hd).prod hw).prod ha
+  fun_prop (config := { maxSteps := 2048 })
 
 @[fun_prop] theorem polyTime_verifyInfinityDistanceWord :
     ComputableInPolyTime (fun p : List (List Bool) × List Bool => verifyInfinityDistanceWord p.1 p.2)
