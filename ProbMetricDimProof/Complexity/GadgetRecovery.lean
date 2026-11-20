@@ -35,8 +35,22 @@ def recoverCoverConstraint (M m₀ : Nat) (values : List Nat) : Rat :=
   1 + rationalSum (solveRequiredProfile M m₀
     ((List.range M).map fun j => normalizeGadgetAnswer (m₀ + j + M) (values.getD j 0)))
 
-variable {α ε : Type*} [Fintype α] [DecidableEq α] [Fintype ε] [DecidableEq ε]
 attribute [local instance] Classical.propDecidable
+
+theorem one_add_coverProfile {α ε : Type*} [Fintype α] [Fintype ε] (D : EdgeList α ε) :
+    1 + rationalSum (List.ofFn (fun k : Fin (Fintype.card (α ⊕ ε)) =>
+      (resolvingCount (α ⊕ ε) (coverConstraint D) k.val : Rat))) = (coverConstraintCount D : Rat) := by
+  rw [rationalSum_eq_sum, List.sum_ofFn,
+    Fin.sum_univ_eq_sum_range (fun k : Nat =>
+      (resolvingCount (α ⊕ ε) (coverConstraint D) k : Rat)) (Fintype.card (α ⊕ ε))]
+  have hc := card_filter_eq_sum_resolvingCount (coverConstraint D)
+  rw [Finset.sum_range_succ, resolvingCount_top _ (coverConstraint_univ D)] at hc
+  dsimp [coverConstraintCount]
+  exact_mod_cast (show 1 + ∑ k ∈ Finset.range (Fintype.card (α ⊕ ε)),
+      resolvingCount (α ⊕ ε) (coverConstraint D) k =
+        ((Finset.univ : Finset (Finset (α ⊕ ε))).filter (coverConstraint D)).card by omega)
+
+variable {α ε : Type*} [Fintype α] [DecidableEq α] [Fintype ε] [DecidableEq ε]
 
 theorem normalizeGadgetAnswer_eq (D : EdgeList α ε) {m : Nat}
     (c : LandmarkCode α ε m) (hpos : 0 < m + Fintype.card (α ⊕ ε)) (q : Nat)
@@ -82,15 +96,9 @@ theorem recoverCoverConstraint_eq (D : EdgeList α ε) (m₀ : Nat)
     simpa only [M, a] using
       normalizeGadgetAnswer_eq D c (by dsimp [M] at hjM ⊢; omega) (q j) hc
   change 1 + rationalSum (solveRequiredProfile M m₀ _) = _
-  rw [hvalues, solveRequiredProfile_eq, rationalSum_eq_sum, List.sum_ofFn,
-    Fin.sum_univ_eq_sum_range]
-  have hcount := card_filter_eq_sum_resolvingCount (coverConstraint D)
-  rw [Finset.sum_range_succ, resolvingCount_top _ (coverConstraint_univ D)] at hcount
-  simp only [coverConstraintCount]
-  dsimp [a, M]
-  exact_mod_cast (show 1 + ∑ k ∈ Finset.range (Fintype.card (α ⊕ ε)),
-      resolvingCount (α ⊕ ε) (coverConstraint D) k =
-        ((Finset.univ : Finset (Finset (α ⊕ ε))).filter (coverConstraint D)).card by omega)
+  rw [hvalues, solveRequiredProfile_eq]
+  dsimp only [a, M]
+  convert one_add_coverProfile D using 1 <;> congr!
 
 /-- Recover the vertex-cover count from a rectangular list of scaled oracle answers. -/
 def recoverVertexCover (v e : Nat) (answers : List (List Nat)) : Rat :=
@@ -110,21 +118,13 @@ theorem recoverVertexCover_eq (D : EdgeList α ε)
             (q r j : Rat)) :
     recoverVertexCover (Fintype.card α) (Fintype.card ε)
         (List.ofFn fun r => List.ofFn (q r)) = (D.vertexCoverCount : Rat) := by
-  rw [recoverVertexCover]
-  have hvalues : (List.range (Fintype.card ε + 1)).map (fun r =>
-      recoverCoverConstraint (Fintype.card α + Fintype.card ε * (r + 1))
-        (landmarkBase (Fintype.card α) (Fintype.card ε))
-        ((List.ofFn fun r => List.ofFn (q r)).getD r [])) =
-      List.ofFn (fun r : Fin (Fintype.card ε + 1) =>
-        (coverConstraintCount (D.copies (r.val + 1)) : Rat)) := by
-    rw [map_range_eq_ofFn]
-    congr 1
-    funext r
-    rw [List.getD_ofFn]
-    have hc := recoverCoverConstraint_eq (D.copies (r.val + 1))
-      (landmarkBase (Fintype.card α) (Fintype.card ε)) (q r) (h r)
-    simpa only [Fintype.card_sum, Fintype.card_prod, Fintype.card_fin] using hc
-  rw [hvalues, recoverTopCoefficient_coverConstraint]
+  unfold recoverVertexCover
+  apply recoverTopCoefficient_eq_of_coverRows D rfl
+  intro r
+  rw [List.getD_ofFn]
+  have hc := recoverCoverConstraint_eq (D.copies (r.val + 1))
+    (landmarkBase (Fintype.card α) (Fintype.card ε)) (q r) (h r)
+  simpa only [Fintype.card_sum, Fintype.card_prod, Fintype.card_fin] using hc
 
 @[fun_prop]
 theorem polyTime_harmonicAlgorithm :

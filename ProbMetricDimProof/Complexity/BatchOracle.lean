@@ -212,22 +212,46 @@ theorem decodeBatch_correct (p : Polynomial Nat) (dummy : β) (g : β → Nat)
         (by simpa only [List.getD_eq_getElem _ _ hrqs] using hjqs)
       simpa only [List.getD_eq_getElem _ _ hrqs, List.getD_eq_getElem _ _ hjqs] using h
 
+/-- Run a batch of queries and decode its answers. Correctness only requires answers for
+the entries actually generated, while the time bound holds against every oracle. -/
+theorem batchReduction_polyTimeOracleProgram {α δ : Type}
+    {input : α ↪ List Bool} {output : δ ↪ List Bool}
+    {queries : α → List (List β)} {decode : α → List (List Nat) → δ} {f : α → δ}
+    {Admissible : Set (List Bool) → Prop}
+    (p : Polynomial Nat) (dummy : β) (g : β → Nat)
+    (hg : ∀ b, g b ≤ 2 ^ p.eval (enc b).length)
+    (hqueries : ComputableInPolyTime queries input (batchEncoding enc))
+    (hdecode : ComputableInPolyTime (fun x : α × List (List Nat) => decode x.1 x.2)
+      (encPair input (encList (encList encNat))) output)
+    (hcorrect : ∀ a, decode a ((queries a).map (List.map g)) = f a)
+    (hbits : ∀ A, Admissible A → ∀ a, AnswersBatchBits enc dummy g (queries a) A) :
+    PolyTimeOracleProgram input output Admissible (· = f) := by
+  classical
+  let program := readBitsProgram (batchRequest enc p dummy) (batchBitCount enc p dummy)
+  let answers := fun qs => decodeBatch enc p dummy qs <$> program qs
+  have hread := isOraclePPTOn_readBitsProgram (polyTime_batchRequest enc p dummy)
+    (polyTime_batchBitCount enc p dummy)
+  have hanswers : IsOraclePPTOn (batchEncoding enc) (encList (encList encNat))
+      (fun qs => OracleComp.interpret ProbOracleComp.query (answers qs)) := by
+    simpa only [answers, OracleComp.interpret_map] using hread.map_with' (polyTime_decodeBatch enc p dummy)
+  refine ⟨fun a => decode a <$> answers (queries a), ?_, ?_⟩
+  · simpa only [OracleComp.interpret_map] using (hanswers.preprocess' hqueries).map_with' hdecode
+  · intro A hA
+    funext a
+    simp only [answers, OracleComp.interpret_map]
+    change decode a (decodeBatch enc p dummy (queries a)
+      (OracleComp.interpret (m := Id) (languageOracle A) (program (queries a)))) = f a
+    rw [interpret_readBitsProgram, decodeBatch_correct enc p dummy g hg _ A (hbits A hA a)]
+    exact hcorrect a
+
 /-- One fixed strict polynomial-time program evaluates every query in the batch. -/
 theorem batch_polyTimeOracleProgram (p : Polynomial Nat) (dummy : β) (g : β → Nat)
     (hg : ∀ b, g b ≤ 2 ^ p.eval (enc b).length) :
     PolyTimeOracleProgram (batchEncoding enc) (encList (encList encNat))
-      (AnswersBits enc g) (· = fun qs => qs.map (List.map g)) := by
-  classical
-  let program := readBitsProgram (batchRequest enc p dummy) (batchBitCount enc p dummy)
-  have hread := isOraclePPTOn_readBitsProgram (polyTime_batchRequest enc p dummy)
-    (polyTime_batchBitCount enc p dummy)
-  refine ⟨fun qs => decodeBatch enc p dummy qs <$> program qs, ?_, ?_⟩
-  · simpa only [OracleComp.interpret_map] using
-      hread.map_with' (polyTime_decodeBatch enc p dummy)
-  · intro A hA
-    funext qs
-    rw [OracleComp.interpret_map, interpret_readBitsProgram]
-    exact decodeBatch_correct enc p dummy g hg qs A (fun r _ j _ i => hA _ i)
+      (AnswersBits enc g) (· = fun qs => qs.map (List.map g)) :=
+  batchReduction_polyTimeOracleProgram enc (queries := id) (decode := fun _ values => values)
+    p dummy g hg ComputableInPolyTime.id' (ComputableInPolyTime.snd _ _)
+    (fun _ => rfl) (fun _ hA _ _ _ _ _ i => hA _ i)
 
 /-- Batches of any #P function are computable relative to that function's bit graph. -/
 theorem batch_computableInPolyTimeWithOracle (dummy : β) (g : β → Nat)

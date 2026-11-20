@@ -15,30 +15,30 @@ namespace ProbMetricDimProof.Hardness
 open Cslib.Complexity Turing.MultiTapeTM
 open ProbMetricDimProof.Counting
 
-/-- Every #P function is computable in polynomial time with the scaled graph-pdim bit oracle. -/
-theorem scaledAdjacencyPdim_sharpPHard {α : Type} {enc : α ↪ List Bool} {f : α → Nat}
-    (hf : f ∈ SharpP enc) :
-    ComputableInPolyTimeWithOracle (bitGraph adjacencyEncoding scaledAdjacencyPdim) f enc encNat := by
+/-- Compose the permanent-to-cover reduction with a certified cover oracle program. -/
+theorem sharpPHard_of_coverCountOracleProgram {α : Type} {enc : α ↪ List Bool} {f : α → Nat}
+    {Admissible : Set (List Bool) → Prop} (hf : f ∈ SharpP enc)
+    (h : PolyTimeOracleProgram CoverInput.enc encNat Admissible (· = coverCount)) :
+    PolyTimeOracleProgram enc encNat Admissible (· = f) := by
   obtain ⟨r, post, hr, hpost, heq⟩ := coverCount_sharpPMetricHard enc f hf
-  have hcover := coverCount_computableInPolyTimeWithOracle.preprocess hr
-  have hresult := hcover.map_with (g := fun a value => post (a, value)) hpost
-  have hf_eq : (fun a => post (a, coverCount (r a))) = f :=
-    funext fun a => (heq a).symm
-  simpa only [hf_eq] using hresult
-
-/-- Hardness already holds with an oracle specified only on connected graph inputs. -/
-theorem scaledAdjacencyPdim_sharpPHard_connected {α : Type} {enc : α ↪ List Bool} {f : α → Nat}
-    (hf : f ∈ SharpP enc) :
-    PolyTimeOracleProgram enc encNat AnswersConnectedPdimBits (· = f) := by
-  obtain ⟨r, post, hr, hpost, heq⟩ := coverCount_sharpPMetricHard enc f hf
-  obtain ⟨program, hprogram, hcorrect⟩ := coverCount_connected_polyTimeOracleProgram
-  have hqueries := hprogram.preprocess' hr
+  obtain ⟨program, hprogram, hcorrect⟩ := h
   refine ⟨fun a => (fun value => post (a, value)) <$> program (r a), ?_, ?_⟩
-  · simpa only [Cslib.OracleComp.interpret_map] using hqueries.map_with' hpost
+  · simpa only [Cslib.OracleComp.interpret_map] using (hprogram.preprocess' hr).map_with' hpost
   · intro A hA
     funext a
     rw [Cslib.OracleComp.interpret_map, congrFun (hcorrect A hA) (r a)]
     exact (heq a).symm
+
+/-- Hardness already holds with an oracle specified only on connected graph inputs. -/
+theorem scaledAdjacencyPdim_sharpPHard_connected {α : Type} {enc : α ↪ List Bool} {f : α → Nat}
+    (hf : f ∈ SharpP enc) :
+    PolyTimeOracleProgram enc encNat AnswersConnectedPdimBits (· = f) :=
+  sharpPHard_of_coverCountOracleProgram hf coverCount_connected_polyTimeOracleProgram
+
+theorem scaledAdjacencyPdim_sharpPHard {α : Type} {enc : α ↪ List Bool} {f : α → Nat}
+    (hf : f ∈ SharpP enc) :
+    ComputableInPolyTimeWithOracle (bitGraph adjacencyEncoding scaledAdjacencyPdim) f enc encNat :=
+  computableInPolyTimeWithGraphOracle (scaledAdjacencyPdim_sharpPHard_connected hf)
 
 /-- #P membership together with hardness under CSLib's polynomial-time bit-oracle reductions. -/
 theorem scaledAdjacencyPdim_sharpPComplete :

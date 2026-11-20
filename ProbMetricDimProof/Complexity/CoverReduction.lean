@@ -66,17 +66,27 @@ def coverQueryParameters (s : CoverInput) (r j : Nat) : GadgetParameters where
   src := (List.range s.e).map fun g => s.src.getD g 0
   dst := (List.range s.e).map fun g => s.dst.getD g 0
 
-/-- Nonadaptive graph queries, grouped by edge multiplicity. -/
-def coverQueries (s : CoverInput) : List (List (List (List Bool))) :=
+/-- Generate one row of queries for each source-edge multiplicity. -/
+def coverQueryBatch (size : CoverInput → Nat → Nat)
+    (query : CoverInput → Nat → Nat → List (List Bool)) (s : CoverInput) :
+    List (List (List (List Bool))) :=
   if validCoverInput s then
     (List.range (s.e + 1)).map fun r =>
-      (List.range (s.v + s.e * (r + 1))).map fun j =>
-        gadgetAdjacencyTable (coverQueryParameters s (r + 1) j)
+      (List.range (size s (r + 1))).map fun j => query s (r + 1) j
   else []
 
-/-- Natural-valued postprocessing of binary oracle answers. -/
+/-- Decode binary oracle answers to a natural count, returning zero for invalid source inputs. -/
+def decodeCoverBatch (recover : Nat → Nat → List (List Nat) → Rat)
+    (s : CoverInput) (answers : List (List Nat)) : Nat :=
+  if validCoverInput s then (recover s.v s.e answers).num.toNat else 0
+
+/-- Nonadaptive graph queries, grouped by edge multiplicity. -/
+def coverQueries (s : CoverInput) : List (List (List (List Bool))) :=
+  coverQueryBatch (fun t r => t.v + t.e * r)
+    (fun t r j => gadgetAdjacencyTable (coverQueryParameters t r j)) s
+
 def coverDecode (s : CoverInput) (answers : List (List Nat)) : Nat :=
-  if validCoverInput s then (recoverVertexCover s.v s.e answers).num.toNat else 0
+  decodeCoverBatch recoverVertexCover s answers
 
 theorem coverQueryParameters_eq (s : CoverInput) (h : validCoverInput s = true)
     (r j : Nat) :
@@ -89,10 +99,10 @@ theorem coverReduction_correct (s : CoverInput) :
   by_cases h : validCoverInput s = true
   · have hans : (coverQueries s).map (List.map scaledAdjacencyPdim) =
         gadgetAnswers (edgeListOfInput s h) := by
-      simp [coverQueries, h, gadgetAnswers, List.map_map, Function.comp_def,
+      simp [coverQueries, coverQueryBatch, h, gadgetAnswers, List.map_map, Function.comp_def,
         coverQueryParameters_eq s h]
-    simp [coverDecode, h, hans, recoverVertexCover_gadgetAnswers, coverCount]
-  · simp [coverDecode, coverCount, h]
+    simp [coverDecode, decodeCoverBatch, h, hans, recoverVertexCover_gadgetAnswers, coverCount]
+  · simp [coverDecode, decodeCoverBatch, coverCount, h]
 
 @[fun_prop]
 theorem polyTime_validCoverInput :
@@ -118,29 +128,62 @@ theorem polyTime_coverQueryParameters' {X : Type} {enc : X ↪ List Bool}
   polyTime_coverQueryParameters.comp (g := fun x => (s x, (r x, j x)))
     (hs.prod (hr.prod hj))
 
-/-- Uniform polynomial-time construction of every query, including the dense output tables. -/
-theorem polyTime_coverQueries :
-    ComputableInPolyTime coverQueries CoverInput.enc
+theorem polyTime_coverQueryBatch {size : CoverInput → Nat → Nat}
+    {query : CoverInput → Nat → Nat → List (List Bool)}
+    (hsize : ComputableInPolyTime (fun p : CoverInput × Nat => size p.1 p.2)
+      (encPair CoverInput.enc encUnary) encUnary)
+    (hquery : ComputableInPolyTime (fun p : CoverInput × (Nat × Nat) => query p.1 p.2.1 p.2.2)
+      (encPair CoverInput.enc (encPair encUnary encUnary)) adjacencyEncoding) :
+    ComputableInPolyTime (coverQueryBatch size query) CoverInput.enc
       (encList (encList adjacencyEncoding)) := by
-  unfold coverQueries
+  unfold coverQueryBatch
   apply polyTime_validCoverInput.ite
   · apply ComputableInPolyTime.mapWithInput (encA := encUnary) (by fun_prop)
-    apply ComputableInPolyTime.mapWithInput (encA := encUnary) (by fun_prop)
-    apply polyTime_gadgetAdjacencyTable.comp
-    fun_prop
+    apply ComputableInPolyTime.mapWithInput (encA := encUnary)
+    · apply ComputableInPolyTime.unary_range'
+      exact hsize.comp (g := fun p : CoverInput × Nat => (p.1, p.2 + 1)) (by fun_prop)
+    · exact hquery.comp (g := fun p : (CoverInput × Nat) × Nat => (p.1.1, (p.1.2 + 1, p.2)))
+        (by fun_prop)
   · exact ComputableInPolyTime.const []
+
+theorem polyTime_decodeCoverBatch {recover : Nat → Nat → List (List Nat) → Rat}
+    (h : ComputableInPolyTime (fun p : (Nat × Nat) × List (List Nat) => recover p.1.1 p.1.2 p.2)
+      (encPair (encPair encUnary encUnary) (encList (encList encNat))) encRat) :
+    ComputableInPolyTime (fun p : CoverInput × List (List Nat) => decodeCoverBatch recover p.1 p.2)
+      (encPair CoverInput.enc (encList (encList encNat))) encNat := by
+  unfold decodeCoverBatch
+  have hrec : ComputableInPolyTime (fun p : CoverInput × List (List Nat) => recover p.1.v p.1.e p.2)
+      (encPair CoverInput.enc (encList (encList encNat))) encRat :=
+    h.comp (g := fun p : CoverInput × List (List Nat) => ((p.1.v, p.1.e), p.2)) (by fun_prop)
+  exact (polyTime_validCoverInput.comp (ComputableInPolyTime.fst _ _)).ite
+    (ComputableInPolyTime.intBin_toNat.comp (ComputableInPolyTime.rat_num.comp hrec))
+    (ComputableInPolyTime.const 0)
+
+theorem coverQueryBatch_connected {size : CoverInput → Nat → Nat}
+    {query : CoverInput → Nat → Nat → List (List Bool)} (s : CoverInput)
+    (hquery : validCoverInput s = true → ∀ r < s.e + 1, ∀ j < size s (r + 1),
+      (adjacencyGraph (query s (r + 1) j)).Connected) :
+    ∀ row ∈ coverQueryBatch size query s, ∀ G ∈ row, (adjacencyGraph G).Connected := by
+  intro row hrow G hG
+  by_cases h : validCoverInput s = true
+  · simp only [coverQueryBatch, h, ↓reduceIte] at hrow
+    obtain ⟨r, hr, rfl⟩ := List.mem_map.mp hrow
+    obtain ⟨j, hj, rfl⟩ := List.mem_map.mp hG
+    exact hquery h r (List.mem_range.mp hr) j (List.mem_range.mp hj)
+  · simp [coverQueryBatch, h] at hrow
+
+/-- Polynomial-time construction of every query, including the dense output tables. -/
+theorem polyTime_coverQueries :
+    ComputableInPolyTime coverQueries CoverInput.enc
+      (encList (encList adjacencyEncoding)) :=
+  polyTime_coverQueryBatch (size := fun s r => s.v + s.e * r) (by fun_prop)
+    (polyTime_gadgetAdjacencyTable.comp polyTime_coverQueryParameters)
 
 /-- Polynomial-time decoding with respect to the input and the binary oracle answers. -/
 theorem polyTime_coverDecode :
     ComputableInPolyTime (fun p : CoverInput × List (List Nat) => coverDecode p.1 p.2)
-      (encPair CoverInput.enc (encList (encList encNat))) encNat := by
-  unfold coverDecode
-  have hrec : ComputableInPolyTime (fun p : CoverInput × List (List Nat) =>
-      recoverVertexCover p.1.v p.1.e p.2)
-      (encPair CoverInput.enc (encList (encList encNat))) encRat :=
-    polyTime_recoverVertexCover.comp (g := fun p : CoverInput × List (List Nat) =>
-      ((p.1.v, p.1.e), p.2)) (by fun_prop)
-  fun_prop
+      (encPair CoverInput.enc (encList (encList encNat))) encNat :=
+  polyTime_decodeCoverBatch polyTime_recoverVertexCover
 
 /-- An efficient graph-pdim algorithm would yield an efficient vertex-cover counter.
 Both sides use the library's machine-based polynomial-time definition. -/

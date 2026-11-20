@@ -5,9 +5,10 @@ import Mathlib.Data.List.FinRange
 /-!
 # Executable weighted counts for finite observation tables
 
-Rows are objects and columns are observations. Both index sets are `Fin D.length`;
-missing entries are zero. Boolean masks name subsets uniquely. The executable
-weighted count is exactly `(n - 1)! * pdimClosedForm` of this observation system.
+Rows enumerate objects and the explicit number of columns counts landmarks.
+Missing entries are zero. Boolean masks name subsets uniquely. The weighted
+count is exactly `(n - 1)! * pdimClosedForm` of the represented system.
+The square-table interface uses the row count as its landmark count.
 `Complexity.MatrixMembership` proves membership in a machine-based class #P.
 -/
 
@@ -18,41 +19,33 @@ open scoped BigOperators
 /-- Read an entry; absent rows or columns have value zero. -/
 def entry (D : List (List Nat)) (x s : Nat) : Nat := (D.getD x []).getD s 0
 
-/-- A mask fails to resolve if two distinct rows agree at all selected columns. -/
-def nonresolving (D : List (List Nat)) (w : List Bool) : Bool :=
+def rectangularNonresolving (n : Nat) (D : List (List Nat)) (w : List Bool) : Bool :=
   (List.range D.length).any fun x =>
     (List.range D.length).any fun y =>
-      !(x == y) && (List.range D.length).all fun s =>
+      !(x == y) && (List.range n).all fun s =>
         !(w.getD s false) || entry D x s == entry D y s
 
-/-- The weighted contribution of one subset. -/
-def subsetWeight (D : List (List Nat)) (w : List Bool) : Nat :=
-  let k := (w.take D.length).countP id
-  if k < D.length ∧ nonresolving D w then
-    k.factorial * (D.length - 1 - k).factorial
+def rectangularSubsetWeight (n : Nat) (D : List (List Nat)) (w : List Bool) : Nat :=
+  let k := (w.take n).countP id
+  if k < n ∧ rectangularNonresolving n D w then
+    k.factorial * (n - 1 - k).factorial
   else 0
 
-/-- Sum over every subset once; the factorials account for witness multiplicity. -/
-def tableCount (D : List (List Nat)) : Nat :=
-  ∑ w : Fin D.length → Bool, subsetWeight D (List.ofFn w)
+def rectangularTableCount (n : Nat) (D : List (List Nat)) : Nat :=
+  ∑ w : Fin n → Bool, rectangularSubsetWeight n D (List.ofFn w)
 
-/-- The finite observation system represented by a table. -/
-def observationSystem (D : List (List Nat)) :
-    ResolverSystem (Fin D.length) (Fin D.length) :=
-  ⟨fun s x => entry D x s⟩
+def rectangularObservationSystem (n : Nat) (D : List (List Nat)) :
+    ResolverSystem (Fin n) (Fin D.length) := ⟨fun s x => entry D x s⟩
 
-instance (D : List (List Nat)) : DecidablePred (observationSystem D).Resolving := fun S => by
+instance (n : Nat) (D : List (List Nat)) :
+    DecidablePred (rectangularObservationSystem n D).Resolving := fun _ => by
   unfold ResolverSystem.Resolving ResolverSystem.Separates
   infer_instance
 
-private theorem getD_ofFn {n : Nat} (w : Fin n → Bool) (i : Fin n) :
-    (List.ofFn w).getD i false = w i := by
-  simp [List.getD, i.isLt]
-
-theorem nonresolving_ofFn (D : List (List Nat)) (w : Fin D.length → Bool) :
-    nonresolving D (List.ofFn w) = true ↔
-      ¬ (observationSystem D).Resolving (boolMaskEquivFinset w) := by
-  simp only [nonresolving, List.any_eq_true, List.mem_range, Bool.and_eq_true,
+theorem rectangularNonresolving_ofFn (n : Nat) (D : List (List Nat)) (w : Fin n → Bool) :
+    rectangularNonresolving n D (List.ofFn w) = true ↔
+      ¬ (rectangularObservationSystem n D).Resolving (boolMaskEquivFinset w) := by
+  simp only [rectangularNonresolving, List.any_eq_true, List.mem_range, Bool.and_eq_true,
     Bool.not_eq_true', beq_iff_eq, beq_eq_false_iff_ne, Bool.or_eq_true, List.all_eq_true]
   constructor
   · rintro ⟨x, hx, y, hy, hxy, h⟩ hres
@@ -61,8 +54,9 @@ theorem nonresolving_ofFn (D : List (List Nat)) (w : Fin D.length → Bool) :
       exact hxy (congrArg Fin.val heq))
     have heq := h s s.isLt
     have hw := (mem_boolMaskEquivFinset w s).mp hs
-    rw [getD_ofFn, hw] at heq
-    simpa [observationSystem] using hsep (heq.resolve_left (by decide))
+    simp only [List.getD, List.getElem?_ofFn, s.isLt, ↓reduceDIte, Option.getD_some] at heq
+    rw [hw] at heq
+    exact hsep (heq.resolve_left (by decide))
   · intro hnon
     simp only [ResolverSystem.Resolving, ResolverSystem.Separates] at hnon
     push Not at hnon
@@ -71,12 +65,14 @@ theorem nonresolving_ofFn (D : List (List Nat)) (w : Fin D.length → Bool) :
     · intro heq
       exact hxy (Fin.ext heq)
     · intro s hs
-      rw [getD_ofFn w ⟨s, hs⟩]
+      have hget : (List.ofFn w).getD s false = w ⟨s, hs⟩ := by
+        simp [List.getD, hs]
+      rw [hget]
       by_cases hw : w ⟨s, hs⟩ = true
       · exact Or.inr (h ⟨s, hs⟩ ((mem_boolMaskEquivFinset _ _).mpr hw))
       · exact Or.inl (Bool.eq_false_iff.mpr hw)
 
-private theorem countP_ofFn {n : Nat} (w : Fin n → Bool) :
+private theorem mask_count {n : Nat} (w : Fin n → Bool) :
     (List.ofFn w).countP id = (boolMaskEquivFinset w).card := by
   rw [List.ofFn_eq_map, List.countP_map, List.countP_eq_length_filter]
   rw [← List.toFinset_card_of_nodup ((List.nodup_finRange n).filter _)]
@@ -84,28 +80,67 @@ private theorem countP_ofFn {n : Nat} (w : Fin n → Bool) :
   ext i
   simp [boolMaskEquivFinset]
 
+theorem rectangularSubsetWeight_ofFn (n : Nat) (D : List (List Nat)) (w : Fin n → Bool) :
+    rectangularSubsetWeight n D (List.ofFn w) =
+      subsetWitnessCount (rectangularObservationSystem n D).Resolving
+        (boolMaskEquivFinset w) := by
+  have hlen : (List.ofFn w).length ≤ n := by simp
+  rw [rectangularSubsetWeight, List.take_of_length_le hlen, mask_count]
+  simp only [subsetWitnessCount, Fintype.card_fin, rectangularNonresolving_ofFn]
+
+theorem rectangularTableCount_eq_scaledProfileSum (n : Nat) (D : List (List Nat)) :
+    rectangularTableCount n D = scaledProfileSum n
+      (nonResolvingCount (Fin n) (rectangularObservationSystem n D).Resolving) := by
+  have h := sum_mask_subsetWitnessCount (rectangularObservationSystem n D).Resolving
+  simp only [Fintype.card_fin] at h
+  rw [rectangularTableCount]
+  simp_rw [rectangularSubsetWeight_ofFn]
+  exact h
+
+theorem factorial_mul_pdimClosedForm_rectangular (n : Nat) (D : List (List Nat)) :
+    ((n - 1).factorial : Rat) *
+      pdimClosedForm (Fin n) (rectangularObservationSystem n D).Resolving =
+        (rectangularTableCount n D : Rat) := by
+  rw [rectangularTableCount_eq_scaledProfileSum]
+  simpa only [Fintype.card_fin] using
+    factorial_mul_pdimClosedForm (rectangularObservationSystem n D).Resolving
+
+/-- A square table uses its row count as the number of landmarks. -/
+def nonresolving (D : List (List Nat)) (w : List Bool) : Bool :=
+  rectangularNonresolving D.length D w
+
+def subsetWeight (D : List (List Nat)) (w : List Bool) : Nat :=
+  rectangularSubsetWeight D.length D w
+
+def tableCount (D : List (List Nat)) : Nat := rectangularTableCount D.length D
+
+def observationSystem (D : List (List Nat)) : ResolverSystem (Fin D.length) (Fin D.length) :=
+  rectangularObservationSystem D.length D
+
+instance (D : List (List Nat)) : DecidablePred (observationSystem D).Resolving :=
+  inferInstanceAs (DecidablePred (rectangularObservationSystem D.length D).Resolving)
+
+theorem nonresolving_ofFn (D : List (List Nat)) (w : Fin D.length → Bool) :
+    nonresolving D (List.ofFn w) = true ↔
+      ¬ (observationSystem D).Resolving (boolMaskEquivFinset w) :=
+  rectangularNonresolving_ofFn D.length D w
+
 theorem subsetWeight_ofFn (D : List (List Nat)) (w : Fin D.length → Bool) :
     subsetWeight D (List.ofFn w) =
-      subsetWitnessCount (observationSystem D).Resolving (boolMaskEquivFinset w) := by
-  have hlen : (List.ofFn w).length ≤ D.length := by simp
-  rw [subsetWeight, List.take_of_length_le hlen, countP_ofFn]
-  simp only [subsetWitnessCount, Fintype.card_fin, nonresolving_ofFn]
+      subsetWitnessCount (observationSystem D).Resolving (boolMaskEquivFinset w) :=
+  rectangularSubsetWeight_ofFn D.length D w
 
 /-- The executable count equals the generic weighted non-resolving profile sum. -/
 theorem tableCount_eq_scaledProfileSum (D : List (List Nat)) :
     tableCount D = scaledProfileSum D.length
-      (nonResolvingCount (Fin D.length) (observationSystem D).Resolving) := by
-  simp_rw [tableCount, subsetWeight_ofFn]
-  simpa only [Fintype.card_fin] using
-    sum_mask_subsetWitnessCount (observationSystem D).Resolving
+      (nonResolvingCount (Fin D.length) (observationSystem D).Resolving) :=
+  rectangularTableCount_eq_scaledProfileSum D.length D
 
 /-- Exact counting identity, without any assumption that the table is a metric. -/
 theorem factorial_mul_pdimClosedForm_observationSystem (D : List (List Nat)) :
     ((D.length - 1).factorial : Rat) *
-        pdimClosedForm (Fin D.length) (observationSystem D).Resolving = (tableCount D : Rat) := by
-  rw [tableCount_eq_scaledProfileSum]
-  simpa only [Fintype.card_fin] using
-    factorial_mul_pdimClosedForm (observationSystem D).Resolving
+        pdimClosedForm (Fin D.length) (observationSystem D).Resolving = (tableCount D : Rat) :=
+  factorial_mul_pdimClosedForm_rectangular D.length D
 
 /-- The scaled rational closed form, regarded as a natural number. Its denominator is one
 by `factorial_mul_pdimClosedForm_observationSystem`, so taking the numerator loses no value. -/
@@ -130,7 +165,8 @@ theorem factorial_mul_graph_pdim_of_table (D : List (List Nat))
   classical
   have hres : ∀ S, (vertexSystem G).Resolving S ↔ (observationSystem D).Resolving S := by
     intro S
-    simp only [ResolverSystem.Resolving, ResolverSystem.Separates, vertexSystem, observationSystem]
+    simp only [ResolverSystem.Resolving, ResolverSystem.Separates, vertexSystem, observationSystem,
+      rectangularObservationSystem]
     simp_rw [hD]
   rw [pdimClosedForm_congr hres]
   exact factorial_mul_pdimClosedForm_observationSystem D

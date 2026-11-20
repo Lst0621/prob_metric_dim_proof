@@ -147,36 +147,31 @@ theorem recoverForkVertexCover_forkAnswers {v e : Nat} (notion : EdgeMixedNotion
     (D : EdgeList (Fin v) (Fin e)) :
     recoverForkVertexCover notion v e (forkAnswers notion D) = (D.vertexCoverCount : Rat) := by
   classical
-  have hvalues : (List.range (e + 1)).map (fun r =>
-      recoverForkConstraint notion v (e * (r + 1)) ((forkAnswers notion D).getD r [])) =
-      List.ofFn (fun r : Fin (e + 1) =>
-        (coverConstraintCount (D.copies (r.val + 1)) : Rat)) := by
-    rw [map_range_eq_ofFn]
-    congr 1
-    funext r
-    rw [forkAnswers, List.getD_map_range _ _ r.isLt]
-    cases notion with
-    | edge =>
-      have hh := recoverForkConstraint_edge_eq (D.copies (r.val + 1))
-        ((List.range (v + e * (r.val + 1))).map fun j => scaledAdjacencyEdgePdim
-          (forkAdjacencyTable (forkQueryParameters D (r.val + 1) j))) (by
-          intro j hj
-          have hj' : j < v + e * (r.val + 1) := by simpa using hj
-          rw [List.getD_map_range _ _ hj']
-          convert scaledAdjacencyEdgePdim_fork D (r.val + 1) j using 1; congr!)
-      simp only [forkProfileFactor, Nat.one_mul, Fintype.card_fin, Fintype.card_prod] at hh ⊢
-      convert hh using 1; congr!
-    | mixed =>
-      have hh := recoverForkConstraint_mixed_eq (D.copies (r.val + 1))
-        ((List.range (2 * (v + e * (r.val + 1)))).map fun j => scaledAdjacencyMixedPdim
-          (forkAdjacencyTable (forkQueryParameters D (r.val + 1) j))) (by
-          intro j hj
-          have hj' : j < 2 * (v + e * (r.val + 1)) := by simpa using hj
-          rw [List.getD_map_range _ _ hj']
-          convert scaledAdjacencyMixedPdim_fork D (r.val + 1) j using 1; congr!)
-      simp only [forkProfileFactor, Fintype.card_fin, Fintype.card_prod] at hh ⊢
-      convert hh using 1; congr!
-  rw [recoverForkVertexCover, hvalues]
-  simpa using recoverTopCoefficient_coverConstraint D
+  unfold recoverForkVertexCover
+  refine recoverTopCoefficient_eq_of_coverRows D (e := e) (by simp) (rowValue := fun r =>
+    recoverForkConstraint notion v (e * (r + 1)) ((forkAnswers notion D).getD r [])) ?_
+  intro r
+  rw [forkAnswers, List.getD_map_range _ _ r.isLt]
+  cases notion with
+  | edge =>
+    have hh := recoverForkConstraint_edge_eq (D.copies (r.val + 1))
+      ((List.range (v + e * (r.val + 1))).map fun j => scaledAdjacencyEdgePdim
+        (forkAdjacencyTable (forkQueryParameters D (r.val + 1) j))) (by
+        intro j hj
+        have hj' : j < v + e * (r.val + 1) := by simpa using hj
+        rw [List.getD_map_range _ _ hj']
+        convert scaledAdjacencyEdgePdim_fork D (r.val + 1) j using 1; congr!)
+    simp only [forkProfileFactor, Nat.one_mul, Fintype.card_fin, Fintype.card_prod] at hh ⊢
+    convert hh using 1; congr!
+  | mixed =>
+    have hh := recoverForkConstraint_mixed_eq (D.copies (r.val + 1))
+      ((List.range (2 * (v + e * (r.val + 1)))).map fun j => scaledAdjacencyMixedPdim
+        (forkAdjacencyTable (forkQueryParameters D (r.val + 1) j))) (by
+        intro j hj
+        have hj' : j < 2 * (v + e * (r.val + 1)) := by simpa using hj
+        rw [List.getD_map_range _ _ hj']
+        convert scaledAdjacencyMixedPdim_fork D (r.val + 1) j using 1; congr!)
+    simp only [forkProfileFactor, Fintype.card_fin, Fintype.card_prod] at hh ⊢
+    convert hh using 1; congr!
 
 end ProbMetricDimProof.Hardness

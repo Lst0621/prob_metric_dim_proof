@@ -203,32 +203,17 @@ theorem infinityTableCount_eq_scaled (notion : PdimNotion) (A : List (List Bool)
   rw [infinityTableCount_eq notion A D h, factorial_mul_infinity_pdimClosedForm_adjacency]
 
 def infinityWitnessContribution (notion : PdimNotion) (A : List (List Bool)) (word : List Bool) : Nat :=
-  if verifyInfinityDistanceWord A word then
-    rectangularTableCount A.length (infinityRows notion A (decodeDistanceTable A.length word))
-  else 0
+  distanceWitnessContribution verifyInfinityDistanceWord
+    (fun A D => rectangularTableCount A.length (infinityRows notion A D)) A word
 
 def infinityWitnessCount (notion : PdimNotion) (A : List (List Bool)) : Nat :=
-  ∑ w : Fin (A.length * A.length * A.length) → Bool,
-    infinityWitnessContribution notion A (List.ofFn w)
+  distanceWitnessCount verifyInfinityDistanceWord
+    (fun A D => rectangularTableCount A.length (infinityRows notion A D)) A
 
 theorem infinityWitnessCount_eq (notion : PdimNotion) (A : List (List Bool)) :
-    infinityWitnessCount notion A = scaledInfinityAdjacencyPdim notion A := by
-  let word := encodeDistanceTable A.length (infinityGraphDistanceTable A)
-  let w := Cslib.BitString.ofList (A.length * A.length * A.length) word
-  have hw : List.ofFn w = word := Cslib.BitString.ofFn_ofList (by simp [word])
-  have hv : verifyInfinityDistanceWord A word = true := verify_encoded_infinityGraphDistanceTable A
-  unfold infinityWitnessCount
-  rw [Finset.sum_eq_single w]
-  · rw [infinityWitnessContribution, hw, hv]
-    simp only [word, decode_encode_infinityGraphDistanceTable]
-    rfl
-  · intro w' _ hne
-    unfold infinityWitnessContribution
-    by_cases hv' : verifyInfinityDistanceWord A (List.ofFn w') = true
-    · have heq := verifyInfinityDistanceWord_unique hv' hv
-      exact (hne (List.ofFn_injective (heq.trans hw.symm))).elim
-    · simp [hv']
-  · simp
+    infinityWitnessCount notion A = scaledInfinityAdjacencyPdim notion A :=
+  distanceWitnessCount_eq_of_unique _ A _ (verify_encoded_infinityGraphDistanceTable A)
+    (decode_encode_infinityGraphDistanceTable A) verifyInfinityDistanceWord_unique
 
 @[fun_prop] theorem polyTime_infinityRows (notion : PdimNotion) :
     ComputableInPolyTime
@@ -241,27 +226,13 @@ theorem infinityWitnessCount_eq (notion : PdimNotion) (A : List (List Bool)) :
 
 theorem infinityWitnessContribution_mem_SharpP (notion : PdimNotion) :
     (fun p : List (List Bool) × List Bool => infinityWitnessContribution notion p.1 p.2) ∈
-      SharpP adjacencyWordEncoding := by
-  unfold infinityWitnessContribution
-  apply SharpP.ite_mem polyTime_verifyInfinityDistanceWord
-  · exact SharpP.comp_mem (f := fun p => rectangularTableCount p.1 p.2)
-      (g := fun p : List (List Bool) × List Bool =>
-        (p.1.length, infinityRows notion p.1 (decodeDistanceTable p.1.length p.2)))
-      rectangularTableCount_mem_SharpP (by
-        have hrows := polyTime_infinityRows notion
-        change ComputableInPolyTime _ adjacencyWordEncoding rectangularTableEncoding
-        unfold adjacencyWordEncoding rectangularTableEncoding adjacencyEncoding
-        fun_prop)
-  · exact SharpP.zero_mem
+      SharpP adjacencyWordEncoding :=
+  rectangularDistanceWitnessContribution_mem_SharpP polyTime_verifyInfinityDistanceWord
+    (polyTime_infinityRows notion)
 
 theorem scaledInfinityAdjacencyPdim_mem_SharpP (notion : PdimNotion) :
     scaledInfinityAdjacencyPdim notion ∈ SharpP adjacencyEncoding := by
-  have hcount : infinityWitnessCount notion ∈ SharpP adjacencyEncoding :=
-    SharpP.sum_bits_mem (infinityWitnessContribution_mem_SharpP notion) (by
-      unfold adjacencyEncoding
-      fun_prop)
-  have heq : infinityWitnessCount notion = scaledInfinityAdjacencyPdim notion :=
-    funext (infinityWitnessCount_eq notion)
-  rwa [← heq]
+  rw [← funext (infinityWitnessCount_eq notion)]
+  exact distanceWitnessCount_mem_SharpP (infinityWitnessContribution_mem_SharpP notion)
 
 end ProbMetricDimProof.Counting

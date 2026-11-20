@@ -11,88 +11,90 @@ works against every language answering the bits of the scaled graph function.
 
 namespace ProbMetricDimProof.Hardness
 
-open Cslib Cslib.Complexity Cslib.Probability Turing.MultiTapeTM
+open Cslib.Complexity Turing.MultiTapeTM
 open ProbMetricDimProof.Counting
-
-/-- A uniform machine-based Turing reduction, with correctness for every bit-answering oracle. -/
-theorem coverCount_polyTimeOracleProgram :
-    PolyTimeOracleProgram CoverInput.enc encNat
-      (AnswersBits adjacencyEncoding scaledAdjacencyPdim) (· = coverCount) := by
-  obtain ⟨p, hp⟩ := SharpP.exists_le_two_pow scaledAdjacencyPdim_mem_SharpP
-  obtain ⟨program, hprogram, hcorrect⟩ := batch_polyTimeOracleProgram adjacencyEncoding p
-    [[false]] scaledAdjacencyPdim hp
-  have hqueries := hprogram.preprocess' polyTime_coverQueries
-  refine ⟨fun s => coverDecode s <$> program (coverQueries s), ?_, ?_⟩
-  · simpa only [OracleComp.interpret_map] using hqueries.map_with' polyTime_coverDecode
-  · intro A hA
-    funext s
-    rw [OracleComp.interpret_map, congrFun (hcorrect A hA) (coverQueries s)]
-    exact coverReduction_correct s
-
-/-- The standard bit-graph formulation: `#VertexCover` is in `FP^(scaled graph pdim)`. -/
-theorem coverCount_computableInPolyTimeWithOracle :
-    ComputableInPolyTimeWithOracle (bitGraph adjacencyEncoding scaledAdjacencyPdim)
-      coverCount CoverInput.enc encNat := by
-  obtain ⟨_, hprogram, rfl⟩ :=
-    coverCount_polyTimeOracleProgram.exists_computableInPolyTimeWithOracle
-      (answersBits_bitGraph adjacencyEncoding scaledAdjacencyPdim)
-  exact hprogram
 
 /-- Every actual graph in the generated query family is connected. -/
 theorem coverQueries_connected (s : CoverInput) :
     ∀ row ∈ coverQueries s, ∀ G ∈ row, (adjacencyGraph G).Connected := by
-  intro row hrow G hG
-  by_cases h : validCoverInput s = true
-  · simp only [coverQueries, h, ↓reduceIte] at hrow
-    obtain ⟨r, hr, rfl⟩ := List.mem_map.mp hrow
-    obtain ⟨j, _, rfl⟩ := List.mem_map.mp hG
-    rw [coverQueryParameters_eq s h]
-    exact gadgetQuery_connected (edgeListOfInput s h) (r + 1) j
-      (by have := List.mem_range.mp hr; omega)
-  · simp [coverQueries, h] at hrow
+  apply coverQueryBatch_connected
+  intro h r hr j _
+  rw [coverQueryParameters_eq s h]
+  exact gadgetQuery_connected (edgeListOfInput s h) (r + 1) j (by omega)
 
-theorem coverQueries_getD_connected (s : CoverInput) (dummy : List (List Bool))
-    {r j : Nat} (hr : r < (coverQueries s).length)
-    (hj : j < ((coverQueries s).getD r []).length) :
-    (adjacencyGraph (((coverQueries s).getD r []).getD j dummy)).Connected := by
-  apply coverQueries_connected s ((coverQueries s).getD r []) ?_
-    (((coverQueries s).getD r []).getD j dummy) ?_
+theorem connected_batch_entry {qs : List (List (List (List Bool)))}
+    (h : ∀ row ∈ qs, ∀ G ∈ row, (adjacencyGraph G).Connected)
+    (dummy : List (List Bool)) {r j : Nat} (hr : r < qs.length)
+    (hj : j < (qs.getD r []).length) :
+    (adjacencyGraph ((qs.getD r []).getD j dummy)).Connected := by
+  apply h (qs.getD r []) ?_ ((qs.getD r []).getD j dummy) ?_
   · rw [List.getD_eq_getElem _ _ hr]
     exact List.getElem_mem hr
   · rw [List.getD_eq_getElem _ _ hj]
     exact List.getElem_mem hj
 
+theorem coverQueries_getD_connected (s : CoverInput) (dummy : List (List Bool))
+    {r j : Nat} (hr : r < (coverQueries s).length)
+    (hj : j < ((coverQueries s).getD r []).length) :
+    (adjacencyGraph (((coverQueries s).getD r []).getD j dummy)).Connected :=
+  connected_batch_entry (coverQueries_connected s) dummy hr hj
+
+/-- Only bits of connected graph values are constrained. -/
+def AnswersConnectedGraphBits (g : List (List Bool) → Nat) (A : Set (List Bool)) : Prop :=
+  ∀ G : List (List Bool), (adjacencyGraph G).Connected → ∀ i,
+    encPair adjacencyEncoding encNat (G, i) ∈ A ↔ (g G).testBit i
+
+/-- Assemble a connected-query reduction from its generator, decoder, and certificates. -/
+theorem coverCount_connected_polyTimeOracleProgram_of
+    {g : List (List Bool) → Nat} {queries : CoverInput → List (List (List (List Bool)))}
+    {decode : CoverInput → List (List Nat) → Nat}
+    (hg : g ∈ SharpP adjacencyEncoding)
+    (hqueries : ComputableInPolyTime queries CoverInput.enc (batchEncoding adjacencyEncoding))
+    (hdecode : ComputableInPolyTime (fun p : CoverInput × List (List Nat) => decode p.1 p.2)
+      (encPair CoverInput.enc (encList (encList encNat))) encNat)
+    (hcorrect : ∀ s, decode s ((queries s).map (List.map g)) = coverCount s)
+    (hconnected : ∀ s, ∀ row ∈ queries s, ∀ G ∈ row, (adjacencyGraph G).Connected) :
+    PolyTimeOracleProgram CoverInput.enc encNat (AnswersConnectedGraphBits g) (· = coverCount) := by
+  obtain ⟨p, hp⟩ := SharpP.exists_le_two_pow hg
+  apply batchReduction_polyTimeOracleProgram adjacencyEncoding p [[false]] g hp hqueries hdecode hcorrect
+  intro A hA s r hr j hj i
+  exact hA _ (connected_batch_entry (hconnected s) [[false]] hr hj) i
+
+theorem coverCount_polyTimeOracleProgram_of_connected {g : List (List Bool) → Nat}
+    (h : PolyTimeOracleProgram CoverInput.enc encNat (AnswersConnectedGraphBits g) (· = coverCount)) :
+    PolyTimeOracleProgram CoverInput.enc encNat (AnswersBits adjacencyEncoding g) (· = coverCount) := by
+  obtain ⟨program, hprogram, hcorrect⟩ := h
+  exact ⟨program, hprogram, fun A hA => hcorrect A (fun G _ i => hA G i)⟩
+
+/-- The complete bit graph supplies every answer required by a connected-query program. -/
+theorem computableInPolyTimeWithGraphOracle {α : Type} {enc : α ↪ List Bool} {f : α → Nat}
+    {g : List (List Bool) → Nat}
+    (h : PolyTimeOracleProgram enc encNat (AnswersConnectedGraphBits g) (· = f)) :
+    ComputableInPolyTimeWithOracle (bitGraph adjacencyEncoding g) f enc encNat := by
+  obtain ⟨_, hprogram, rfl⟩ := h.exists_computableInPolyTimeWithOracle
+    (fun G _ i => answersBits_bitGraph adjacencyEncoding g G i)
+  exact hprogram
+
 /-- The oracle is constrained only on connected graph inputs. -/
 def AnswersConnectedPdimBits (A : Set (List Bool)) : Prop :=
-  ∀ G : List (List Bool), (adjacencyGraph G).Connected → ∀ i,
-    encPair adjacencyEncoding encNat (G, i) ∈ A ↔ (scaledAdjacencyPdim G).testBit i
+  AnswersConnectedGraphBits scaledAdjacencyPdim A
 
-/-- The same reduction remains correct when all answers on disconnected graphs are arbitrary. -/
+/-- The reduction is correct with arbitrary replies on disconnected graphs. -/
 theorem coverCount_connected_polyTimeOracleProgram :
-    PolyTimeOracleProgram CoverInput.enc encNat AnswersConnectedPdimBits (· = coverCount) := by
-  classical
-  obtain ⟨p, hp⟩ := SharpP.exists_le_two_pow scaledAdjacencyPdim_mem_SharpP
-  let dummy : List (List Bool) := [[false]]
-  let program := readBitsProgram (batchRequest adjacencyEncoding p dummy)
-    (batchBitCount adjacencyEncoding p dummy)
-  let decode := decodeBatch adjacencyEncoding p dummy
-  have hread := isOraclePPTOn_readBitsProgram (polyTime_batchRequest adjacencyEncoding p dummy)
-    (polyTime_batchBitCount adjacencyEncoding p dummy)
-  have hbatch := hread.map_with' (polyTime_decodeBatch adjacencyEncoding p dummy)
-  have hcert : IsOraclePPTOn (batchEncoding adjacencyEncoding) (encList (encList encNat))
-      (fun qs => OracleComp.interpret ProbOracleComp.query (decode qs <$> program qs)) := by
-    simpa only [OracleComp.interpret_map] using hbatch
-  have hqueries := hcert.preprocess' polyTime_coverQueries
-  refine ⟨fun s => coverDecode s <$> (decode (coverQueries s) <$> program (coverQueries s)), ?_, ?_⟩
-  · simpa only [OracleComp.interpret_map] using hqueries.map_with' polyTime_coverDecode
-  · intro A hA
-    funext s
-    simp only [OracleComp.interpret_map]
-    change coverDecode s (decodeBatch adjacencyEncoding p dummy (coverQueries s)
-      (OracleComp.interpret (m := Id) (languageOracle A) (program (coverQueries s)))) = _
-    rw [interpret_readBitsProgram]
-    rw [decodeBatch_correct adjacencyEncoding p dummy scaledAdjacencyPdim hp (coverQueries s) A
-      (fun r hr j hj i => hA _ (coverQueries_getD_connected s dummy hr hj) i)]
-    exact coverReduction_correct s
+    PolyTimeOracleProgram CoverInput.enc encNat AnswersConnectedPdimBits (· = coverCount) :=
+  coverCount_connected_polyTimeOracleProgram_of scaledAdjacencyPdim_mem_SharpP
+    polyTime_coverQueries polyTime_coverDecode coverReduction_correct coverQueries_connected
+
+/-- A uniform machine-based Turing reduction, with correctness for every bit-answering oracle. -/
+theorem coverCount_polyTimeOracleProgram :
+    PolyTimeOracleProgram CoverInput.enc encNat
+      (AnswersBits adjacencyEncoding scaledAdjacencyPdim) (· = coverCount) :=
+  coverCount_polyTimeOracleProgram_of_connected coverCount_connected_polyTimeOracleProgram
+
+/-- The standard bit-graph formulation: `#VertexCover` is in `FP^(scaled graph pdim)`. -/
+theorem coverCount_computableInPolyTimeWithOracle :
+    ComputableInPolyTimeWithOracle (bitGraph adjacencyEncoding scaledAdjacencyPdim)
+      coverCount CoverInput.enc encNat :=
+  computableInPolyTimeWithGraphOracle coverCount_connected_polyTimeOracleProgram
 
 end ProbMetricDimProof.Hardness

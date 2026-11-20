@@ -112,17 +112,9 @@ theorem verifyInfinityDistanceWord_unique {A : List (List Bool)} {word word' : L
     (h : verifyInfinityDistanceWord A word = true)
     (h' : verifyInfinityDistanceWord A word' = true) : word = word' := by
   simp only [verifyInfinityDistanceWord, Bool.and_eq_true, beq_iff_eq] at h h'
-  have hd : decodeDistanceTable A.length word = decodeDistanceTable A.length word' := by
-    unfold decodeDistanceTable
-    apply List.map_congr_left
-    intro u hu
-    apply List.map_congr_left
-    intro v hv
-    have hu' := List.mem_range.mp hu
-    have hv' := List.mem_range.mp hv
-    have heq := (infinityDist_eq_of_verify h.2 ⟨u, hu'⟩ ⟨v, hv'⟩).trans
-      (infinityDist_eq_of_verify h'.2 ⟨u, hu'⟩ ⟨v, hv'⟩).symm
-    simpa only [entry_decodeDistanceTable _ _ hu' hv'] using heq
+  have hd := decodeDistanceTable_eq_of_entries (n := A.length) (word := word) (word' := word')
+    fun u hu v hv => (infinityDist_eq_of_verify h.2 ⟨u, hu⟩ ⟨v, hv⟩).trans
+      (infinityDist_eq_of_verify h'.2 ⟨u, hu⟩ ⟨v, hv⟩).symm
   rw [h.1, h'.1, hd]
 
 theorem decode_encode_infinityGraphDistanceTable (A : List (List Bool)) :

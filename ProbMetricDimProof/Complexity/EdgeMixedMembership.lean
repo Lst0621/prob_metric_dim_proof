@@ -176,13 +176,12 @@ noncomputable abbrev scaledAdjacencyMixedPdim := scaledAdjacencyEdgeMixedPdim .m
 
 def edgeMixedWitnessContribution (notion : EdgeMixedNotion)
     (A : List (List Bool)) (word : List Bool) : Nat :=
-  if verifyDistanceWord A word then
-    rectangularTableCount A.length (edgeMixedRows notion A (decodeDistanceTable A.length word))
-  else 0
+  distanceWitnessContribution verifyDistanceWord
+    (fun A D => rectangularTableCount A.length (edgeMixedRows notion A D)) A word
 
 def edgeMixedWitnessCount (notion : EdgeMixedNotion) (A : List (List Bool)) : Nat :=
-  ∑ w : Fin (A.length * A.length * A.length) → Bool,
-    edgeMixedWitnessContribution notion A (List.ofFn w)
+  distanceWitnessCount verifyDistanceWord
+    (fun A D => rectangularTableCount A.length (edgeMixedRows notion A D)) A
 
 theorem edgeMixedTableCount_graphDistanceTable (notion : EdgeMixedNotion)
     (A : List (List Bool)) (hconn : (adjacencyGraph A).Connected) :
@@ -210,34 +209,9 @@ theorem factorial_mul_edgeMixed_pdimClosedForm_adjacency (notion : EdgeMixedNoti
     edgeMixedTableCount_graphDistanceTable notion A hconn]
 
 theorem edgeMixedWitnessCount_eq (notion : EdgeMixedNotion) (A : List (List Bool)) :
-    edgeMixedWitnessCount notion A = scaledAdjacencyEdgeMixedPdim notion A := by
-  classical
-  by_cases hconn : (adjacencyGraph A).Connected
-  · let word := encodeDistanceTable A.length (graphDistanceTable A)
-    let w := Cslib.BitString.ofList (A.length * A.length * A.length) word
-    have hw : List.ofFn w = word := Cslib.BitString.ofFn_ofList (by simp [word])
-    have hv : verifyDistanceWord A word = true := verify_encoded_graphDistanceTable hconn
-    unfold edgeMixedWitnessCount
-    rw [Finset.sum_eq_single w]
-    · rw [edgeMixedWitnessContribution, hw, hv]
-      simpa [word, decode_encode_graphDistanceTable hconn] using
-        edgeMixedTableCount_graphDistanceTable notion A hconn
-    · intro w' _ hne
-      unfold edgeMixedWitnessContribution
-      by_cases hv' : verifyDistanceWord A (List.ofFn w') = true
-      · have heq := verifyDistanceWord_unique hv' hv
-        exact (hne (List.ofFn_injective (heq.trans hw.symm))).elim
-      · simp [hv']
-    · simp
-  · rw [scaledAdjacencyEdgeMixedPdim, ite_eq_right hconn]
-    unfold edgeMixedWitnessCount
-    apply Finset.sum_eq_zero
-    intro w _
-    have hbad : verifyDistanceWord A (List.ofFn w) ≠ true := by
-      intro hv
-      simp only [verifyDistanceWord, Bool.and_eq_true] at hv
-      exact hconn (connected_of_verifyDistances hv.2)
-    simp [edgeMixedWitnessContribution, hbad]
+    edgeMixedWitnessCount notion A = scaledAdjacencyEdgeMixedPdim notion A :=
+  finiteDistanceWitnessCount_eq _ A _ (edgeMixedTableCount_graphDistanceTable notion A)
+    (by intro h; simp [scaledAdjacencyEdgeMixedPdim, h])
 
 @[fun_prop]
 theorem polyTime_edgeObservationRows :
@@ -266,30 +240,29 @@ theorem polyTime_edgeMixedRows (notion : EdgeMixedNotion) :
     unfold edgeMixedRows mixedObservationRows
     fun_prop
 
+theorem rectangularDistanceWitnessContribution_mem_SharpP
+    {verify : List (List Bool) → List Bool → Bool}
+    {rows : List (List Bool) → List (List Nat) → List (List Nat)}
+    (hverify : ComputableInPolyTime (fun p : List (List Bool) × List Bool => verify p.1 p.2)
+      adjacencyWordEncoding encBool)
+    (hrows : ComputableInPolyTime (fun p : List (List Bool) × List (List Nat) => rows p.1 p.2)
+      (encPair adjacencyEncoding tableEncoding) tableEncoding) :
+    (fun p : List (List Bool) × List Bool => distanceWitnessContribution verify
+      (fun A D => rectangularTableCount A.length (rows A D)) p.1 p.2) ∈ SharpP adjacencyWordEncoding :=
+  distanceWitnessContribution_mem_SharpP (prepare := fun A D => (A.length, rows A D))
+    hverify rectangularTableCount_mem_SharpP
+    ((polyTime_adjacencyOrder (ComputableInPolyTime.fst _ _)).prod hrows)
+
 theorem edgeMixedWitnessContribution_mem_SharpP (notion : EdgeMixedNotion) :
     (fun p : List (List Bool) × List Bool => edgeMixedWitnessContribution notion p.1 p.2) ∈
-      SharpP adjacencyWordEncoding := by
-  unfold edgeMixedWitnessContribution
-  apply SharpP.ite_mem polyTime_verifyDistanceWord
-  · exact SharpP.comp_mem (f := fun p => rectangularTableCount p.1 p.2)
-      (g := fun p : List (List Bool) × List Bool =>
-        (p.1.length, edgeMixedRows notion p.1 (decodeDistanceTable p.1.length p.2)))
-      rectangularTableCount_mem_SharpP (by
-        have hrows := polyTime_edgeMixedRows notion
-        change ComputableInPolyTime _ adjacencyWordEncoding rectangularTableEncoding
-        unfold adjacencyWordEncoding rectangularTableEncoding adjacencyEncoding
-        fun_prop)
-  · exact SharpP.zero_mem
+      SharpP adjacencyWordEncoding :=
+  rectangularDistanceWitnessContribution_mem_SharpP polyTime_verifyDistanceWord
+    (polyTime_edgeMixedRows notion)
 
 theorem scaledAdjacencyEdgeMixedPdim_mem_SharpP (notion : EdgeMixedNotion) :
     scaledAdjacencyEdgeMixedPdim notion ∈ SharpP adjacencyEncoding := by
-  have hcount : edgeMixedWitnessCount notion ∈ SharpP adjacencyEncoding :=
-    SharpP.sum_bits_mem (edgeMixedWitnessContribution_mem_SharpP notion) (by
-      unfold adjacencyEncoding
-      fun_prop)
-  have heq : edgeMixedWitnessCount notion = scaledAdjacencyEdgeMixedPdim notion :=
-    funext (edgeMixedWitnessCount_eq notion)
-  rwa [← heq]
+  rw [← funext (edgeMixedWitnessCount_eq notion)]
+  exact distanceWitnessCount_mem_SharpP (edgeMixedWitnessContribution_mem_SharpP notion)
 
 theorem scaledAdjacencyEdgePdim_mem_SharpP : scaledAdjacencyEdgePdim ∈ SharpP adjacencyEncoding :=
   scaledAdjacencyEdgeMixedPdim_mem_SharpP .edge

@@ -15,15 +15,12 @@ def forkCoverQueryParameters (s : CoverInput) (r j : Nat) : GadgetParameters :=
 
 def forkCoverQueries (notion : EdgeMixedNotion) (s : CoverInput) :
     List (List (List (List Bool))) :=
-  if validCoverInput s then
-    (List.range (s.e + 1)).map fun r =>
-      (List.range (forkProfileFactor notion * (s.v + s.e * (r + 1)))).map fun j =>
-        forkAdjacencyTable (forkCoverQueryParameters s (r + 1) j)
-  else []
+  coverQueryBatch (fun t r => forkProfileFactor notion * (t.v + t.e * r))
+    (fun t r j => forkAdjacencyTable (forkCoverQueryParameters t r j)) s
 
 def forkCoverDecode (notion : EdgeMixedNotion) (s : CoverInput)
     (answers : List (List Nat)) : Nat :=
-  if validCoverInput s then (recoverForkVertexCover notion s.v s.e answers).num.toNat else 0
+  decodeCoverBatch (recoverForkVertexCover notion) s answers
 
 theorem forkCoverQueryParameters_eq (s : CoverInput) (h : validCoverInput s = true)
     (r j : Nat) :
@@ -37,10 +34,10 @@ theorem forkCoverReduction_correct (notion : EdgeMixedNotion) (s : CoverInput) :
   by_cases h : validCoverInput s = true
   · have hans : (forkCoverQueries notion s).map (List.map (scaledAdjacencyEdgeMixedPdim notion)) =
         forkAnswers notion (edgeListOfInput s h) := by
-      simp [forkCoverQueries, h, forkAnswers, List.map_map, Function.comp_def,
+      simp [forkCoverQueries, coverQueryBatch, h, forkAnswers, List.map_map, Function.comp_def,
         forkCoverQueryParameters_eq s h]
-    simp [forkCoverDecode, h, hans, recoverForkVertexCover_forkAnswers, coverCount]
-  · simp [forkCoverDecode, coverCount, h]
+    simp [forkCoverDecode, decodeCoverBatch, h, hans, recoverForkVertexCover_forkAnswers, coverCount]
+  · simp [forkCoverDecode, decodeCoverBatch, coverCount, h]
 
 @[fun_prop] theorem polyTime_forkCoverQueryParameters :
     ComputableInPolyTime (fun p : CoverInput × (Nat × Nat) =>
@@ -60,35 +57,20 @@ theorem forkCoverReduction_correct (notion : EdgeMixedNotion) (s : CoverInput) :
 
 theorem polyTime_forkCoverQueries (notion : EdgeMixedNotion) :
     ComputableInPolyTime (forkCoverQueries notion) CoverInput.enc
-      (encList (encList adjacencyEncoding)) := by
-  unfold forkCoverQueries
-  apply polyTime_validCoverInput.ite
-  · apply ComputableInPolyTime.mapWithInput (encA := encUnary) (by fun_prop)
-    apply ComputableInPolyTime.mapWithInput (encA := encUnary) (by fun_prop)
-    apply polyTime_forkAdjacencyTable.comp
-    fun_prop
-  · exact ComputableInPolyTime.const []
+      (encList (encList adjacencyEncoding)) :=
+  polyTime_coverQueryBatch (size := fun s r => forkProfileFactor notion * (s.v + s.e * r))
+    (by fun_prop) (polyTime_forkAdjacencyTable.comp polyTime_forkCoverQueryParameters)
 
 theorem polyTime_forkCoverDecode (notion : EdgeMixedNotion) :
     ComputableInPolyTime (fun p : CoverInput × List (List Nat) => forkCoverDecode notion p.1 p.2)
-      (encPair CoverInput.enc (encList (encList encNat))) encNat := by
-  unfold forkCoverDecode
-  have hrec : ComputableInPolyTime (fun p : CoverInput × List (List Nat) =>
-      recoverForkVertexCover notion p.1.v p.1.e p.2)
-      (encPair CoverInput.enc (encList (encList encNat))) encRat :=
-    (polyTime_recoverForkVertexCover notion).comp (g := fun p : CoverInput × List (List Nat) =>
-      ((p.1.v, p.1.e), p.2)) (by fun_prop)
-  fun_prop
+      (encPair CoverInput.enc (encList (encList encNat))) encNat :=
+  polyTime_decodeCoverBatch (polyTime_recoverForkVertexCover notion)
 
 theorem forkCoverQueries_connected (notion : EdgeMixedNotion) (s : CoverInput) :
     ∀ row ∈ forkCoverQueries notion s, ∀ G ∈ row, (adjacencyGraph G).Connected := by
-  intro row hrow G hG
-  by_cases h : validCoverInput s = true
-  · simp only [forkCoverQueries, h, ↓reduceIte] at hrow
-    obtain ⟨r, _, rfl⟩ := List.mem_map.mp hrow
-    obtain ⟨j, _, rfl⟩ := List.mem_map.mp hG
-    rw [forkCoverQueryParameters_eq s h]
-    exact forkQuery_connected (edgeListOfInput s h) (r + 1) j
-  · simp [forkCoverQueries, h] at hrow
+  apply coverQueryBatch_connected
+  intro h r _ j _
+  rw [forkCoverQueryParameters_eq s h]
+  exact forkQuery_connected (edgeListOfInput s h) (r + 1) j
 
 end ProbMetricDimProof.Hardness

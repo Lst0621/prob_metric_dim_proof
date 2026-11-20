@@ -103,4 +103,13 @@ theorem recoverTopCoefficient_coverConstraint (D : EdgeList α ε) :
   rw [hvalues, recoverTopCoefficient_eq _ P hP]
   simp [P, Polynomial.coeff_map, coeff_coverPolynomial_top]
 
+/-- Any decoder recovering the constraint count in each row suffices for interpolation. -/
+theorem recoverTopCoefficient_eq_of_coverRows (D : EdgeList α ε) {e : Nat}
+    (he : Fintype.card ε = e) {rowValue : Nat → Rat}
+    (h : ∀ r : Fin (e + 1),
+      rowValue r.val = (coverConstraintCount (D.copies (r.val + 1)) : Rat)) :
+    recoverTopCoefficient e ((List.range (e + 1)).map rowValue) = (D.vertexCoverCount : Rat) := by
+  subst e
+  rw [map_range_eq_ofFn, funext h, recoverTopCoefficient_coverConstraint]
+
 end ProbMetricDimProof.Hardness

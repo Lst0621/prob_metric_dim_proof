@@ -123,19 +123,6 @@ theorem recoverForkProfile_eq (d v f : Nat) (hd : 0 < d) (answers : List Nat) (a
     exact h j
   rw [hv, solveStrideRequiredProfile_eq _ _ _ hd]
 
-theorem one_add_coverProfile (D : EdgeList α ε) :
-    1 + rationalSum (List.ofFn (fun k : Fin (Fintype.card (α ⊕ ε)) =>
-      (resolvingCount (α ⊕ ε) (coverConstraint D) k.val : Rat))) = (coverConstraintCount D : Rat) := by
-  rw [rationalSum_eq_sum, List.sum_ofFn,
-    Fin.sum_univ_eq_sum_range (fun k : Nat =>
-      (resolvingCount (α ⊕ ε) (coverConstraint D) k : Rat)) (Fintype.card (α ⊕ ε))]
-  have hc := card_filter_eq_sum_resolvingCount (coverConstraint D)
-  rw [Finset.sum_range_succ, resolvingCount_top _ (coverConstraint_univ D)] at hc
-  dsimp [coverConstraintCount]
-  exact_mod_cast (show 1 + ∑ k ∈ Finset.range (Fintype.card (α ⊕ ε)),
-      resolvingCount (α ⊕ ε) (coverConstraint D) k =
-        ((Finset.univ : Finset (Finset (α ⊕ ε))).filter (coverConstraint D)).card by omega)
-
 theorem recoverForkConstraint_edge_eq (D : EdgeList α ε) (answers : List Nat)
     (h : ∀ j < Fintype.card α + Fintype.card ε,
       ((Fintype.card (ForkVertex α ε j) - 1).factorial : Rat) *

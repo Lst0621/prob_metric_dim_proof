@@ -2,6 +2,8 @@ import ProbMetricDimProof.Complexity.ProfileRecovery
 import CslibFrontier.Computability.PolyTime.LinearAlgebra.RationalElimination
 import CslibFrontier.Computability.Machines.Turing.MultiTape.Complexity.PolyTime.Nat.Choose
 
+set_option backward.isDefEq.respectTransparency false
+
 /-!
 # Polynomial-time recovery of the required-block profile
 
@@ -22,16 +24,6 @@ theorem map_range_eq_ofFn {β : Type*} (n : Nat) (f : Nat → β) :
   rw [List.ofFn_eq_map, ← List.map_coe_finRange_eq_range, List.map_map]
   rfl
 
-/-- A concrete rectangular table for the reciprocal-binomial matrix. -/
-def requiredBlockTable (M m₀ : Nat) : RatTable :=
-  ⟨M, M, (List.range M).map fun j => (List.range M).map fun k =>
-    1 / (Nat.choose (m₀ + j + M - 1) (m₀ + j + k) : Rat)⟩
-
-theorem requiredBlockTable_toMatrix (M m₀ : Nat) :
-    (requiredBlockTable M m₀).toMatrix = requiredBlockMatrix M m₀ := by
-  ext j k
-  simp [RatTable.toMatrix, RatTable.entry, requiredBlockTable, requiredBlockMatrix]
-
 /-- A verified solver returns the specified solution whenever the matrix is injective. -/
 theorem ratSolve_eq_some_of_injective (A : RatTable) (b : List Rat)
     (x : Fin A.numCols → Rat) (hinj : Function.Injective A.toMatrix.mulVec)
@@ -51,28 +43,34 @@ theorem ratSolve_eq_some_of_injective (A : RatTable) (b : List Rat)
         simpa [List.getD_eq_getElem, hi] using h
     simp [hlist]
 
-/-- Execute fraction-free rational elimination. Malformed query lists are totalized. -/
-def solveRequiredProfile (M m₀ : Nat) (values : List Rat) : List Rat :=
-  (ratSolve ⟨requiredBlockTable M m₀, values⟩).solution.getD []
+def strideRequiredTable (M base step : Nat) : RatTable :=
+  ⟨M, M, (List.range M).map fun j => (List.range M).map fun k =>
+    1 / (Nat.choose (base + step * j + M - 1) (base + step * j + k) : Rat)⟩
 
-theorem solveRequiredProfile_eq (M m₀ : Nat) (a : Nat → Rat) :
-    solveRequiredProfile M m₀
-        (List.ofFn fun j : Fin M => ∑ k ∈ Finset.range M,
-          a k / (Nat.choose (m₀ + j.val + M - 1) (m₀ + j.val + k) : Rat)) =
+theorem strideRequiredTable_toMatrix (M base step : Nat) :
+    (strideRequiredTable M base step).toMatrix = strideRequiredMatrix M base step := by
+  ext j k
+  simp [strideRequiredTable, strideRequiredMatrix, RatTable.toMatrix, RatTable.entry]
+
+def solveStrideRequiredProfile (M base step : Nat) (values : List Rat) : List Rat :=
+  (ratSolve ⟨strideRequiredTable M base step, values⟩).solution.getD []
+
+theorem solveStrideRequiredProfile_eq (M base step : Nat) (hs : 0 < step) (a : Nat → Rat) :
+    solveStrideRequiredProfile M base step
+      (List.ofFn fun j : Fin M => ∑ k ∈ Finset.range M,
+        a k / (Nat.choose (base + step * j.val + M - 1) (base + step * j.val + k) : Rat)) =
       List.ofFn (fun k : Fin M => a k.val) := by
-  unfold solveRequiredProfile
+  unfold solveStrideRequiredProfile
   rw [ratSolve_eq_some_of_injective _ _ (fun k => a k.val)]
   · rfl
-  · rw [requiredBlockTable_toMatrix]
-    exact requiredBlockMatrix_injective M m₀
-  · rw [requiredBlockTable_toMatrix]
+  · rw [strideRequiredTable_toMatrix]
+    exact strideRequiredMatrix_injective M base step hs
+  · rw [strideRequiredTable_toMatrix]
     funext j
-    change (requiredBlockMatrix M m₀ *ᵥ fun k => a k.val) (show Fin M from j) = _
-    rw [requiredBlockMatrix_mulVec]
-    simp [show j.val < M from j.isLt]
-
-/-- Unary dimensions and binary rational query values. -/
-abbrev profileInputEncoding := encPair (encPair encUnary encUnary) (encList encRat)
+    change (strideRequiredMatrix M base step *ᵥ (fun k => a k.val)) (show Fin M from j) = _
+    rw [strideRequiredMatrix_mulVec]
+    have hj : j.val < M := j.isLt
+    simp [hj]
 
 @[fun_prop]
 theorem polyTime_ratNatCast :
@@ -82,19 +80,76 @@ theorem polyTime_ratNatCast :
   simpa using h
 
 @[fun_prop]
+theorem polyTime_strideRequiredTable :
+    ComputableInPolyTime (fun p : (Nat × Nat) × Nat => strideRequiredTable p.1.1 p.1.2 p.2)
+      (encPair (encPair encUnary encUnary) encUnary) RatTable.enc := by
+  unfold strideRequiredTable
+  fun_prop
+
+@[fun_prop]
+theorem polyTime_solveStrideRequiredProfile :
+    ComputableInPolyTime
+      (fun p : ((Nat × Nat) × Nat) × List Rat => solveStrideRequiredProfile p.1.1.1 p.1.1.2 p.1.2 p.2)
+      (encPair (encPair (encPair encUnary encUnary) encUnary) (encList encRat))
+      (encList encRat) := by
+  have hm : ComputableInPolyTime
+      (fun p : ((Nat × Nat) × Nat) × List Rat => strideRequiredTable p.1.1.1 p.1.1.2 p.1.2)
+      (encPair (encPair (encPair encUnary encUnary) encUnary) (encList encRat)) RatTable.enc :=
+    polyTime_strideRequiredTable.comp (ComputableInPolyTime.fst _ _)
+  have hz : ComputableInPolyTime
+      (fun _ : ((Nat × Nat) × Nat) × List Rat => ([] : List Rat))
+      (encPair (encPair (encPair encUnary encUnary) encUnary) (encList encRat))
+      (encList encRat) := ComputableInPolyTime.const _
+  unfold solveStrideRequiredProfile
+  fun_prop
+
+@[fun_prop]
+theorem polyTime_solveStrideRequiredProfile' {X : Type} {enc : X ↪ List Bool}
+    {M base step : X → Nat} {values : X → List Rat}
+    (hM : ComputableInPolyTime M enc encUnary)
+    (hb : ComputableInPolyTime base enc encUnary)
+    (hs : ComputableInPolyTime step enc encUnary)
+    (hv : ComputableInPolyTime values enc (encList encRat)) :
+    ComputableInPolyTime (fun x => solveStrideRequiredProfile (M x) (base x) (step x) (values x))
+      enc (encList encRat) := polyTime_solveStrideRequiredProfile.comp
+    (g := fun x => (((M x, base x), step x), values x)) (((hM.prod hb).prod hs).prod hv)
+
+/-- The table for consecutive query sizes. -/
+def requiredBlockTable (M m₀ : Nat) : RatTable := strideRequiredTable M m₀ 1
+
+theorem requiredBlockTable_toMatrix (M m₀ : Nat) :
+    (requiredBlockTable M m₀).toMatrix = requiredBlockMatrix M m₀ :=
+  strideRequiredTable_toMatrix M m₀ 1
+
+/-- Execute fraction-free rational elimination. Malformed query lists are totalized. -/
+def solveRequiredProfile (M m₀ : Nat) (values : List Rat) : List Rat :=
+  solveStrideRequiredProfile M m₀ 1 values
+
+theorem solveRequiredProfile_eq (M m₀ : Nat) (a : Nat → Rat) :
+    solveRequiredProfile M m₀
+        (List.ofFn fun j : Fin M => ∑ k ∈ Finset.range M,
+          a k / (Nat.choose (m₀ + j.val + M - 1) (m₀ + j.val + k) : Rat)) =
+      List.ofFn (fun k : Fin M => a k.val) := by
+  simpa only [solveRequiredProfile, Nat.one_mul] using
+    solveStrideRequiredProfile_eq M m₀ 1 Nat.one_pos a
+
+/-- Unary dimensions and binary rational query values. -/
+abbrev profileInputEncoding := encPair (encPair encUnary encUnary) (encList encRat)
+
+@[fun_prop]
 theorem polyTime_requiredBlockTable :
     ComputableInPolyTime (fun p : Nat × Nat => requiredBlockTable p.1 p.2)
       (encPair encUnary encUnary) RatTable.enc := by
-  unfold requiredBlockTable
-  fun_prop
+  exact polyTime_strideRequiredTable.comp (g := fun p : Nat × Nat => (p, 1))
+    (ComputableInPolyTime.id'.prod (ComputableInPolyTime.const 1))
 
 /-- Machine-based polynomial-time recovery, using CSLib's exact rational solver. -/
 @[fun_prop]
 theorem polyTime_solveRequiredProfile :
     ComputableInPolyTime (fun p : (Nat × Nat) × List Rat =>
       solveRequiredProfile p.1.1 p.1.2 p.2) profileInputEncoding (encList encRat) := by
-  unfold solveRequiredProfile profileInputEncoding
-  fun_prop
+  exact polyTime_solveStrideRequiredProfile.comp
+    (g := fun p : (Nat × Nat) × List Rat => ((p.1, 1), p.2)) (by unfold profileInputEncoding; fun_prop)
 
 @[fun_prop]
 theorem polyTime_solveRequiredProfile' {X : Type} {enc : X ↪ List Bool}

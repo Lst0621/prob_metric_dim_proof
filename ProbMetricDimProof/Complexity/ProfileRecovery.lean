@@ -16,38 +16,53 @@ namespace ProbMetricDimProof
 
 open scoped BigOperators Matrix
 
-/-- The square matrix of reciprocal-binomial query weights. -/
+def strideRequiredMatrix (M base step : Nat) : Matrix (Fin M) (Fin M) Rat :=
+  fun j k => 1 / (Nat.choose (base + step * j.val + M - 1) (base + step * j.val + k.val) : Rat)
+
+theorem strideRequiredMatrix_mulVec (M base step : Nat) (a : Nat → Rat) (j : Fin M) :
+    (strideRequiredMatrix M base step *ᵥ (fun k => a k.val)) j =
+      ∑ k ∈ Finset.range M, a k /
+        (Nat.choose (base + step * j.val + M - 1) (base + step * j.val + k) : Rat) := by
+  simp only [Matrix.mulVec, dotProduct, strideRequiredMatrix, one_div_mul_eq_div]
+  exact Fin.sum_univ_eq_sum_range (fun k : Nat => a k /
+    (Nat.choose (base + step * j.val + M - 1) (base + step * j.val + k) : Rat)) M
+
+theorem strideRequiredMatrix_injective (M base step : Nat) (hs : 0 < step) :
+    Function.Injective (strideRequiredMatrix M base step).mulVec := by
+  intro a b hab
+  let a' : Nat → Rat := fun k => if h : k < M then a ⟨k, h⟩ else 0
+  let b' : Nat → Rat := fun k => if h : k < M then b ⟨k, h⟩ else 0
+  have ha : (fun k : Fin M => a' k.val) = a := by funext k; simp [a', k.isLt]
+  have hb : (fun k : Fin M => b' k.val) = b := by funext k; simp [b', k.isLt]
+  have hpoint : Function.Injective (fun j : Fin M => base + step * j.val) := by
+    intro i j hij
+    exact Fin.ext (Nat.eq_of_mul_eq_mul_left hs (Nat.add_left_cancel hij))
+  have hvals : ∀ j : Fin M,
+      (∑ k ∈ Finset.range M, a' k /
+        (Nat.choose (base + step * j.val + M - 1) (base + step * j.val + k) : Rat)) =
+      ∑ k ∈ Finset.range M, b' k /
+        (Nat.choose (base + step * j.val + M - 1) (base + step * j.val + k) : Rat) := by
+    intro j
+    rw [← strideRequiredMatrix_mulVec M base step a' j,
+      ← strideRequiredMatrix_mulVec M base step b' j, ha, hb]
+    exact congrFun hab j
+  have hc := eq_of_requireLeft_sums_eq_points M _ hpoint a' b' hvals
+  funext k
+  simpa [a', b', k.isLt] using hc k.val k.isLt
+
+/-- The reciprocal-binomial matrix for consecutive query sizes. -/
 def requiredBlockMatrix (M m₀ : Nat) : Matrix (Fin M) (Fin M) Rat :=
-  fun j k => 1 / (Nat.choose (m₀ + j.val + M - 1) (m₀ + j.val + k.val) : Rat)
+  strideRequiredMatrix M m₀ 1
 
 theorem requiredBlockMatrix_mulVec (M m₀ : Nat) (a : Nat → Rat) (j : Fin M) :
     (requiredBlockMatrix M m₀ *ᵥ (fun k => a k.val)) j =
       ∑ k ∈ Finset.range M,
         a k / (Nat.choose (m₀ + j.val + M - 1) (m₀ + j.val + k) : Rat) := by
-  simp only [Matrix.mulVec, dotProduct, requiredBlockMatrix, one_div_mul_eq_div]
-  exact Fin.sum_univ_eq_sum_range
-    (fun k : Nat => a k /
-      (Nat.choose (m₀ + j.val + M - 1) (m₀ + j.val + k) : Rat)) M
-
-private def extendProfile {M : Nat} (a : Fin M → Rat) (k : Nat) : Rat :=
-  if h : k < M then a ⟨k, h⟩ else 0
-
-private theorem extendProfile_fin {M : Nat} (a : Fin M → Rat) :
-    (fun k : Fin M => extendProfile a k.val) = a := by
-  funext k
-  simp [extendProfile, k.isLt]
+  simpa only [requiredBlockMatrix, Nat.one_mul] using strideRequiredMatrix_mulVec M m₀ 1 a j
 
 theorem requiredBlockMatrix_injective (M m₀ : Nat) :
-    Function.Injective (requiredBlockMatrix M m₀).mulVec := by
-  intro a b hab
-  have hcoeff := eq_of_requireLeft_sums_eq M m₀ (extendProfile a) (extendProfile b) (by
-    intro j hj
-    have h := congrFun hab ⟨j, hj⟩
-    rw [← extendProfile_fin a, ← extendProfile_fin b,
-      requiredBlockMatrix_mulVec, requiredBlockMatrix_mulVec] at h
-    exact h)
-  funext k
-  simpa [extendProfile, k.isLt] using hcoeff k.val k.isLt
+    Function.Injective (requiredBlockMatrix M m₀).mulVec :=
+  strideRequiredMatrix_injective M m₀ 1 Nat.one_pos
 
 theorem requiredBlockMatrix_isUnit_det (M m₀ : Nat) :
     IsUnit (requiredBlockMatrix M m₀).det :=

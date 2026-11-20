@@ -44,16 +44,14 @@ namespace ProbMetricDimProof.Hardness
 open Turing.MultiTapeTM Cslib.Complexity ProbMetricDimProof.Counting
 
 def AnswersConnectedInfinityPdimBits (notion : PdimNotion) (A : Set (List Bool)) : Prop :=
-  ∀ G : List (List Bool), (adjacencyGraph G).Connected → ∀ i,
-    encPair adjacencyEncoding encNat (G, i) ∈ A ↔ (scaledInfinityAdjacencyPdim notion G).testBit i
+  AnswersConnectedGraphBits (scaledInfinityAdjacencyPdim notion) A
 
 /-- The old connected-query programs also prove hardness of the infinity-aware function. -/
 theorem scaledInfinityAdjacencyPdim_sharpPHard_connected (notion : PdimNotion)
     {α : Type} {enc : α ↪ List Bool} {f : α → Nat} (hf : f ∈ SharpP enc) :
     PolyTimeOracleProgram enc encNat (AnswersConnectedInfinityPdimBits notion) (· = f) := by
   have hlegacy : PolyTimeOracleProgram enc encNat
-      (fun A => ∀ G : List (List Bool), (adjacencyGraph G).Connected → ∀ i,
-        encPair adjacencyEncoding encNat (G, i) ∈ A ↔ (connectedScaledPdim notion G).testBit i)
+      (AnswersConnectedGraphBits (connectedScaledPdim notion))
       (· = f) := by
     cases notion with
     | vertex => exact scaledAdjacencyPdim_sharpPHard_connected hf
@@ -67,13 +65,8 @@ theorem scaledInfinityAdjacencyPdim_sharpPHard_connected (notion : PdimNotion)
 theorem scaledInfinityAdjacencyPdim_sharpPHard (notion : PdimNotion)
     {α : Type} {enc : α ↪ List Bool} {f : α → Nat} (hf : f ∈ SharpP enc) :
     ComputableInPolyTimeWithOracle (bitGraph adjacencyEncoding (scaledInfinityAdjacencyPdim notion))
-      f enc encNat := by
-  have hA : AnswersConnectedInfinityPdimBits notion
-      (bitGraph adjacencyEncoding (scaledInfinityAdjacencyPdim notion)) :=
-    fun G _ i => answersBits_bitGraph adjacencyEncoding (scaledInfinityAdjacencyPdim notion) G i
-  obtain ⟨_, hprogram, rfl⟩ :=
-    (scaledInfinityAdjacencyPdim_sharpPHard_connected notion hf).exists_computableInPolyTimeWithOracle hA
-  exact hprogram
+      f enc encNat :=
+  computableInPolyTimeWithGraphOracle (scaledInfinityAdjacencyPdim_sharpPHard_connected notion hf)
 
 theorem scaledInfinityAdjacencyPdim_sharpPComplete (notion : PdimNotion) :
     scaledInfinityAdjacencyPdim notion ∈ SharpP adjacencyEncoding ∧

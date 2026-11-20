@@ -42,13 +42,24 @@ def verifyDistanceWord (A : List (List Bool)) (word : List Bool) : Bool :=
   (word == encodeDistanceTable A.length (decodeDistanceTable A.length word)) &&
     verifyDistances A (decodeDistanceTable A.length word)
 
+/-- Count subset witnesses only for an accepted distance word. -/
+def distanceWitnessContribution (verify : List (List Bool) → List Bool → Bool)
+    (count : List (List Bool) → List (List Nat) → Nat)
+    (A : List (List Bool)) (word : List Bool) : Nat :=
+  if verify A word then count A (decodeDistanceTable A.length word) else 0
+
+def distanceWitnessCount (verify : List (List Bool) → List Bool → Bool)
+    (count : List (List Bool) → List (List Nat) → Nat) (A : List (List Bool)) : Nat :=
+  ∑ w : Fin (A.length * A.length * A.length) → Bool,
+    distanceWitnessContribution verify count A (List.ofFn w)
+
 /-- The contribution of one distance certificate, including the subset witness count. -/
 def graphWitnessContribution (A : List (List Bool)) (word : List Bool) : Nat :=
-  if verifyDistanceWord A word then tableCount (decodeDistanceTable A.length word) else 0
+  distanceWitnessContribution verifyDistanceWord (fun _ => tableCount) A word
 
 /-- The total count over distance certificates. -/
 def graphWitnessCount (A : List (List Bool)) : Nat :=
-  ∑ w : Fin (A.length * A.length * A.length) → Bool, graphWitnessContribution A (List.ofFn w)
+  distanceWitnessCount verifyDistanceWord (fun _ => tableCount) A
 
 @[simp]
 theorem length_decodeDistanceTable (n : Nat) (word : List Bool) :
@@ -61,12 +72,13 @@ theorem length_encodeDistanceTable (n : Nat) (D : List (List Nat)) :
 theorem entry_decodeDistanceTable (n : Nat) (word : List Bool) {u v : Nat}
     (hu : u < n) (hv : v < n) :
     entry (decodeDistanceTable n word) u v = readDistance n word (n * u + v) := by
-  simp [entry, decodeDistanceTable, List.getD, List.getElem?_map, List.getElem?_range, hu, hv]
+  simp [entry, decodeDistanceTable, List.getD, hu, hv]
 
-theorem decodeDistanceTable_eq_of_verify {A : List (List Bool)} {word word' : List Bool}
-    (h : verifyDistances A (decodeDistanceTable A.length word) = true)
-    (h' : verifyDistances A (decodeDistanceTable A.length word') = true) :
-    decodeDistanceTable A.length word = decodeDistanceTable A.length word' := by
+/-- Two decoded tables with the same entries have the same canonical shape. -/
+theorem decodeDistanceTable_eq_of_entries {n : Nat} {word word' : List Bool}
+    (h : ∀ u < n, ∀ v < n, entry (decodeDistanceTable n word) u v =
+      entry (decodeDistanceTable n word') u v) :
+    decodeDistanceTable n word = decodeDistanceTable n word' := by
   unfold decodeDistanceTable
   apply List.map_congr_left
   intro u hu
@@ -74,9 +86,15 @@ theorem decodeDistanceTable_eq_of_verify {A : List (List Bool)} {word word' : Li
   intro v hv
   have hu' := List.mem_range.mp hu
   have hv' := List.mem_range.mp hv
-  have hd := (dist_eq_of_verifyDistances h ⟨u, hu'⟩ ⟨v, hv'⟩).symm.trans
-    (dist_eq_of_verifyDistances h' ⟨u, hu'⟩ ⟨v, hv'⟩)
-  simpa only [entry_decodeDistanceTable _ _ hu' hv'] using hd
+  simpa only [entry_decodeDistanceTable _ _ hu' hv'] using h u hu' v hv'
+
+theorem decodeDistanceTable_eq_of_verify {A : List (List Bool)} {word word' : List Bool}
+    (h : verifyDistances A (decodeDistanceTable A.length word) = true)
+    (h' : verifyDistances A (decodeDistanceTable A.length word') = true) :
+    decodeDistanceTable A.length word = decodeDistanceTable A.length word' :=
+  decodeDistanceTable_eq_of_entries fun u hu v hv =>
+    (dist_eq_of_verifyDistances h ⟨u, hu⟩ ⟨v, hv⟩).symm.trans
+      (dist_eq_of_verifyDistances h' ⟨u, hu⟩ ⟨v, hv⟩)
 
 /-- There is at most one accepted distance word, so distances never multiply the count. -/
 theorem verifyDistanceWord_unique {A : List (List Bool)} {word word' : List Bool}
@@ -187,36 +205,51 @@ theorem factorial_mul_pdimClosedForm_adjacency (A : List (List Bool))
       (scaledAdjacencyPdim A : Rat) := by
   rw [← graphDistanceTable_count, ← graphDistanceTable_count_eq hconn]
 
-/-- The unique distance certificate preserves the exact graph count. -/
-theorem graphWitnessCount_eq_scaledAdjacencyPdim (A : List (List Bool)) :
-    graphWitnessCount A = scaledAdjacencyPdim A := by
+/-- An accepted canonical word contributes once when the verifier has unique answers. -/
+theorem distanceWitnessCount_eq_of_unique {verify : List (List Bool) → List Bool → Bool}
+    (count : List (List Bool) → List (List Nat) → Nat) (A : List (List Bool)) (D : List (List Nat))
+    (hvalid : verify A (encodeDistanceTable A.length D) = true)
+    (hdecode : decodeDistanceTable A.length (encodeDistanceTable A.length D) = D)
+    (hunique : ∀ {w w'}, verify A w = true → verify A w' = true → w = w') :
+    distanceWitnessCount verify count A = count A D := by
   classical
-  by_cases hconn : (adjacencyGraph A).Connected
-  · let word := encodeDistanceTable A.length (graphDistanceTable A)
-    let w := Cslib.BitString.ofList (A.length * A.length * A.length) word
-    have hw : List.ofFn w = word := Cslib.BitString.ofFn_ofList (by simp [word])
-    have hvalid : verifyDistanceWord A word = true := verify_encoded_graphDistanceTable hconn
-    unfold graphWitnessCount
-    rw [Finset.sum_eq_single w]
-    · rw [graphWitnessContribution, hw, hvalid]
-      simpa [word, decode_encode_graphDistanceTable hconn] using graphDistanceTable_count_eq hconn
-    · intro w' _ hne
-      unfold graphWitnessContribution
-      by_cases hv : verifyDistanceWord A (List.ofFn w') = true
-      · have heq := verifyDistanceWord_unique hv hvalid
-        have heq' : w' = w := List.ofFn_injective (heq.trans hw.symm)
-        exact (hne heq').elim
-      · simp [hv]
-    · simp
-  · rw [scaledAdjacencyPdim, ite_eq_right hconn]
-    unfold graphWitnessCount
+  let word := encodeDistanceTable A.length D
+  let w := Cslib.BitString.ofList (A.length * A.length * A.length) word
+  have hw : List.ofFn w = word := Cslib.BitString.ofFn_ofList (by simp [word])
+  unfold distanceWitnessCount
+  rw [Finset.sum_eq_single w]
+  · simp [distanceWitnessContribution, hw, word, hvalid, hdecode]
+  · intro w' _ hne
+    unfold distanceWitnessContribution
+    by_cases h : verify A (List.ofFn w') = true
+    · exact (hne (List.ofFn_injective ((hunique h hvalid).trans hw.symm))).elim
+    · simp [h]
+  · simp
+
+/-- The finite-distance verifier contributes no witnesses on disconnected inputs. -/
+theorem finiteDistanceWitnessCount_eq (count : List (List Bool) → List (List Nat) → Nat)
+    (A : List (List Bool)) (value : Nat)
+    (hconnected : (adjacencyGraph A).Connected → count A (graphDistanceTable A) = value)
+    (hdisconnected : ¬ (adjacencyGraph A).Connected → value = 0) :
+    distanceWitnessCount verifyDistanceWord count A = value := by
+  classical
+  by_cases hc : (adjacencyGraph A).Connected
+  · exact (distanceWitnessCount_eq_of_unique count A _ (verify_encoded_graphDistanceTable hc)
+      (decode_encode_graphDistanceTable hc) verifyDistanceWord_unique).trans (hconnected hc)
+  · rw [hdisconnected hc]
     apply Finset.sum_eq_zero
     intro w _
-    have hbad : verifyDistanceWord A (List.ofFn w) ≠ true := by
-      intro h
-      simp only [verifyDistanceWord, Bool.and_eq_true] at h
-      exact hconn (connected_of_verifyDistances h.2)
-    simp [graphWitnessContribution, hbad]
+    have hn : verifyDistanceWord A (List.ofFn w) ≠ true := by
+      intro hw
+      simp only [verifyDistanceWord, Bool.and_eq_true] at hw
+      exact hc (connected_of_verifyDistances hw.2)
+    simp [distanceWitnessContribution, hn]
+
+/-- The unique distance certificate preserves the exact graph count. -/
+theorem graphWitnessCount_eq_scaledAdjacencyPdim (A : List (List Bool)) :
+    graphWitnessCount A = scaledAdjacencyPdim A :=
+  finiteDistanceWitnessCount_eq (fun _ => tableCount) A _
+    graphDistanceTable_count_eq (by intro h; simp [scaledAdjacencyPdim, h])
 
 @[fun_prop]
 theorem polyTime_decodeDistanceTable :
@@ -270,22 +303,39 @@ theorem polyTime_verifyDistanceWord :
   unfold verifyDistanceWord adjacencyWordEncoding adjacencyEncoding
   fun_prop
 
+theorem distanceWitnessContribution_mem_SharpP {X : Type} {enc : X ↪ List Bool}
+    {verify : List (List Bool) → List Bool → Bool} {count : X → Nat}
+    {prepare : List (List Bool) → List (List Nat) → X}
+    (hverify : ComputableInPolyTime (fun p : List (List Bool) × List Bool => verify p.1 p.2)
+      adjacencyWordEncoding encBool)
+    (hcount : count ∈ SharpP enc)
+    (hprepare : ComputableInPolyTime (fun p : List (List Bool) × List (List Nat) => prepare p.1 p.2)
+      (encPair adjacencyEncoding tableEncoding) enc) :
+    (fun p : List (List Bool) × List Bool => distanceWitnessContribution verify
+      (fun A D => count (prepare A D)) p.1 p.2) ∈ SharpP adjacencyWordEncoding := by
+  unfold distanceWitnessContribution
+  apply SharpP.ite_mem hverify _ SharpP.zero_mem
+  apply SharpP.comp_mem hcount
+  exact hprepare.comp (g := fun p : List (List Bool) × List Bool =>
+    (p.1, decodeDistanceTable p.1.length p.2)) (by
+    unfold adjacencyWordEncoding adjacencyEncoding
+    fun_prop)
+
+theorem distanceWitnessCount_mem_SharpP
+    {verify : List (List Bool) → List Bool → Bool} {count : List (List Bool) → List (List Nat) → Nat}
+    (h : (fun p : List (List Bool) × List Bool => distanceWitnessContribution verify count p.1 p.2) ∈
+      SharpP adjacencyWordEncoding) :
+    distanceWitnessCount verify count ∈ SharpP adjacencyEncoding :=
+  SharpP.sum_bits_mem h (by unfold adjacencyEncoding; fun_prop)
+
 theorem graphWitnessContribution_mem_SharpP :
     (fun p : List (List Bool) × List Bool => graphWitnessContribution p.1 p.2) ∈
-      SharpP adjacencyWordEncoding := by
-  unfold graphWitnessContribution
-  apply SharpP.ite_mem polyTime_verifyDistanceWord
-  · exact SharpP.comp_mem (f := tableCount)
-      (g := fun p : List (List Bool) × List Bool => decodeDistanceTable p.1.length p.2)
-      tableCount_mem_SharpP (by
-      unfold adjacencyWordEncoding adjacencyEncoding
-      fun_prop)
-  · exact SharpP.zero_mem
+      SharpP adjacencyWordEncoding :=
+  distanceWitnessContribution_mem_SharpP (prepare := fun _ D => D)
+    polyTime_verifyDistanceWord tableCount_mem_SharpP (ComputableInPolyTime.snd _ _)
 
-theorem graphWitnessCount_mem_SharpP : graphWitnessCount ∈ SharpP adjacencyEncoding := by
-  exact SharpP.sum_bits_mem graphWitnessContribution_mem_SharpP (by
-    unfold adjacencyEncoding
-    fun_prop)
+theorem graphWitnessCount_mem_SharpP : graphWitnessCount ∈ SharpP adjacencyEncoding :=
+  distanceWitnessCount_mem_SharpP graphWitnessContribution_mem_SharpP
 
 /-- Actual #P membership for the scaled graph problem under Boolean adjacency-table input.
 Disconnected and empty inputs return zero; connected inputs give `(n - 1)! * pdim(G)`. -/

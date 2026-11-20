@@ -64,24 +64,18 @@ noncomputable def gadgetAnswers {v e : Nat} (D : EdgeList (Fin v) (Fin e)) : Lis
 /-- Executable postprocessing of graph-oracle answers returns the exact vertex-cover count. -/
 theorem recoverVertexCover_gadgetAnswers {v e : Nat} (D : EdgeList (Fin v) (Fin e)) :
     recoverVertexCover v e (gadgetAnswers D) = (D.vertexCoverCount : Rat) := by
-  have hvalues : (List.range (e + 1)).map (fun r =>
-      recoverCoverConstraint (v + e * (r + 1)) (landmarkBase v e)
-        ((gadgetAnswers D).getD r [])) =
-      List.ofFn (fun r : Fin (e + 1) =>
-        (coverConstraintCount (D.copies (r.val + 1)) : Rat)) := by
-    rw [map_range_eq_ofFn]
-    congr 1
-    funext r
-    have hrow := recoverCoverConstraint_eq (D.copies (r.val + 1)) (landmarkBase v e)
-      (fun j => scaledAdjacencyPdim
-        (gadgetAdjacencyTable (queryParameters D (r.val + 1) j.val))) (by
-          intro j
-          refine ⟨canonicalQueryCode v e (r.val + 1) j.val (by omega), ?_⟩
-          exact scaledAdjacencyPdim_gadget D (r.val + 1) j.val (by omega))
-    rw [gadgetAnswers, List.getD_map_range _ _ r.isLt]
-    simpa only [Fintype.card_sum, Fintype.card_prod, Fintype.card_fin,
-      map_range_eq_ofFn, Fin.val_cast] using hrow
-  rw [recoverVertexCover, hvalues]
-  simpa using recoverTopCoefficient_coverConstraint D
+  unfold recoverVertexCover
+  refine recoverTopCoefficient_eq_of_coverRows D (e := e) (by simp) (rowValue := fun r =>
+    recoverCoverConstraint (v + e * (r + 1)) (landmarkBase v e) ((gadgetAnswers D).getD r [])) ?_
+  intro r
+  have hrow := recoverCoverConstraint_eq (D.copies (r.val + 1)) (landmarkBase v e)
+    (fun j => scaledAdjacencyPdim
+      (gadgetAdjacencyTable (queryParameters D (r.val + 1) j.val))) (by
+        intro j
+        refine ⟨canonicalQueryCode v e (r.val + 1) j.val (by omega), ?_⟩
+        exact scaledAdjacencyPdim_gadget D (r.val + 1) j.val (by omega))
+  rw [gadgetAnswers, List.getD_map_range _ _ r.isLt]
+  simpa only [Fintype.card_sum, Fintype.card_prod, Fintype.card_fin,
+    map_range_eq_ofFn, Fin.val_cast] using hrow
 
 end ProbMetricDimProof.Hardness

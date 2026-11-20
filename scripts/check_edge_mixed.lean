@@ -171,4 +171,4 @@ example (notion : EdgeMixedNotion) :
 
 example (notion : EdgeMixedNotion) (answers : List (List Nat)) :
     forkCoverDecode notion { v := 1, e := 1, src := [0], dst := [0] } answers = 0 := by
-  simp [forkCoverDecode, validCoverInput]
+  simp [forkCoverDecode, decodeCoverBatch, validCoverInput]
