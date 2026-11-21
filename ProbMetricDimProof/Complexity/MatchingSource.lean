@@ -1,8 +1,8 @@
-import ProbMetricDimProof.Complexity.CountExtraction
+import ProbMetricDimProof.Complexity.VertexCover
 import CslibFrontier.Computability.Complexity.Problems.Permanent.Basic
 
 /-!
-# The permanent as a largest independent-set coefficient
+# The permanent as a count of largest partial matchings
 
 The vertices are the true cells of a Boolean matrix. Two cells conflict when
 they share a row or a column. Independent subsets are partial matchings, have
@@ -13,6 +13,11 @@ supported permutations counted by the permanent.
 namespace ProbMetricDimProof.Hardness
 
 open Cslib.Complexity
+
+/-- The number of subsets of size `n` with property `C`. -/
+def sizedSubsetCount {V : Type*} [Fintype V] [DecidableEq V] (C : Finset V → Prop)
+    [DecidablePred C] (n : Nat) : Nat :=
+  ((Finset.univ : Finset (Finset V)).filter fun I => C I ∧ I.card = n).card
 
 abbrev MatrixCell (A : List (List Bool)) :=
   {p : Fin A.length × Fin A.length // A[p.1.val].getD p.2.val false = true}
@@ -60,20 +65,6 @@ theorem partialMatching_card_le {A : List (List Bool)} (I : Finset (MatrixCell A
     (hI : IsPartialMatching I) : I.card ≤ A.length := by
   have h := Fintype.card_le_of_injective _ hI.1
   simpa using h
-
-theorem partialMatching_cloneSupport_iff {A : List (List Bool)} {T : Type*}
-    [Fintype T] [DecidableEq T] (S : Finset (MatrixCell A × T)) :
-    IsPartialMatching (cloneSupport S) ↔
-      ∀ x ∈ S, ∀ y ∈ S, ¬ CellConflict x.1 y.1 := by
-  rw [partialMatching_iff_no_conflicts]
-  constructor
-  · intro h x hx y hy
-    exact h x.1 (Finset.mem_image.mpr ⟨x, hx, rfl⟩)
-      y.1 (Finset.mem_image.mpr ⟨y, hy, rfl⟩)
-  · intro h x hx y hy
-    obtain ⟨u, hu, hux⟩ := Finset.mem_image.mp hx
-    obtain ⟨v, hv, hvy⟩ := Finset.mem_image.mp hy
-    simpa only [hux, hvy] using h u hu v hv
 
 abbrev SupportedPermutation (A : List (List Bool)) :=
   {σ : Equiv.Perm (Fin A.length) // ∀ i : Fin A.length, A[i.val].getD (σ i).val false = true}

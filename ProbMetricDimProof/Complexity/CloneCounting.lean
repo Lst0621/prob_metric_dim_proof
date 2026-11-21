@@ -3,11 +3,11 @@ import Mathlib.Data.Fintype.Powerset
 import Mathlib.Data.Fintype.BigOperators
 
 /-!
-# Counting subsets of cloned vertices
+# Subsets of cloned vertices
 
-Replacing each original vertex by `t` independent copies assigns weight
-`2^t - 1` to every active original vertex. This exact fiber-counting identity
-is used to extract maximum-size independent sets from a total cover count.
+A subset of `V × T` is determined by its support in `V` and a nonempty fiber
+over each supported vertex. `Complexity.PairPolynomial` uses this decomposition
+with `T = Bool` for the paired choices of the mixed fork gadget.
 -/
 
 namespace ProbMetricDimProof.Hardness
@@ -94,30 +94,5 @@ def cloneSupportEquiv (I : Finset V) :
       exact ht
     · intro ht
       exact ⟨v.property, ht⟩
-
-theorem card_nonempty_finsets : Fintype.card {U : Finset T // U.Nonempty} =
-    2 ^ Fintype.card T - 1 := by
-  rw [Fintype.card_subtype]
-  have hfilter : ((Finset.univ : Finset (Finset T)).filter Finset.Nonempty) =
-      Finset.univ.erase ∅ := by
-    ext U
-    simp [Finset.nonempty_iff_ne_empty]
-  rw [hfilter, Finset.card_erase_of_mem (Finset.mem_univ _), Finset.card_univ,
-    Fintype.card_finset]
-
-theorem card_cloneSupport_fiber (I : Finset V) :
-    Fintype.card {S : Finset (V × T) // cloneSupport S = I} =
-      (2 ^ Fintype.card T - 1) ^ I.card := by
-  rw [Fintype.card_congr (cloneSupportEquiv (T := T) I), Fintype.card_fun,
-    card_nonempty_finsets, Fintype.card_coe]
-
-/-- Exact weighted count of every property that depends only on the active original vertices. -/
-theorem card_cloneFilter (C : Finset V → Prop) [DecidablePred C] :
-    ((Finset.univ : Finset (Finset (V × T))).filter fun S => C (cloneSupport S)).card =
-      ∑ I : Finset V, if C I then (2 ^ Fintype.card T - 1) ^ I.card else 0 := by
-  rw [Finset.card_filter, ← Fintype.sum_fiberwise' (cloneSupport (T := T))
-    (fun I => if C I then 1 else 0)]
-  simp only [Finset.sum_const, Finset.card_univ, card_cloneSupport_fiber, smul_ite,
-    nsmul_one, nsmul_zero, Nat.cast_id]
 
 end ProbMetricDimProof.Hardness

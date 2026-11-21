@@ -77,11 +77,6 @@ theorem InfinityDistanceCertificate.dist_eq (C : InfinityDistanceCertificate G d
     have hf : ¬ d u v < Fintype.card V := fun hf => h ((C.finite_iff_reachable u v).mp hf)
     omega
 
-theorem InfinityDistanceCertificate.unique (C : InfinityDistanceCertificate G d)
-    {d' : V → V → Nat} (C' : InfinityDistanceCertificate G d') : d = d' := by
-  funext u v
-  exact (C.dist_eq u v).trans (C'.dist_eq u v).symm
-
 theorem infinityDist_eq_card_iff (G : SimpleGraph V) (u v : V) :
     infinityDist G u v = Fintype.card V ↔ ¬ G.Reachable u v := by
   have hb := infinityDist_le G u v

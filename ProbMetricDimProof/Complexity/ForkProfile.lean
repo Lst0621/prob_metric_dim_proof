@@ -1,5 +1,5 @@
 import ProbMetricDimProof.Complexity.ForkMixedResolving
-import ProbMetricDimProof.Complexity.SharpPHardness
+import ProbMetricDimProof.Complexity.GadgetPDim
 
 set_option backward.isDefEq.respectTransparency true
 

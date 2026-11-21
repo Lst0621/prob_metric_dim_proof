@@ -105,13 +105,6 @@ theorem factorial_mul_pdimClosedForm_rectangular (n : Nat) (D : List (List Nat))
   simpa only [Fintype.card_fin] using
     factorial_mul_pdimClosedForm (rectangularObservationSystem n D).Resolving
 
-/-- A square table uses its row count as the number of landmarks. -/
-def nonresolving (D : List (List Nat)) (w : List Bool) : Bool :=
-  rectangularNonresolving D.length D w
-
-def subsetWeight (D : List (List Nat)) (w : List Bool) : Nat :=
-  rectangularSubsetWeight D.length D w
-
 def tableCount (D : List (List Nat)) : Nat := rectangularTableCount D.length D
 
 def observationSystem (D : List (List Nat)) : ResolverSystem (Fin D.length) (Fin D.length) :=
@@ -119,22 +112,6 @@ def observationSystem (D : List (List Nat)) : ResolverSystem (Fin D.length) (Fin
 
 instance (D : List (List Nat)) : DecidablePred (observationSystem D).Resolving :=
   inferInstanceAs (DecidablePred (rectangularObservationSystem D.length D).Resolving)
-
-theorem nonresolving_ofFn (D : List (List Nat)) (w : Fin D.length → Bool) :
-    nonresolving D (List.ofFn w) = true ↔
-      ¬ (observationSystem D).Resolving (boolMaskEquivFinset w) :=
-  rectangularNonresolving_ofFn D.length D w
-
-theorem subsetWeight_ofFn (D : List (List Nat)) (w : Fin D.length → Bool) :
-    subsetWeight D (List.ofFn w) =
-      subsetWitnessCount (observationSystem D).Resolving (boolMaskEquivFinset w) :=
-  rectangularSubsetWeight_ofFn D.length D w
-
-/-- The executable count equals the generic weighted non-resolving profile sum. -/
-theorem tableCount_eq_scaledProfileSum (D : List (List Nat)) :
-    tableCount D = scaledProfileSum D.length
-      (nonResolvingCount (Fin D.length) (observationSystem D).Resolving) :=
-  rectangularTableCount_eq_scaledProfileSum D.length D
 
 /-- Exact counting identity, without any assumption that the table is a metric. -/
 theorem factorial_mul_pdimClosedForm_observationSystem (D : List (List Nat)) :

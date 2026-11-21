@@ -252,21 +252,55 @@ polynomial-time Turing reductions, already with connected query graphs.
 
 The infinity-aware functions `scaledInfinityVertexPdim`,
 `scaledInfinityEdgePdim`, and `scaledInfinityMixedPdim` cover disconnected graphs
-as well. They use the actual extended shortest-path distance: unreachable pairs
-have distance infinity. All three are #P-complete under polynomial-time Turing
-reductions, and agree with the earlier functions on connected inputs.
-The older `scaledAdjacency*` functions retain their zero-on-disconnected convention.
-Internally, infinity is encoded by the vertex count, above every finite shortest
-distance. A unique local distance certificate prevents extra counting multiplicity.
+as well. They are defined as `(n - 1)!` times the closed form for the actual
+extended shortest-path distance: unreachable pairs have distance infinity. All
+three are #P-complete under polynomial-time Turing reductions, and agree with the
+earlier functions on connected inputs. The older `scaledAdjacency*` functions
+retain their zero-on-disconnected convention. Inside the membership verifier,
+infinity is encoded by the vertex count, above every finite shortest distance; a
+unique local distance certificate prevents extra counting multiplicity.
+`Complexity.Expectation` states each function as `(n - 1)!` times the expected
+first resolving time of actual i.i.d. uniform vertex draws: on connected inputs
+for the `scaledAdjacency*` functions, and on every input with at least one vertex
+for the infinity-aware functions.
+
+Hardness reduces from CSLib's verified 0/1 permanent. The true cells of an
+`n`-row matrix, with rook conflicts repeated `max(N - n, 0) + 1` times, form the source
+graph of a gadget whose resolving sets are exactly the sets that meet every
+landmark pair and whose choice and gadget pairs satisfy a cover constraint.
+Gadget queries with consecutive numbers of landmark pairs determine the whole
+profile of that constraint. When `n ≤ N`, its entry at level `N - n` is the
+permanent: below the multiplicity, solutions are vertex covers, and the
+complement of a cover is a partial matching. `decodePermanent` reads this entry
+when `0 < n ≤ N`. It returns `0` when `N < n` and `1` for the empty matrix.
+The earlier standalone theorem `coverCount_sharpPMetricHard`, #P-hardness of
+counting vertex covers by cloning matrix cells, has been retired. The graph
+reductions now start directly from the permanent, and the manuscript does not
+use vertex-cover counting.
+
+Module paths changed in this rewrite. `Complexity.SharpPHardness` is now
+`Complexity.GadgetPDim`. The forwarding modules `Complexity.RectangularMembership`
+and `Complexity.StrideProfileAlgorithm` are replaced by `Complexity.MatrixMembership`
+and `Complexity.ProfileAlgorithm`. `Complexity.PermanentCoverReduction` was removed. Its function
+`permanentCoverInput` now lives in `Complexity.PermanentProfile` with the same name
+and type, but its output changed. It now builds the conflict graph with one vertex
+per true cell, where it used to build the cloned vertex-cover input. For the
+all-true 2 × 2 matrix it gives 4 vertices and 4 edges, where it gave 24 and 144.
+Callers that relied on the cloned graph, or on its decoder `permanentCoverDecode`,
+need the old construction from version control.
+`Complexity.CountExtraction`, `Complexity.InterpolationAlgorithm`, and
+`Complexity.ReductionBounds` were removed with the vertex-cover route and have no
+replacement.
 
 - `Complexity.Integrality`: `(n - 1)! * pdim = ∑_k k! (n - 1 - k)! N_k`, which
   is a natural number.
 - `Complexity.CountingWitness`: the weighted profile sum counts each smaller
   non-resolving subset with the exact factorial witness multiplicity; Boolean
   masks represent subsets bijectively.
-- `Complexity.ObservationTable`: an executable weighted subset count equals
-  the scaled pdim closed form of the table's observation system. Tables of
-  actual graph distances give the same count as the graph.
+- `Complexity.ObservationTable` and `Complexity.MatrixMembership`: an executable
+  weighted subset count equals the scaled pdim closed form of a table's
+  observation system, and belongs to #P. Tables of actual graph distances give
+  the same count as the graph.
 - `Graph.DistanceCertificate`: zero, predecessor, and edge-Lipschitz checks
   uniquely certify actual shortest distances; connected graph distances fit
   in blocks of width `n`.
@@ -275,16 +309,9 @@ distance. A unique local distance certificate prevents extra counting multiplici
 - `Complexity.GraphMembership`: actual #P membership for the scaled graph
   problem under adjacency encoding. Exactly one canonical distance certificate
   is accepted on connected input. Disconnected and empty inputs return zero.
-- `Complexity.RectangularMembership` and `Complexity.EdgeMixedMembership`:
-  separate object and landmark counts, enumerate actual unordered edges once,
-  and prove machine-based #P membership for edge and mixed graph pdim.
-- `Complexity.ForkEdgeResolving` and `Complexity.ForkMixedResolving`: exact
-  cover-constraint characterizations of a shared connected fork gadget.
-- `Complexity.ForkRecovery` and `Complexity.ForkCoverReduction`: certified
-  query construction and exact recovery of vertex-cover counts. Mixed recovery
-  first inverts the polynomial substitution `X ↦ 2X + X²`.
-- `Complexity.EdgeMixedCompleteness`: #P-completeness of both factorial-scaled
-  means under strict polynomial-time bit-oracle reductions.
+- `Complexity.EdgeMixedMembership`: separate object and landmark counts,
+  enumerate actual unordered edges once, and prove machine-based #P membership
+  for edge and mixed graph pdim.
 - `Graph.ExtendedDistance`, `Graph.InfinityDistanceCertificate`, and
   `Complexity.InfinityAdjacency`: infinity-aware observations and a unique
   polynomial-time distance verifier for all finite graphs.
@@ -293,55 +320,57 @@ distance. A unique local distance certificate prevents extra counting multiplici
   disconnected inputs, with the same factorial scaling.
 - `Complexity.PairLumping`: if resolution depends only on which equal-size
   blocks a set meets, pdim is the block-level value scaled by `n / (s |P|)`.
-- `Complexity.RequiredBlock`: the closed form with a block of required
-  coupons, and recovery of the profile from consecutive block sizes.
-- `Complexity.ProfileRecovery`: an explicit reciprocal-binomial matrix inverse
-  and a correctness theorem recovering every rational profile, including the
-  empty profile. This algebraic inverse has no machine-time bound here.
+- `Complexity.RequiredBlock` and `Complexity.ProfileRecovery`: the closed form
+  with a block of required coupons; its reciprocal-binomial query matrix is a
+  diagonally scaled Vandermonde matrix in rising factorials, hence invertible.
 - `Complexity.ProfileAlgorithm` and `Complexity.RationalArithmetic`: executable
   profile recovery using CSLib's verified Bareiss solver, with binary rational
-  sums and products and machine-based polynomial-time certificates.
-- `Complexity.InterpolationAlgorithm` and `Complexity.GadgetRecovery`: exact
-  recovery of vertex-cover counts from factorial-scaled gadget answers,
-  including polynomial-time normalization, profile solving, and interpolation.
-- `Complexity.GadgetGraph`: a connected diameter-two gadget graph built from
-  an edge list, and its exact resolving-set characterization.
-- `Complexity.VertexCover`: interpolation over edge multiplicities recovers the
-  number of vertex covers.
-- `Complexity.SharpPHardness`: `vertexCoverCount_eq_of_pdim_eq`, which says that
-  pdim values of polynomially many gadget graphs determine the number of
-  vertex covers, together with the explicit pdim formula
-  `gadget_pdimClosedForm` and existence of landmark codes.
-- `Complexity.ReductionBounds`: the explicit landmark base
-  `2v + e(e + 1) + 2`, at most `(e + 1)(v + e(e + 1))` queries, and at most
-  `8v + 6e(e + 1) + 3` vertices per query graph.
-- `Complexity.CanonicalCode`, `Complexity.GadgetEncoding`, and
-  `Complexity.GadgetQuery`: explicit landmark codes, polynomial-time Boolean
-  adjacency-table generation, and a proved isomorphism to the connected gadget.
-- `Complexity.CoverReduction`: a uniform query generator and natural-valued
-  decoder, both certified polynomial-time. `coverReduction_correct` proves
-  their composition with the actual `scaledAdjacencyPdim` oracle counts vertex
-  covers. An efficient graph-pdim algorithm therefore gives an efficient
-  vertex-cover counter in the same machine model.
-- `Complexity.BatchOracle` and `Complexity.OracleReduction`: one strict
-  polynomial-time bit-oracle program combines the query generator and decoder.
-- `Complexity.CloneCounting`, `Complexity.CountExtraction`, and
-  `Complexity.MatchingSource`: cloning evaluates a subset-count polynomial at
-  a large base; integer division extracts the perfect-matching coefficient.
-- `Complexity.MatrixCellEncoding`, `Complexity.GraphCoverEncoding`, and
-  `Complexity.PermanentCoverReduction`: a polynomial-time metric reduction
-  from CSLib's #P-complete 0/1 permanent to the encoded vertex-cover counter.
-- `Complexity.Completeness`: `scaledAdjacencyPdim_sharpPComplete` combines #P
-  membership with an oracle-machine reduction for every function in #P.
+  sums and machine-based polynomial-time certificates.
+- `Complexity.GadgetGraph` and `Complexity.GadgetPDim`: a connected diameter-two
+  gadget graph built from an edge list, its exact resolving-set
+  characterization, and its closed form through the cover-constraint profile.
+- `Complexity.CanonicalCode`, `Complexity.GadgetEncoding`,
+  `Complexity.GadgetQuery`, and `Complexity.GadgetRecovery`: explicit landmark
+  codes, polynomial-time Boolean adjacency-table generation, a proved
+  isomorphism to the connected gadget, and a decoder returning the exact profile
+  from actual factorial-scaled answers.
+- `Complexity.VertexCover`: below the edge multiplicity, the level-`k` solutions
+  of the repeated cover constraint are exactly the vertex covers of size `k`
+  whenever no cover is smaller.
+- `Complexity.MatchingSource`, `Complexity.MatrixCellEncoding`,
+  `Complexity.GraphCoverEncoding`, and `Complexity.PermanentProfile`: true cells,
+  rook conflicts, and `permanent_eq_conflictProfile`, which identifies the 0/1
+  permanent with the level-`(N - n)` profile entry when `n ≤ N`.
+  `decodePermanent` reads it, and decodes the other shapes directly.
+- `Complexity.CoverReduction`, `Complexity.BatchOracle`, and
+  `Complexity.OracleReduction`: one row of certified gadget queries and one
+  strict polynomial-time bit-oracle program computing the permanent.
+- `Complexity.Completeness`: `scaledAdjacencyPdim_sharpPComplete` composes #P
+  membership and that program with CSLib's metric reduction to the permanent.
   `scaledAdjacencyPdim_sharpPHard_connected` proves hardness even when the
   oracle is specified only on connected graph inputs.
+- `Complexity.ForkEdgeResolving` and `Complexity.ForkMixedResolving`: exact
+  cover-constraint characterizations of a shared connected fork gadget.
+- `Complexity.ForkRecovery`, `Complexity.ForkCoverReduction`, and
+  `Complexity.ForkOracleReduction`: certified fork query rows and exact recovery
+  of the same profile. Mixed recovery first inverts the polynomial substitution
+  `X ↦ 2X + X²`.
+- `Complexity.EdgeMixedCompleteness`: #P-completeness of both factorial-scaled
+  means under strict polynomial-time bit-oracle reductions.
+- `Complexity.Expectation`: each scaled function equals `(n - 1)!` times the
+  integral of the actual unbounded first resolving time, on connected inputs for
+  `scaledAdjacency*` and on every input with at least one vertex for the
+  infinity-aware functions.
 
-`Counting.scaledTablePdim_mem_SharpP` has the actual
-conclusion `scaledTablePdim ∈ Cslib.Complexity.SharpP tableEncoding`, uniformly
-over all table sizes. The encoding frames rows and writes natural entries in
-unary. The proof uses polynomial-time checking of nonresolution, binary
-factorial computation, and exact counting closure. It introduces no local
-definition of #P or assumptions about a verifier's efficiency.
+`Counting.scaledTablePdim_mem_SharpP` has the actual conclusion
+`scaledTablePdim ∈ Cslib.Complexity.SharpP tableEncoding`, uniformly over all
+table sizes. It is a thin wrapper around `tableCount_mem_SharpP`:
+`factorial_mul_pdimClosedForm_observationSystem` identifies the executable
+`tableCount` with the scaled closed form of the table's observation system. The encoding
+frames rows and writes natural entries in unary. The proof uses polynomial-time
+checking of nonresolution, binary factorial computation, and exact counting
+closure. It introduces no local definition of #P or assumptions about a
+verifier's efficiency.
 
 `Counting.scaledAdjacencyPdim_mem_SharpP` proves membership for graph adjacency
 input in the same machine-based class. Its distance certificate has `n³` bits,

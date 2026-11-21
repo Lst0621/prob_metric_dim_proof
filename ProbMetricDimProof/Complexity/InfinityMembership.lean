@@ -39,31 +39,6 @@ noncomputable def extendedSystem (notion : PdimNotion) (A : List (List Bool)) :
 noncomputable abbrev extendedObservation (notion : PdimNotion) (A : List (List Bool)) :
     Fin A.length → InfinityObject notion A → ℕ∞ := (extendedSystem notion A).dist
 
-theorem infinitySystem_resolving_univ (notion : PdimNotion) (A : List (List Bool)) :
-    (infinitySystem notion A).Resolving Finset.univ := by
-  cases notion with
-  | vertex => exact Graph.full_infinity_vertex_resolving _
-  | edge => exact Graph.full_infinity_edge_resolving _
-  | mixed => exact Graph.full_infinity_mixed_resolving _
-
-theorem infinityObservation_le (notion : PdimNotion) (A : List (List Bool))
-    (s : Fin A.length) (x : InfinityObject notion A) :
-    (infinitySystem notion A).dist s x ≤ A.length := by
-  cases notion with
-  | vertex =>
-    change Graph.infinityDist (adjacencyGraph A) s x ≤ A.length
-    simpa only [Fintype.card_fin] using Graph.infinityDist_le (adjacencyGraph A) s x
-  | edge =>
-    change Graph.infinityEdgeDist (adjacencyGraph A) s x ≤ A.length
-    simpa only [Fintype.card_fin] using Graph.infinityEdgeDist_le (adjacencyGraph A) s x
-  | mixed => cases x with
-    | vertex v =>
-      change Graph.infinityDist (adjacencyGraph A) s v ≤ A.length
-      simpa only [Fintype.card_fin] using Graph.infinityDist_le (adjacencyGraph A) s v
-    | edge e =>
-      change Graph.infinityEdgeDist (adjacencyGraph A) s e ≤ A.length
-      simpa only [Fintype.card_fin] using Graph.infinityEdgeDist_le (adjacencyGraph A) s e
-
 theorem decode_infinityObservation (notion : PdimNotion) (A : List (List Bool))
     (s : Fin A.length) (x : InfinityObject notion A) :
     Graph.decodeInfinity A.length ((infinitySystem notion A).dist s x) =
@@ -87,14 +62,6 @@ theorem infinityResolving_iff_extendedSystem (notion : PdimNotion) (A : List (Li
     (infinitySystem notion A).Resolving S ↔ (extendedSystem notion A).Resolving S :=
   Graph.resolving_iff_of_injective_observations _ _ _ (Graph.decodeInfinity_injective _)
     (fun s x => (decode_infinityObservation notion A s x).symm) S
-
-/-- The sentinel encoding gives exactly the resolving notion with actual infinite distances. -/
-theorem infinityResolving_iff_extended (notion : PdimNotion) (A : List (List Bool))
-    (S : Finset (Fin A.length)) :
-    (infinitySystem notion A).Resolving S ↔
-      ∀ x y : InfinityObject notion A, x ≠ y →
-        ∃ s ∈ S, extendedObservation notion A s x ≠ extendedObservation notion A s y :=
-  infinityResolving_iff_extendedSystem notion A S
 
 def infinityRows (notion : PdimNotion) (A : List (List Bool)) (D : List (List Nat)) :
     List (List Nat) :=
@@ -172,29 +139,46 @@ theorem infinityTableCount_eq (notion : PdimNotion) (A : List (List Bool))
   rw [← factorial_mul_pdimClosedForm_rectangular,
     pdimClosedForm_congr (infinityRows_resolving_iff notion A D h)]
 
-/-- The genuine scaled expectation on all graphs, using infinity across components. -/
+/-- The genuine scaled expectation on all graphs: `(n - 1)!` times the closed form for actual
+extended distances, with infinity between components. The value is a natural number
+(`factorial_mul_extended_pdimClosedForm_adjacency`), so taking the numerator loses nothing. -/
 noncomputable def scaledInfinityAdjacencyPdim (notion : PdimNotion) (A : List (List Bool)) : Nat :=
-  rectangularTableCount A.length (infinityRows notion A (infinityGraphDistanceTable A))
+  (((A.length - 1).factorial : Rat) *
+    pdimClosedForm (Fin A.length) (extendedSystem notion A).Resolving).num.toNat
 
 noncomputable abbrev scaledInfinityVertexPdim := scaledInfinityAdjacencyPdim .vertex
 noncomputable abbrev scaledInfinityEdgePdim := scaledInfinityAdjacencyPdim .edge
 noncomputable abbrev scaledInfinityMixedPdim := scaledInfinityAdjacencyPdim .mixed
 
-theorem factorial_mul_infinity_pdimClosedForm_adjacency (notion : PdimNotion)
-    (A : List (List Bool)) :
-    ((A.length - 1).factorial : Rat) *
-      pdimClosedForm (Fin A.length) (infinitySystem notion A).Resolving =
-        (scaledInfinityAdjacencyPdim notion A : Rat) :=
-  (infinityTableCount_eq notion A _ (verify_infinityGraphDistanceTable A)).symm
+/-- The sentinel-encoded table of actual distances counts the extended closed form. -/
+theorem infinityTableCount_extended (notion : PdimNotion) (A : List (List Bool)) :
+    (rectangularTableCount A.length (infinityRows notion A (infinityGraphDistanceTable A)) : Rat) =
+      ((A.length - 1).factorial : Rat) *
+        pdimClosedForm (Fin A.length) (extendedSystem notion A).Resolving := by
+  rw [infinityTableCount_eq notion A _ (verify_infinityGraphDistanceTable A),
+    pdimClosedForm_congr (infinityResolving_iff_extendedSystem notion A)]
 
-/-- Exact scaled expectation using the existing graph systems with genuine infinite distances. -/
+theorem scaledInfinityAdjacencyPdim_eq_tableCount (notion : PdimNotion) (A : List (List Bool)) :
+    scaledInfinityAdjacencyPdim notion A =
+      rectangularTableCount A.length (infinityRows notion A (infinityGraphDistanceTable A)) := by
+  rw [scaledInfinityAdjacencyPdim, ← infinityTableCount_extended]
+  simp
+
+/-- Exact scaled expectation using the graph systems with genuine infinite distances. -/
 theorem factorial_mul_extended_pdimClosedForm_adjacency (notion : PdimNotion)
     (A : List (List Bool)) :
     ((A.length - 1).factorial : Rat) *
       pdimClosedForm (Fin A.length) (extendedSystem notion A).Resolving =
         (scaledInfinityAdjacencyPdim notion A : Rat) := by
-  rw [← pdimClosedForm_congr (infinityResolving_iff_extendedSystem notion A)]
-  exact factorial_mul_infinity_pdimClosedForm_adjacency notion A
+  rw [scaledInfinityAdjacencyPdim_eq_tableCount, infinityTableCount_extended]
+
+theorem factorial_mul_infinity_pdimClosedForm_adjacency (notion : PdimNotion)
+    (A : List (List Bool)) :
+    ((A.length - 1).factorial : Rat) *
+      pdimClosedForm (Fin A.length) (infinitySystem notion A).Resolving =
+        (scaledInfinityAdjacencyPdim notion A : Rat) := by
+  rw [pdimClosedForm_congr (infinityResolving_iff_extendedSystem notion A)]
+  exact factorial_mul_extended_pdimClosedForm_adjacency notion A
 
 theorem infinityTableCount_eq_scaled (notion : PdimNotion) (A : List (List Bool))
     (D : List (List Nat)) (h : verifyInfinityDistances A D = true) :
@@ -212,8 +196,9 @@ def infinityWitnessCount (notion : PdimNotion) (A : List (List Bool)) : Nat :=
 
 theorem infinityWitnessCount_eq (notion : PdimNotion) (A : List (List Bool)) :
     infinityWitnessCount notion A = scaledInfinityAdjacencyPdim notion A :=
-  distanceWitnessCount_eq_of_unique _ A _ (verify_encoded_infinityGraphDistanceTable A)
-    (decode_encode_infinityGraphDistanceTable A) verifyInfinityDistanceWord_unique
+  (distanceWitnessCount_eq_of_unique _ A _ (verify_encoded_infinityGraphDistanceTable A)
+    (decode_encode_infinityGraphDistanceTable A) verifyInfinityDistanceWord_unique).trans
+      (scaledInfinityAdjacencyPdim_eq_tableCount notion A).symm
 
 @[fun_prop] theorem polyTime_infinityRows (notion : PdimNotion) :
     ComputableInPolyTime

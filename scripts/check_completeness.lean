@@ -1,27 +1,30 @@
 import ProbMetricDimProof.Complexity.Completeness
+import ProbMetricDimProof.Complexity.Expectation
 
 open ProbMetricDimProof ProbMetricDimProof.Counting ProbMetricDimProof.Hardness
 open Turing.MultiTapeTM Cslib Cslib.Complexity
 
-#print axioms batch_polyTimeOracleProgram
-#print axioms coverCount_polyTimeOracleProgram
-#print axioms coverCount_computableInPolyTimeWithOracle
-#print axioms coverQueries_connected
-#print axioms coverCount_connected_polyTimeOracleProgram
-#print axioms card_cloneFilter
-#print axioms weightedSubsetCount_div
+#print axioms batchReduction_polyTimeOracleProgram
+#print axioms connected_polyTimeOracleProgram_of
+#print axioms permanentQueries_connected
+#print axioms permanent_connected_polyTimeOracleProgram
 #print axioms sizedPartialMatchingCount_eq_permanent
 #print axioms matrixCellEquiv
-#print axioms coverCount_graphCoverInput
-#print axioms permanentCoverReduction_correct
+#print axioms conflictCover_iff
+#print axioms permanent_eq_conflictProfile
+#print axioms permanent_eq_zero_of_lt
+#print axioms permanentReduction_correct
 #print axioms polyTime_permanentCoverInput
-#print axioms polyTime_permanentCoverDecode
-#print axioms metricReducible_permanent_coverCount
+#print axioms polyTime_permanentQueries
+#print axioms polyTime_permanentDecode
 #print axioms zeroOnePermanent_sharpPMetricComplete
-#print axioms coverCount_sharpPMetricHard
+#print axioms sharpPHard_of_permanentOracleProgram
 #print axioms scaledAdjacencyPdim_sharpPHard
 #print axioms scaledAdjacencyPdim_sharpPHard_connected
 #print axioms scaledAdjacencyPdim_sharpPComplete
+#print axioms scaledAdjacencyPdim_eq_integral
+#print axioms scaledAdjacencyEdgeMixedPdim_eq_integral
+#print axioms scaledInfinityAdjacencyPdim_eq_integral
 
 -- The oracle decoder reads little-endian blocks and retains the actual batch shape.
 example : decodeBatch encBool (Polynomial.C 2) false [[true, false]]
@@ -34,28 +37,15 @@ example : OracleComp.interpret (m := Id)
     (readBitsProgram (fun (_ : Unit) i => List.replicate (i + 1) true) (fun _ => 4) ()) =
       [true, false, true, false] := by rfl
 
--- Cloning and integer division extract the top coefficient without interpolation.
-example : cloneWidth 4 = 6 ∧ cloneBase 4 = 63 := by decide +kernel
-example : weightedSubsetCount (fun _ : Finset (Fin 2) => True) 7 = 64 := by decide +kernel
-example : weightedSubsetCount (fun I : Finset (Fin 2) => I.card ≤ 1) 7 / 7 = 2 := by decide +kernel
-example : sizedSubsetCount (IsPartialMatching (A := [[true, true], [true, true]])) 2 = 2 := by
-  decide +kernel
-
 -- Empty, zero, ragged, and diagonal Boolean tables follow the library's total semantics.
 example : trueCells [] = [] := by decide +kernel
 example : trueCells [[false, true]] = [] := by decide +kernel
 example : trueCells [[true, true]] = [0] := by decide +kernel
-example : permanentCoverDecode [] (coverCount (permanentCoverInput [])) = 1 := by decide +kernel
-example : permanentCoverDecode [[false]] (coverCount (permanentCoverInput [[false]])) = 0 := by
-  decide +kernel
-example : permanentCoverDecode [[true]] (coverCount (permanentCoverInput [[true]])) = 1 := by
-  decide +kernel
 
-set_option maxRecDepth 8192 in
-example : permanentCoverDecode [[true, false], [false, true]]
-    (coverCount (permanentCoverInput [[true, false], [false, true]])) = 1 := by decide +kernel
-
-example : (permanentCoverInput [[true, true], [true, true]]).v = 24 := by decide +kernel
-example : (permanentCoverInput [[true, true], [true, true]]).e = 144 := by decide +kernel
-example : validCoverInput (permanentCoverInput [[true, true], [true, true]]) = true := by decide +kernel
-example : permanentCoverDecode [[true, true], [true, true]] 8191 = 2 := by decide +kernel
+-- Conflicts are distinct cells sharing a row or a column; one query row is generated.
+example : (permanentCoverInput [[true, true], [true, true]]).v = 4 ∧
+    (permanentCoverInput [[true, true], [true, true]]).e = 4 := by decide +kernel
+example : (permanentCoverInput [[true, false], [false, true]]).e = 0 := by decide +kernel
+example : (permanentQueries [[true, true], [true, true]]).map List.length = [16] := by
+  decide +kernel
+example : permanentQueries [] = [[]] := by decide +kernel

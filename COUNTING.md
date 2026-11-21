@@ -58,8 +58,8 @@ scaledAdjacencyMixedPdim ∈ Cslib.Complexity.SharpP adjacencyEncoding
 Both functions return `(n - 1)!` times the corresponding expectation on connected
 input and zero on empty/disconnected input. The sampled set still consists of
 vertices. Edge observations are minimum endpoint distances; mixed observations
-contain vertex and edge rows. `RectangularMembership` keeps the vertex count
-separate from the row count. `EdgeEnumeration` proves that every unordered edge
+contain vertex and edge rows. Rectangular observation tables keep the vertex
+count separate from the row count. `EdgeEnumeration` proves that every unordered edge
 occurs exactly once, and the certified matrix equivalences identify these rows
 with actual graph objects.
 
@@ -69,18 +69,18 @@ polynomial-time Turing reductions. A connected fork gadget has two pendant
 leaves per landmark coordinate and a pair of critical edges per source edge.
 The full resolving-family theorems prove that these critical edges impose
 exactly the cover constraint. Edge resolution requires each leaf pair to be
-hit; mixed resolution requires every leaf. Required-coupon interpolation
-recovers the free profile in both cases, using distinct required-block sizes.
-For mixed queries, an invertible triangular system undoes the substitution
-`X ↦ 2X + X²` caused by the paired choices. Repeated source edges and the
-existing interpolation then recover the vertex-cover count.
+hit; mixed resolution requires every leaf. Consecutive required-block sizes
+recover the free profile in both cases. For mixed queries, an invertible
+triangular system undoes the substitution `X ↦ 2X + X²` caused by the paired
+choices. The permanent is then read off the same profile entry as for the
+vertex gadget.
 
 `forkQueryIso` identifies the explicit adjacency input with the abstract graph.
-`forkCoverReduction_correct` proves exact recovery from actual natural oracle
-answers; both query generation and decoding have machine-based polynomial-time
-certificates. `ForkOracleReduction` supplies the strict bit-oracle program,
-and `EdgeMixedCompleteness` composes it with the verified permanent-to-cover
-source reduction. Every query graph is connected. The hardness theorem also
+`forkPermanentReduction_correct` proves exact recovery of the permanent from
+actual natural oracle answers; both query generation and decoding have
+machine-based polynomial-time certificates. `ForkOracleReduction` supplies the
+strict bit-oracle program, and `EdgeMixedCompleteness` composes it with CSLib's
+verified Valiant theorem. Every query graph is connected. The hardness theorem also
 allows arbitrary oracle answers on disconnected inputs.
 
 The separate infinity-aware extension computes genuine values on disconnected
@@ -89,8 +89,9 @@ graphs. Its public functions are `scaledInfinityVertexPdim`,
 adjacency-matrix input and factorial scaling. `Graph.infinityDist` represents
 infinity by `n`, while every finite shortest distance is less than `n`.
 `decode_infinityDist` and `decode_infinityEdgeDist` prove agreement with actual
-extended distances; `infinityResolving_iff_extended` proves the exact resolving
-semantics. Full vertex selection resolves all objects for every graph.
+extended distances; `infinityResolving_iff_extendedSystem` proves the exact
+resolving semantics, so the functions, defined through extended distances, equal
+the verifier's table counts. Full vertex selection resolves all objects for every graph.
 
 `verifyInfinityDistances` checks bounded entries, zeros, decreasing predecessors
 for finite positive entries, closure of infinity across adjacent vertices, and
@@ -117,19 +118,32 @@ The input is a list of natural-number rows, encoded using framed lists and
 unary entries. The number of objects and available observations is the number
 of rows. Missing entries are interpreted as zero, making the function total
 on malformed tables too. The theorem quantifies over all table sizes.
-
-`scaledTablePdim` is the natural value of
-`(n - 1)! * pdimClosedForm` for the represented observation system. The shared
-theorem `factorial_mul_pdimClosedForm_observationSystem` proves it equals the
-executable `tableCount`. Taking the rational numerator therefore loses no
-value. `factorial_mul_graph_pdim_of_table` identifies this same count with the
-graph expression when the table entries are actual graph distances.
+`scaledTablePdim` is the natural value of `(n - 1)! * pdimClosedForm` for the
+represented observation system. `factorial_mul_pdimClosedForm_observationSystem`
+proves it equals the executable `tableCount`, whose membership is
+`tableCount_mem_SharpP`, and
+`factorial_mul_graph_pdim_of_table` identifies this same count with the graph
+expression when the table entries are actual graph distances.
 
 The proof checks nonresolution deterministically, computes the factorial
 weights in binary in polynomial time, and sums the resulting counting function
 over Boolean subset masks using the library's #P closure theorem. Masks encode
 each subset once. The counting closure supplies exact witness padding, so
 unused bits do not introduce extra accepted witnesses.
+
+Module paths changed in this rewrite. `Complexity.SharpPHardness` is now
+`Complexity.GadgetPDim`. The forwarding modules `Complexity.RectangularMembership`
+and `Complexity.StrideProfileAlgorithm` are replaced by `Complexity.MatrixMembership`
+and `Complexity.ProfileAlgorithm`. `Complexity.PermanentCoverReduction` was removed. Its function
+`permanentCoverInput` now lives in `Complexity.PermanentProfile` with the same name
+and type, but its output changed. It now builds the conflict graph with one vertex
+per true cell, where it used to build the cloned vertex-cover input. For the
+all-true 2 × 2 matrix it gives 4 vertices and 4 edges, where it gave 24 and 144.
+Callers that relied on the cloned graph, or on its decoder `permanentCoverDecode`,
+need the old construction from version control.
+`Complexity.CountExtraction`, `Complexity.InterpolationAlgorithm`, and
+`Complexity.ReductionBounds` were removed with the vertex-cover route and have no
+replacement.
 
 ## Build and audit
 
@@ -164,64 +178,74 @@ path-three distance certificate.
 
 ## Hardness reduction
 
-The vertex-cover reduction now has concrete query and decoding algorithms.
-`Hardness.coverReduction_correct` states
+Hardness reduces directly from CSLib's verified 0/1 permanent. For an `n`-row
+Boolean table with `N` true cells, `permanentCoverInput` lists the rook
+conflicts between distinct cells sharing a row or a column, and
+`permanentCopies` repeats every conflict `max(N - n, 0) + 1` times: in Lean it is
+`N - n + 1` with natural-number subtraction, so `N - n + 1` when `n ≤ N` and `1`
+otherwise. The vertex gadget of
+this repeated edge list resolves exactly the sets meeting every landmark pair
+and satisfying the cover constraint. For tables with `n ≤ N`,
+`permanent_eq_conflictProfile` proves that the number of constraint solutions of
+size `N - n` is the permanent. Below the
+multiplicity a solution has no edge coupons and its cells form a vertex cover
+(`resolvingCount_coverConstraint_copies`). The complement of a cover is a partial
+matching, so it has at most `n` cells (`conflictCover_iff`), and the solutions of
+size `N - n` are exactly the complements of the perfect matchings.
+For tables with at least as many true cells as rows (`n ≤ N`), the profile
+entry at level `N - n` is the permanent. `decodePermanent` reads that entry when
+`0 < n ≤ N`. It returns `0` when `N < n`, since then no permutation exists
+(`permanent_eq_zero_of_lt`), while the level-`0` entry can be `1`: for example, a
+2 × 2 matrix with one true cell. It returns `1` for the empty matrix, whose recovered
+profile is empty.
+The earlier standalone theorem `coverCount_sharpPMetricHard`, #P-hardness of
+counting vertex covers by cloning matrix cells, has been retired. The graph
+reductions now start directly from the permanent, and the manuscript does not
+use vertex-cover counting.
+
+`Hardness.permanentReduction_correct` states
 
 ```lean
-coverDecode s ((coverQueries s).map (List.map scaledAdjacencyPdim)) = coverCount s
+permanentDecode A ((permanentQueries A).map (List.map scaledAdjacencyPdim)) =
+  ZeroOnePermanent A
 ```
 
-`CoverInput.enc` writes the declared vertex and edge counts and endpoint
-indices in unary. Missing array entries default to zero and surplus entries
-are ignored. Inputs whose interpreted endpoints are out of bounds or form a
-loop return zero and issue no queries. Parallel edges are allowed.
-`polyTime_coverQueries` certifies construction of the complete dense Boolean
-tables. Explicit codes `{0, index + 1}` avoid a search for landmark codes.
-`gadgetQueryIso` proves these tables represent the connected abstract gadgets.
-
-`polyTime_coverDecode` certifies decoding of binary natural oracle answers.
+`permanentQueries` generates one row of `N + e(max(N - n, 0) + 1)` dense Boolean tables,
+one per landmark offset, where `e` is the number of conflicts. Explicit codes
+`{0, index + 1}` avoid a search for landmark codes, and `gadgetQueryIso` proves
+these tables represent the connected abstract gadgets.
+`polyTime_permanentQueries` certifies their construction.
+`polyTime_permanentDecode` certifies decoding of binary natural oracle answers.
 The decoder removes the factorial and affine scaling, uses CSLib's verified
-polynomial-time Bareiss solver to recover the profiles, and applies an explicit
-Lagrange formula. Binary integer sums and products implement common-denominator
-rational arithmetic. The time certificates include intermediate bit costs.
-`polyTime_coverCount_of_scaledAdjacencyPdim` derives an efficient vertex-cover
-counter from any efficient scaled graph-pdim algorithm in the same machine
-model.
+polynomial-time Bareiss solver to recover the whole profile, and returns its
+entry at level `N - n`; the empty matrix and tables with fewer true cells than
+rows are decoded directly. Binary integer sums implement common-denominator
+rational arithmetic, and the time certificates include intermediate bit costs.
 
 `scripts/check_hardness.lean` audits these theorems and checks empty profiles,
-signed arithmetic, a nontrivial solve, interpolation, source conventions, and
-the complete seven-answer decoder for a single edge by kernel computation.
+signed arithmetic, a nontrivial solve, the conflict input of a small matrix,
+degenerate shapes, and the complete decoder on factorial-scaled answers computed
+from the closed form, by kernel computation.
 
-The source-hardness bridge is `metricReducible_permanent_coverCount`. The
-vertices are true cells of the Boolean table, with cells in the same row or
-column in conflict. Independent subsets are partial matchings of size at most
-`n`; size-`n` subsets correspond bijectively to the supported permutations
-counted by the permanent. With `v` true cells, replacing each vertex by `v+2`
-independent copies gives weight `B = 2^(v+2)-1` per active cell. The total cover
-count equals the matching polynomial at `B`; division by `B^n` extracts its
-top coefficient because `B > 2^v`. Both the graph construction and binary
-postprocessing have polynomial-time machine certificates. This transfers
-CSLib's verified Valiant theorem to the source vertex-cover counter.
-
-`batch_polyTimeOracleProgram` packs a batch into a padded square array of
-fixed-width binary answers. Its one bit-reading program has a polynomial
+`batchReduction_polyTimeOracleProgram` packs a batch into a padded square array
+of fixed-width binary answers. Its one bit-reading program has a polynomial
 clock against arbitrary replies. The #P output bound supplies enough bits for
 each actual answer, and the decoder discards padding. The same program is
 correct against every language answering the oracle's encoded bits.
-`coverCount_polyTimeOracleProgram` applies it to the graph query family.
+`permanent_connected_polyTimeOracleProgram` applies it to the graph query row,
+and `permanentQueries_connected` proves every actual query graph is connected.
 `scaledAdjacencyPdim_sharpPHard` then reduces every #P function through the
-permanent and vertex-cover counter to that graph oracle.
-`coverQueries_connected` proves every actual query graph is connected.
+permanent's metric reduction to that graph oracle.
 `scaledAdjacencyPdim_sharpPHard_connected` supplies one uniform program for
 every oracle that answers correctly on connected graph inputs, allowing
 arbitrary answers on disconnected inputs. Thus hardness already holds for
 the connected-graph problem.
 
 `scripts/check_completeness.lean` audits this full chain, including the upstream
-Valiant theorem, and checks batch decoding, bit reads, coefficient extraction,
-source enumeration, and empty, zero, ragged, and small matrix cases by kernel
-proofs. The complete theorem depends only on `propext`, `Classical.choice`,
-and `Quot.sound`.
+Valiant theorem and the expectation identities of `Complexity.Expectation`, and
+checks batch decoding, bit reads, source enumeration, conflict counts, and the
+query row of empty and small matrices by kernel proofs. The complete theorem
+depends only on `propext`, `Classical.choice`, and `Quot.sound`.
 
 The formal target is the natural-valued scaled graph function. This work does
 not claim parsimonious/single-query graph hardness or complexity theorems for

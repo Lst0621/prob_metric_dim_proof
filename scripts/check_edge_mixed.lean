@@ -32,22 +32,22 @@ open ProbMetricDimProof.Hardness
 #print axioms fork_edge_pdimClosedForm
 #print axioms fork_mixed_pdimClosedForm
 #print axioms fork_mixed_free_polynomial
-#print axioms eq_of_requireLeft_sums_eq_points
+#print axioms requiredMatrixAt_det_ne_zero
 #print axioms solveStrideRequiredProfile_eq
 #print axioms resolvingPolynomial_pairs
 #print axioms collapsePairResolvingProfile
-#print axioms recoverForkConstraint_edge_eq
-#print axioms recoverForkConstraint_mixed_eq
+#print axioms recoverForkCoverProfile_edge_eq
+#print axioms recoverForkCoverProfile_mixed_eq
 #print axioms polyTime_forkAdjacencyTable
 #print axioms forkQueryIso
 #print axioms scaledAdjacencyEdgePdim_fork
 #print axioms scaledAdjacencyMixedPdim_fork
-#print axioms recoverForkVertexCover_forkAnswers
-#print axioms polyTime_forkCoverQueries
-#print axioms polyTime_forkCoverDecode
-#print axioms forkCoverReduction_correct
-#print axioms forkCoverCount_polyTimeOracleProgram
-#print axioms forkCoverCount_connected_polyTimeOracleProgram
+#print axioms recoverForkCoverProfile_forkAnswers
+#print axioms polyTime_forkProfileRow
+#print axioms polyTime_forkPermanentQueries
+#print axioms polyTime_forkPermanentDecode
+#print axioms forkPermanentReduction_correct
+#print axioms forkPermanent_connected_polyTimeOracleProgram
 #print axioms scaledAdjacencyEdgeMixedPdim_sharpPHard_connected
 #print axioms scaledAdjacencyEdgePdim_sharpPComplete
 #print axioms scaledAdjacencyMixedPdim_sharpPComplete
@@ -149,26 +149,39 @@ private def exampleForkAnswer (d r j : Nat) : Nat :=
     (((d * K : Nat) : Rat) * harmonicAlgorithm (d * K) - deficit)
   (((N - 1).factorial : Rat) * mean).num.toNat
 
-private def exampleForkAnswers (d : Nat) : List (List Nat) :=
-  (List.range 2).map fun r => (List.range (d * (3 + r))).map (exampleForkAnswer d r)
+private def exampleForkRow (d r : Nat) : List Nat :=
+  (List.range (d * (3 + r))).map (exampleForkAnswer d r)
 
-example (notion : EdgeMixedNotion) : recoverForkVertexCover notion 0 0 [[]] = 1 := by
+-- Both decoders return the pair-level cover profile, for one and for two copies of the edge.
+example (notion : EdgeMixedNotion) : recoverForkCoverProfile notion 0 0 [] = [] := by
   cases notion <;> decide +kernel
 
 set_option maxRecDepth 16384 in
 set_option maxHeartbeats 4000000 in
-example : recoverForkVertexCover .edge 2 1 (exampleForkAnswers 1) = 3 := by
+example : recoverForkCoverProfile .edge 2 1 (exampleForkRow 1 0) = [0, 3, 3] := by
   decide +kernel
 
 set_option maxRecDepth 16384 in
 set_option maxHeartbeats 4000000 in
-example : recoverForkVertexCover .mixed 2 1 (exampleForkAnswers 2) = 3 := by
+example : recoverForkCoverProfile .edge 2 2 (exampleForkRow 1 1) = [0, 2, 6, 4] := by
   decide +kernel
 
-example (notion : EdgeMixedNotion) :
-    forkCoverQueries notion { v := 1, e := 1, src := [0], dst := [0] } = [] := by
-  cases notion <;> decide +kernel
+set_option maxRecDepth 16384 in
+set_option maxHeartbeats 4000000 in
+example : recoverForkCoverProfile .mixed 2 1 (exampleForkRow 2 0) = [0, 3, 3] := by
+  decide +kernel
+
+set_option maxRecDepth 16384 in
+set_option maxHeartbeats 4000000 in
+example : recoverForkCoverProfile .mixed 2 2 (exampleForkRow 2 1) = [0, 2, 6, 4] := by
+  decide +kernel
+
+-- Mixed queries use twice as many landmark offsets as edge queries.
+example : (forkPermanentQueries .edge [[true, true], [true, false]]).map List.length = [7] := by
+  decide +kernel
+example : (forkPermanentQueries .mixed [[true, true], [true, false]]).map List.length = [14] := by
+  decide +kernel
 
 example (notion : EdgeMixedNotion) (answers : List (List Nat)) :
-    forkCoverDecode notion { v := 1, e := 1, src := [0], dst := [0] } answers = 0 := by
-  simp [forkCoverDecode, decodeCoverBatch, validCoverInput]
+    forkPermanentDecode notion [[false]] answers = 0 := by
+  simp [forkPermanentDecode, decodePermanent, trueCells]

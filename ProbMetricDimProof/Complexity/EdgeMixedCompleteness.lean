@@ -15,7 +15,7 @@ open Cslib.Complexity Turing.MultiTapeTM ProbMetricDimProof.Counting
 theorem scaledAdjacencyEdgeMixedPdim_sharpPHard_connected (notion : EdgeMixedNotion)
     {α : Type} {enc : α ↪ List Bool} {f : α → Nat} (hf : f ∈ SharpP enc) :
     PolyTimeOracleProgram enc encNat (AnswersConnectedEdgeMixedPdimBits notion) (· = f) :=
-  sharpPHard_of_coverCountOracleProgram hf (forkCoverCount_connected_polyTimeOracleProgram notion)
+  sharpPHard_of_permanentOracleProgram hf (forkPermanent_connected_polyTimeOracleProgram notion)
 
 theorem scaledAdjacencyEdgeMixedPdim_sharpPHard (notion : EdgeMixedNotion)
     {α : Type} {enc : α ↪ List Bool} {f : α → Nat} (hf : f ∈ SharpP enc) :

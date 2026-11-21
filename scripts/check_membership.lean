@@ -2,8 +2,7 @@ import ProbMetricDimProof.Complexity.GraphMembership
 
 /-! Audit the actual machine-based membership theorem and its polynomial-time ingredients. -/
 
-#print axioms ProbMetricDimProof.Counting.polyTime_nonresolving
-#print axioms ProbMetricDimProof.Counting.polyTime_subsetWeight
+#print axioms ProbMetricDimProof.Counting.polyTime_rectangularSubsetWeight
 #print axioms ProbMetricDimProof.Counting.tableCount_mem_SharpP
 #print axioms ProbMetricDimProof.Counting.scaledTablePdim_mem_SharpP
 #print axioms ProbMetricDimProof.Counting.factorial_mul_graph_pdim_of_table

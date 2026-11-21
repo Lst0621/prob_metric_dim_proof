@@ -44,25 +44,6 @@ def rawForkAdj (p : GadgetParameters) (u v : RawForkVertex) : Bool :=
 def forkAdjacencyTable (p : GadgetParameters) : List (List Bool) :=
   (rawForkVertices p).map fun u => (rawForkVertices p).map fun v => rawForkAdj p u v
 
-def forkEncodedOrder (p : GadgetParameters) : Nat :=
-  3 * (2 * p.v + 8 * (p.e * p.r) + p.m + 4) + 2 * p.v + 3 * (p.e * p.r) + 1
-
-theorem length_rawForkVertices (p : GadgetParameters) : (rawForkVertices p).length = forkEncodedOrder p := by
-  have hflat (xs : List RawForkCoordinate) :
-      (xs.flatMap (fun i => [rawForkLandmark i, rawForkLeaf i false, rawForkLeaf i true])).length =
-        3 * xs.length := by
-    induction xs with
-    | nil => rfl
-    | cons i xs ih => simp [ih, Nat.mul_add]
-  simp only [rawForkVertices, List.length_cons, List.length_append, List.length_map, hflat]
-  simp [rawForkCoordinates, rawForkCores, rawForkColours, forkBools,
-    fork_length_product, forkEncodedOrder]
-  ring
-
-@[simp] theorem length_forkAdjacencyTable (p : GadgetParameters) :
-    (forkAdjacencyTable p).length = forkEncodedOrder p := by
-  simp [forkAdjacencyTable, length_rawForkVertices]
-
 @[fun_prop] theorem polyTime_forkListProduct {A B : Type}
     (ea : A ↪ List Bool) (eb : B ↪ List Bool) :
     ComputableInPolyTime (fun p : List A × List B => p.1.product p.2)

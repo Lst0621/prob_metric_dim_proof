@@ -1,4 +1,4 @@
-import ProbMetricDimProof.Complexity.RectangularMembership
+import ProbMetricDimProof.Complexity.MatrixMembership
 import ProbMetricDimProof.Complexity.EdgeEnumeration
 
 set_option backward.isDefEq.respectTransparency true

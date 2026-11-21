@@ -42,9 +42,4 @@ theorem factorial_mul_pdimClosedForm (A : Finset V → Prop) [DecidablePred A] :
   rw [← hfacQ]
   field_simp
 
-/-- The scaled closed form is a natural number. -/
-theorem exists_nat_factorial_mul_pdimClosedForm (A : Finset V → Prop) [DecidablePred A] :
-    ∃ N : Nat, ((Fintype.card V - 1)! : Rat) * pdimClosedForm V A = N :=
-  ⟨_, factorial_mul_pdimClosedForm A⟩
-
 end ProbMetricDimProof

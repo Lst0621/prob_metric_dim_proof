@@ -1,5 +1,4 @@
 import ProbMetricDimProof.Complexity.ForkMixedProfile
-import ProbMetricDimProof.Complexity.StrideProfileAlgorithm
 import ProbMetricDimProof.Complexity.PairExpansionAlgorithm
 import ProbMetricDimProof.Complexity.GadgetRecovery
 import ProbMetricDimProof.Complexity.EdgeMixedMembership
@@ -32,14 +31,12 @@ def recoverForkProfile (d v f : Nat) (answers : List Nat) : List Rat :=
   solveStrideRequiredProfile (d * (v + f)) (d * forkBase v f) d
     ((List.range (d * (v + f))).map fun j => normalizeForkAnswer d v f j (answers.getD j 0))
 
-def recoverForkConstraint (notion : EdgeMixedNotion) (v f : Nat) (answers : List Nat) : Rat :=
+/-- The cover-constraint profile; mixed answers first collapse each pair of choices. -/
+def recoverForkCoverProfile (notion : EdgeMixedNotion) (v f : Nat) (answers : List Nat) :
+    List Rat :=
   match notion with
-  | .edge => 1 + rationalSum (recoverForkProfile 1 v f answers)
-  | .mixed => 1 + rationalSum (collapsePairProfile (v + f) (recoverForkProfile 2 v f answers))
-
-def recoverForkVertexCover (notion : EdgeMixedNotion) (v e : Nat) (answers : List (List Nat)) : Rat :=
-  recoverTopCoefficient e ((List.range (e + 1)).map fun r =>
-    recoverForkConstraint notion v (e * (r + 1)) (answers.getD r []))
+  | .edge => recoverForkProfile 1 v f answers
+  | .mixed => collapsePairProfile (v + f) (recoverForkProfile 2 v f answers)
 
 theorem normalizeForkAnswer_spec (d v f j q : Nat) (z : Rat)
     (hq : ((forkOrder v f j - 1).factorial : Rat) *
@@ -123,28 +120,29 @@ theorem recoverForkProfile_eq (d v f : Nat) (hd : 0 < d) (answers : List Nat) (a
     exact h j
   rw [hv, solveStrideRequiredProfile_eq _ _ _ hd]
 
-theorem recoverForkConstraint_edge_eq (D : EdgeList α ε) (answers : List Nat)
+theorem recoverForkCoverProfile_edge_eq (D : EdgeList α ε) (answers : List Nat)
     (h : ∀ j < Fintype.card α + Fintype.card ε,
       ((Fintype.card (ForkVertex α ε j) - 1).factorial : Rat) *
         pdimClosedForm (ForkVertex α ε j) (edgeSystem (forkGraph D j)).Resolving = answers.getD j 0) :
-    recoverForkConstraint .edge (Fintype.card α) (Fintype.card ε) answers =
-      (coverConstraintCount D : Rat) := by
+    recoverForkCoverProfile .edge (Fintype.card α) (Fintype.card ε) answers =
+      (List.range (Fintype.card α + Fintype.card ε)).map fun k =>
+        (resolvingCount (α ⊕ ε) (coverConstraint D) k : Rat) := by
   have hp := recoverForkProfile_eq 1 (Fintype.card α) (Fintype.card ε) (by decide) answers
     (fun k => (resolvingCount (α ⊕ ε) (coverConstraint D) k : Rat)) (by
       intro j
       have hh := normalizeForkAnswer_edge D j.val (answers.getD j.val 0)
         (h j.val (by simpa using j.isLt))
       simpa [Fintype.card_sum, forkBlocks, Nat.add_assoc] using hh)
-  unfold recoverForkConstraint
-  rw [hp]
-  simpa only [Nat.one_mul, Fintype.card_sum, Fin.val_cast] using one_add_coverProfile D
+  rw [recoverForkCoverProfile, hp, map_range_eq_ofFn]
+  simp only [Nat.one_mul, Fin.val_cast]
 
-theorem recoverForkConstraint_mixed_eq (D : EdgeList α ε) (answers : List Nat)
+theorem recoverForkCoverProfile_mixed_eq (D : EdgeList α ε) (answers : List Nat)
     (h : ∀ j < 2 * (Fintype.card α + Fintype.card ε),
       ((Fintype.card (ForkVertex α ε j) - 1).factorial : Rat) *
         pdimClosedForm (ForkVertex α ε j) (mixedSystem (forkGraph D j)).Resolving = answers.getD j 0) :
-    recoverForkConstraint .mixed (Fintype.card α) (Fintype.card ε) answers =
-      (coverConstraintCount D : Rat) := by
+    recoverForkCoverProfile .mixed (Fintype.card α) (Fintype.card ε) answers =
+      (List.range (Fintype.card α + Fintype.card ε)).map fun k =>
+        (resolvingCount (α ⊕ ε) (coverConstraint D) k : Rat) := by
   have hp := recoverForkProfile_eq 2 (Fintype.card α) (Fintype.card ε) (by decide) answers
     (fun k => (resolvingCount ((α ⊕ ε) × Bool) (forkMixedFreeFamily D) k : Rat)) (by
       intro j
@@ -152,16 +150,9 @@ theorem recoverForkConstraint_mixed_eq (D : EdgeList α ε) (answers : List Nat)
       simpa [Fintype.card_sum, forkBlocks, Nat.mul_add, Nat.add_assoc] using hh)
   have hc := collapsePairResolvingProfile (coverConstraint D) (forkMixedFreeFamily D)
     (by simp; omega) (fork_mixed_free_polynomial D)
-  unfold recoverForkConstraint
-  rw [hp]
-  have hcollapse : collapsePairProfile (Fintype.card α + Fintype.card ε)
-      (List.ofFn fun k : Fin (2 * (Fintype.card α + Fintype.card ε)) =>
-        (resolvingCount ((α ⊕ ε) × Bool) (forkMixedFreeFamily D) k.val : Rat)) =
-      List.ofFn (fun k : Fin (Fintype.card (α ⊕ ε)) =>
-        (resolvingCount (α ⊕ ε) (coverConstraint D) k.val : Rat)) := by
-    simpa only [Fintype.card_prod, Fintype.card_bool, Fintype.card_sum, Nat.mul_comm, Fin.val_cast] using hc
-  rw [hcollapse]
-  exact one_add_coverProfile D
+  rw [recoverForkCoverProfile, hp, map_range_eq_ofFn]
+  simpa only [Fintype.card_prod, Fintype.card_bool, Fintype.card_sum, Nat.mul_comm, Fin.val_cast]
+    using hc
 
 @[fun_prop] theorem polyTime_normalizeForkAnswer (d : Nat) :
     ComputableInPolyTime
@@ -185,26 +176,10 @@ theorem recoverForkConstraint_mixed_eq (D : EdgeList α ε) (answers : List Nat)
   have hn := polyTime_normalizeForkAnswer d
   fun_prop
 
-@[fun_prop] theorem polyTime_recoverForkConstraint (notion : EdgeMixedNotion) :
+@[fun_prop] theorem polyTime_recoverForkCoverProfile (notion : EdgeMixedNotion) :
     ComputableInPolyTime
-      (fun p : (Nat × Nat) × List Nat => recoverForkConstraint notion p.1.1 p.1.2 p.2)
-      (encPair (encPair encUnary encUnary) (encList encNat)) encRat := by
-  cases notion <;> unfold recoverForkConstraint <;> fun_prop
-
-@[fun_prop] theorem polyTime_recoverForkConstraint' (notion : EdgeMixedNotion)
-    {X : Type} {enc : X ↪ List Bool} {v f : X → Nat} {answers : X → List Nat}
-    (hv : ComputableInPolyTime v enc encUnary) (hf : ComputableInPolyTime f enc encUnary)
-    (ha : ComputableInPolyTime answers enc (encList encNat)) :
-    ComputableInPolyTime (fun x => recoverForkConstraint notion (v x) (f x) (answers x)) enc encRat :=
-  (polyTime_recoverForkConstraint notion).comp
-    (g := fun x => ((v x, f x), answers x)) ((hv.prod hf).prod ha)
-
-@[fun_prop] theorem polyTime_recoverForkVertexCover (notion : EdgeMixedNotion) :
-    ComputableInPolyTime
-      (fun p : (Nat × Nat) × List (List Nat) => recoverForkVertexCover notion p.1.1 p.1.2 p.2)
-      (encPair (encPair encUnary encUnary) (encList (encList encNat))) encRat := by
-  unfold recoverForkVertexCover
-  have hr := polyTime_recoverForkConstraint notion
-  fun_prop
+      (fun p : (Nat × Nat) × List Nat => recoverForkCoverProfile notion p.1.1 p.1.2 p.2)
+      (encPair (encPair encUnary encUnary) (encList encNat)) (encList encRat) := by
+  cases notion <;> unfold recoverForkCoverProfile <;> fun_prop
 
 end ProbMetricDimProof.Hardness

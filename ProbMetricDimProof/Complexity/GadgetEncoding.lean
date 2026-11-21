@@ -120,7 +120,7 @@ def queryParameters {v e : Nat} (D : EdgeList (Fin v) (Fin e)) (r j : Nat) :
   v := v
   e := e
   r := r
-  m := landmarkBase v e + j
+  m := landmarkBase v e r + j
   src := List.ofFn fun g => (D.src g).val
   dst := List.ofFn fun g => (D.dst g).val
 
@@ -132,10 +132,9 @@ theorem flatEdgeIndex_div {e r : Nat} (g : Fin e) (t : Fin r) :
 
 /-- The raw Boolean adjacency test implements the proved abstract gadget. -/
 theorem rawGadgetAdj_correct {v e : Nat} (D : EdgeList (Fin v) (Fin e))
-    (r j : Nat) (hr : r ≤ e + 1)
-    (x y : GadgetVertex (Fin v) (Fin e × Fin r) (landmarkBase v e + j)) :
+    (r j : Nat) (x y : GadgetVertex (Fin v) (Fin e × Fin r) (landmarkBase v e r + j)) :
     rawGadgetAdj (queryParameters D r j) (rawGadgetVertex x) (rawGadgetVertex y) = true ↔
-      (gadgetGraph (D.copies r) (canonicalQueryCode v e r j hr)).Adj x y := by
+      (gadgetGraph (D.copies r) (canonicalQueryCode v e r j)).Adj x y := by
   rcases x with _ | ⟨(i | a | ⟨g, t⟩), b⟩ <;>
     rcases y with _ | ⟨(i' | a' | ⟨g', t'⟩), b'⟩ <;>
     (try cases b) <;> (try cases b') <;>
@@ -231,6 +230,13 @@ theorem polyTime_rawGadgetAdj :
         (encPair rawGadgetVertexEncoding rawGadgetVertexEncoding)) encBool := by
   unfold rawGadgetAdj rawGadgetVertexEncoding
   fun_prop (config := { maxSteps := 1024 })
+
+@[fun_prop]
+theorem polyTime_landmarkBase :
+    ComputableInPolyTime (fun p : (Nat × Nat) × Nat => landmarkBase p.1.1 p.1.2 p.2)
+      (encPair (encPair encUnary encUnary) encUnary) encUnary := by
+  unfold landmarkBase
+  fun_prop
 
 @[fun_prop]
 theorem polyTime_gadgetOrder :

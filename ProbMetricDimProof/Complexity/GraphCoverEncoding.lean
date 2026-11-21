@@ -3,8 +3,8 @@ import ProbMetricDimProof.Complexity.CoverReduction
 /-!
 # Encoding a finite conflict graph as a vertex-cover input
 
-Enumerate each edge once, in increasing vertex order. Complementation identifies
-the resulting vertex-cover count with the number of subsets avoiding conflicts.
+Enumerate each edge once, in increasing vertex order. A vertex set is a cover
+exactly when its complement avoids every conflict.
 -/
 
 namespace ProbMetricDimProof.Hardness
@@ -113,26 +113,6 @@ theorem graphIndependent_map_iff {V : Type*} [DecidableEq V] (n : Nat)
   · intro h u hu v hv
     exact h (e u) (Finset.mem_map.mpr ⟨u, hu, rfl⟩)
       (e v) (Finset.mem_map.mpr ⟨v, hv, rfl⟩)
-
-theorem coverCount_graphCoverInput (n : Nat) (adj : Nat → Nat → Bool) :
-    coverCount (graphCoverInput n adj) =
-      ((Finset.univ : Finset (Finset (Fin n))).filter (GraphIndependent n adj)).card := by
-  rw [coverCount, dif_pos (graphCoverInput_valid n adj), EdgeList.vertexCoverCount]
-  apply Finset.card_nbij' (fun S => Sᶜ) (fun S => Sᶜ)
-  · intro S hS
-    simp only [Finset.mem_coe, Finset.mem_filter, Finset.mem_univ, true_and] at hS ⊢
-    have h := (graphCoverInput_covers_iff n adj S).mp hS
-    intro u v huv hadj
-    simpa only [Finset.mem_compl, not_and_or, not_not] using h u v huv hadj
-  · intro S hS
-    simp only [Finset.mem_coe, Finset.mem_filter, Finset.mem_univ, true_and] at hS ⊢
-    apply (graphCoverInput_covers_iff n adj Sᶜ).mpr
-    intro u v huv hadj
-    simpa only [Finset.mem_compl, not_and_or] using hS u v huv hadj
-  · intro S _
-    exact compl_compl S
-  · intro S _
-    exact compl_compl S
 
 theorem card_filter_finset_equiv {V W : Type*} [Fintype V] [DecidableEq V]
     [Fintype W] [DecidableEq W] (e : V ≃ W)

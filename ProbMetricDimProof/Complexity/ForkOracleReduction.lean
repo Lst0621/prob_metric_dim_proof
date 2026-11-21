@@ -1,40 +1,83 @@
 import ProbMetricDimProof.Complexity.OracleReduction
 import ProbMetricDimProof.Complexity.ForkCoverReduction
 
-/-! Strict polynomial-time bit-oracle reductions for edge and mixed means. -/
+/-! The 0/1 permanent in polynomial time with an edge or mixed graph-pdim oracle. -/
 
 namespace ProbMetricDimProof.Hardness
 
 open Cslib.Complexity Turing.MultiTapeTM
 open ProbMetricDimProof.Counting
+open scoped CoverInput
 
-theorem forkCoverQueries_getD_connected (notion : EdgeMixedNotion) (s : CoverInput) (dummy : List (List Bool))
-    {r j : Nat} (hr : r < ((forkCoverQueries notion) s).length)
-    (hj : j < (((forkCoverQueries notion) s).getD r []).length) :
-    (adjacencyGraph ((((forkCoverQueries notion) s).getD r []).getD j dummy)).Connected :=
-  connected_batch_entry (forkCoverQueries_connected notion s) dummy hr hj
+/-- One row of fork queries for the repeated conflict graph of a matrix. -/
+def forkPermanentQueries (notion : EdgeMixedNotion) (A : List (List Bool)) :
+    List (List (List (List Bool))) :=
+  List.replicate 1 (forkProfileRow notion (permanentCoverInput A) (permanentCopies A))
+
+/-- Recover the cover-constraint profile from the answer row and read off the permanent. -/
+def forkPermanentDecode (notion : EdgeMixedNotion) (A : List (List Bool))
+    (answers : List (List Nat)) : Nat :=
+  decodePermanent A (recoverForkCoverProfile notion (permanentCoverInput A).v
+    ((permanentCoverInput A).e * permanentCopies A) (answers.getD 0 []))
+
+/-- End-to-end correctness for the actual edge or mixed graph oracle, on every Boolean table. -/
+theorem forkPermanentReduction_correct (notion : EdgeMixedNotion) (A : List (List Bool)) :
+    forkPermanentDecode notion A
+      ((forkPermanentQueries notion A).map (List.map (scaledAdjacencyEdgeMixedPdim notion))) =
+        ZeroOnePermanent A := by
+  apply decodePermanent_eq
+  simp only [forkPermanentQueries, List.replicate_succ, List.replicate_zero, List.map_cons,
+    List.map_nil, List.getD_cons_zero]
+  rw [forkProfileRow_answers notion (permanentCoverInput A)
+    (graphCoverInput_valid (trueCells A).length (cellConflictAdj A))]
+  convert recoverForkCoverProfile_forkAnswers notion (conflictEdgeList A) (permanentCopies A)
+    using 5
+  rfl
+
+theorem forkPermanentQueries_connected (notion : EdgeMixedNotion) (A : List (List Bool)) :
+    ∀ row ∈ forkPermanentQueries notion A, ∀ G ∈ row, (adjacencyGraph G).Connected := by
+  intro row hrow
+  rw [forkPermanentQueries, List.mem_replicate] at hrow
+  rw [hrow.2]
+  exact forkProfileRow_connected notion _ (graphCoverInput_valid _ _) _
+
+theorem polyTime_forkPermanentQueries (notion : EdgeMixedNotion) :
+    ComputableInPolyTime (forkPermanentQueries notion) encBoolTable
+      (batchEncoding adjacencyEncoding) := by
+  have hrow := (polyTime_forkProfileRow notion).comp
+    (polyTime_permanentCoverInput.prod polyTime_permanentCopies)
+  unfold forkPermanentQueries
+  exact ComputableInPolyTime.replicate (ComputableInPolyTime.const 1) hrow
+
+theorem polyTime_forkPermanentDecode (notion : EdgeMixedNotion) :
+    ComputableInPolyTime
+      (fun p : List (List Bool) × List (List Nat) => forkPermanentDecode notion p.1 p.2)
+      (encPair encBoolTable (encList (encList encNat))) encNat := by
+  have hA := ComputableInPolyTime.fst encBoolTable (encList (encList encNat))
+  have hs := polyTime_permanentCoverInput.comp hA
+  have hr := polyTime_permanentCopies.comp hA
+  unfold forkPermanentDecode
+  apply polyTime_decodePermanent.comp
+    (g := fun p : List (List Bool) × List (List Nat) => (p.1, recoverForkCoverProfile notion
+      (permanentCoverInput p.1).v ((permanentCoverInput p.1).e * permanentCopies p.1)
+      (p.2.getD 0 [])))
+  apply hA.prod
+  exact (polyTime_recoverForkCoverProfile notion).comp
+    (g := fun p : List (List Bool) × List (List Nat) =>
+      (((permanentCoverInput p.1).v, (permanentCoverInput p.1).e * permanentCopies p.1),
+        p.2.getD 0 []))
+    (by fun_prop)
 
 /-- The oracle is constrained only on connected graph inputs. -/
 def AnswersConnectedEdgeMixedPdimBits (notion : EdgeMixedNotion) (A : Set (List Bool)) : Prop :=
   AnswersConnectedGraphBits (scaledAdjacencyEdgeMixedPdim notion) A
 
 /-- The reduction is correct with arbitrary replies on disconnected graphs. -/
-theorem forkCoverCount_connected_polyTimeOracleProgram (notion : EdgeMixedNotion) :
-    PolyTimeOracleProgram CoverInput.enc encNat (AnswersConnectedEdgeMixedPdimBits notion) (· = coverCount) :=
-  coverCount_connected_polyTimeOracleProgram_of (scaledAdjacencyEdgeMixedPdim_mem_SharpP notion)
-    (polyTime_forkCoverQueries notion) (polyTime_forkCoverDecode notion)
-    (forkCoverReduction_correct notion) (forkCoverQueries_connected notion)
-
-/-- A uniform machine-based Turing reduction, with correctness for every bit-answering oracle. -/
-theorem forkCoverCount_polyTimeOracleProgram (notion : EdgeMixedNotion) :
-    PolyTimeOracleProgram CoverInput.enc encNat
-      (AnswersBits adjacencyEncoding (scaledAdjacencyEdgeMixedPdim notion)) (· = coverCount) :=
-  coverCount_polyTimeOracleProgram_of_connected (forkCoverCount_connected_polyTimeOracleProgram notion)
-
-/-- The standard bit-graph formulation: `#VertexCover` is in `FP^(scaled graph pdim)`. -/
-theorem forkCoverCount_computableInPolyTimeWithOracle (notion : EdgeMixedNotion) :
-    ComputableInPolyTimeWithOracle (bitGraph adjacencyEncoding (scaledAdjacencyEdgeMixedPdim notion))
-      coverCount CoverInput.enc encNat :=
-  computableInPolyTimeWithGraphOracle (forkCoverCount_connected_polyTimeOracleProgram notion)
+theorem forkPermanent_connected_polyTimeOracleProgram (notion : EdgeMixedNotion) :
+    PolyTimeOracleProgram encBoolTable encNat (AnswersConnectedEdgeMixedPdimBits notion)
+      (· = ZeroOnePermanent) :=
+  connected_polyTimeOracleProgram_of (scaledAdjacencyEdgeMixedPdim_mem_SharpP notion)
+    (polyTime_forkPermanentQueries notion) (polyTime_forkPermanentDecode notion)
+    (forkPermanentReduction_correct notion) (forkPermanentQueries_connected notion)
 
 end ProbMetricDimProof.Hardness

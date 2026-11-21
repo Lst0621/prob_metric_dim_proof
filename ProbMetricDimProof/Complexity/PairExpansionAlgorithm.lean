@@ -77,13 +77,6 @@ theorem collapsePairProfile_eq_of_entries (M : Nat) (P : Rat[X]) (hP : P.natDegr
     change (pairExpansionMatrix M *ᵥ (fun j => P.coeff j.val)) (show Fin M from k) = _
     exact (coeff_pair_comp M P hP k).symm.trans (hv k).symm
 
-theorem collapsePairProfile_eq (M : Nat) (P : Rat[X]) (hP : P.natDegree ≤ M) :
-    collapsePairProfile M (List.ofFn fun k : Fin M => (P.comp (2 * X + X ^ 2)).coeff k.val) =
-      List.ofFn (fun k : Fin M => P.coeff k.val) := by
-  apply collapsePairProfile_eq_of_entries M P hP
-  intro k
-  exact List.getD_ofFn _ k _
-
 theorem collapsePairResolvingProfile {V W : Type*} [Fintype V] [Fintype W]
     [DecidableEq V] [DecidableEq W]
     (A : Finset V → Prop) [DecidablePred A] (B : Finset W → Prop) [DecidablePred B]

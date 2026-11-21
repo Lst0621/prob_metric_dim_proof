@@ -77,24 +77,6 @@ theorem rectangularTableCount_mem_SharpP :
     unfold rectangularTableEncoding
     fun_prop)
 
-private theorem polyTime_squareMaskInput :
-    ComputableInPolyTime (fun p : List (List Nat) × List Bool => ((p.1.length, p.1), p.2))
-      (encPair tableEncoding encBits) (encPair rectangularTableEncoding encBits) := by
-  unfold rectangularTableEncoding tableEncoding
-  fun_prop
-
-@[fun_prop]
-theorem polyTime_nonresolving :
-    ComputableInPolyTime (fun p : List (List Nat) × List Bool => nonresolving p.1 p.2)
-      (encPair tableEncoding encBits) encBool :=
-  polyTime_rectangularNonresolving.comp polyTime_squareMaskInput
-
-@[fun_prop]
-theorem polyTime_subsetWeight :
-    ComputableInPolyTime (fun p : List (List Nat) × List Bool => subsetWeight p.1 p.2)
-      (encPair tableEncoding encBits) encNat :=
-  polyTime_rectangularSubsetWeight.comp polyTime_squareMaskInput
-
 /-- The weighted subset count belongs to the machine-based counting class #P. -/
 theorem tableCount_mem_SharpP : tableCount ∈ SharpP tableEncoding :=
   SharpP.comp_mem rectangularTableCount_mem_SharpP (g := fun D => (D.length, D))
@@ -103,8 +85,7 @@ theorem tableCount_mem_SharpP : tableCount ∈ SharpP tableEncoding :=
 /-- The scaled pdim closed form is in #P for the explicit unary observation-table encoding.
 The quantification is over all table sizes, not over a fixed finite graph family. -/
 theorem scaledTablePdim_mem_SharpP : scaledTablePdim ∈ SharpP tableEncoding := by
-  have h : scaledTablePdim = tableCount := funext scaledTablePdim_eq_tableCount
-  rw [h]
+  rw [funext scaledTablePdim_eq_tableCount]
   exact tableCount_mem_SharpP
 
 end ProbMetricDimProof.Counting

@@ -1,14 +1,17 @@
-import ProbMetricDimProof.Complexity.ReductionBounds
+import ProbMetricDimProof.Complexity.GadgetPDim
 
 /-!
 # Constructive landmark codes
 
-Every coded object gets the pair `{0, index + 1}`. The explicit landmark base
-already supplies enough landmarks for this simpler construction, so query
-graphs need no search through two-element subsets or classical choice of codes.
+Every coded object gets the pair `{0, index + 1}`. With `2v + er` coded objects,
+`landmarkBase v e r = 2v + er + 2` landmark pairs suffice, so query graphs need no search
+through two-element subsets or classical choice of codes.
 -/
 
 namespace ProbMetricDimProof.Hardness
+
+/-- Enough landmark pairs for a code `{0, index + 1}` on every choice and repeated-edge vertex. -/
+def landmarkBase (v e r : Nat) : Nat := 2 * v + e * r + 2
 
 namespace LandmarkCode
 
@@ -78,13 +81,12 @@ theorem queryCodeIndex_injective (v e r : Nat) :
     exact congrArg Sum.inr (Prod.ext (Fin.ext hg) (Fin.ext htu))
 
 /-- A canonical valid code for every query at the explicit polynomial base. -/
-def canonicalQueryCode (v e r j : Nat) (hr : r ≤ e + 1) :
-    LandmarkCode (Fin v) (Fin e × Fin r) (landmarkBase v e + j) :=
+def canonicalQueryCode (v e r j : Nat) :
+    LandmarkCode (Fin v) (Fin e × Fin r) (landmarkBase v e r + j) :=
   LandmarkCode.ofIndex (by unfold landmarkBase; omega) (queryCodeIndex v e r)
     (queryCodeIndex_injective v e r) (by
       intro k
       have hk := queryCodeIndex_lt k
-      have he := Nat.mul_le_mul_left e hr
       unfold landmarkBase
       omega)
 

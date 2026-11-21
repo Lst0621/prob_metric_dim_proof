@@ -244,24 +244,4 @@ theorem batchReduction_polyTimeOracleProgram {α δ : Type}
     rw [interpret_readBitsProgram, decodeBatch_correct enc p dummy g hg _ A (hbits A hA a)]
     exact hcorrect a
 
-/-- One fixed strict polynomial-time program evaluates every query in the batch. -/
-theorem batch_polyTimeOracleProgram (p : Polynomial Nat) (dummy : β) (g : β → Nat)
-    (hg : ∀ b, g b ≤ 2 ^ p.eval (enc b).length) :
-    PolyTimeOracleProgram (batchEncoding enc) (encList (encList encNat))
-      (AnswersBits enc g) (· = fun qs => qs.map (List.map g)) :=
-  batchReduction_polyTimeOracleProgram enc (queries := id) (decode := fun _ values => values)
-    p dummy g hg ComputableInPolyTime.id' (ComputableInPolyTime.snd _ _)
-    (fun _ => rfl) (fun _ hA _ _ _ _ _ i => hA _ i)
-
-/-- Batches of any #P function are computable relative to that function's bit graph. -/
-theorem batch_computableInPolyTimeWithOracle (dummy : β) (g : β → Nat)
-    (hg : g ∈ SharpP enc) :
-    ComputableInPolyTimeWithOracle (bitGraph enc g) (fun qs => qs.map (List.map g))
-      (batchEncoding enc) (encList (encList encNat)) := by
-  obtain ⟨p, hp⟩ := SharpP.exists_le_two_pow hg
-  obtain ⟨_, hprogram, rfl⟩ :=
-    (batch_polyTimeOracleProgram enc p dummy g hp).exists_computableInPolyTimeWithOracle
-      (answersBits_bitGraph enc g)
-  exact hprogram
-
 end ProbMetricDimProof.Counting

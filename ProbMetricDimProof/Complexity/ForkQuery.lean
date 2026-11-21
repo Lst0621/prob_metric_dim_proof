@@ -134,44 +134,36 @@ theorem scaledAdjacencyMixedPdim_fork {v e : Nat} (D : EdgeList (Fin v) (Fin e))
   rw [hi, hc] at hh
   exact hh
 
-/-- Natural oracle answers for the complete family of fork queries. -/
+/-- Natural oracle answers for one row of fork queries. -/
 noncomputable def forkAnswers {v e : Nat} (notion : EdgeMixedNotion)
-    (D : EdgeList (Fin v) (Fin e)) : List (List Nat) :=
-  (List.range (e + 1)).map fun r =>
-    (List.range (forkProfileFactor notion * (v + e * (r + 1)))).map fun j =>
-      scaledAdjacencyEdgeMixedPdim notion
-        (forkAdjacencyTable (forkQueryParameters D (r + 1) j))
+    (D : EdgeList (Fin v) (Fin e)) (r : Nat) : List Nat :=
+  (List.range (forkProfileFactor notion * (v + e * r))).map fun j =>
+    scaledAdjacencyEdgeMixedPdim notion (forkAdjacencyTable (forkQueryParameters D r j))
 
-/-- Exact recovery from the actual adjacency-graph oracle. -/
-theorem recoverForkVertexCover_forkAnswers {v e : Nat} (notion : EdgeMixedNotion)
-    (D : EdgeList (Fin v) (Fin e)) :
-    recoverForkVertexCover notion v e (forkAnswers notion D) = (D.vertexCoverCount : Rat) := by
-  classical
-  unfold recoverForkVertexCover
-  refine recoverTopCoefficient_eq_of_coverRows D (e := e) (by simp) (rowValue := fun r =>
-    recoverForkConstraint notion v (e * (r + 1)) ((forkAnswers notion D).getD r [])) ?_
-  intro r
-  rw [forkAnswers, List.getD_map_range _ _ r.isLt]
+/-- Exact profile recovery from the actual adjacency-graph oracle. -/
+theorem recoverForkCoverProfile_forkAnswers {v e : Nat} (notion : EdgeMixedNotion)
+    (D : EdgeList (Fin v) (Fin e)) (r : Nat) :
+    recoverForkCoverProfile notion v (e * r) (forkAnswers notion D r) =
+      (List.range (v + e * r)).map fun k =>
+        (resolvingCount (Fin v ⊕ (Fin e × Fin r)) (coverConstraint (D.copies r)) k : Rat) := by
   cases notion with
   | edge =>
-    have hh := recoverForkConstraint_edge_eq (D.copies (r.val + 1))
-      ((List.range (v + e * (r.val + 1))).map fun j => scaledAdjacencyEdgePdim
-        (forkAdjacencyTable (forkQueryParameters D (r.val + 1) j))) (by
-        intro j hj
-        have hj' : j < v + e * (r.val + 1) := by simpa using hj
-        rw [List.getD_map_range _ _ hj']
-        convert scaledAdjacencyEdgePdim_fork D (r.val + 1) j using 1; congr!)
-    simp only [forkProfileFactor, Nat.one_mul, Fintype.card_fin, Fintype.card_prod] at hh ⊢
-    convert hh using 1; congr!
+    have hh := recoverForkCoverProfile_edge_eq (D.copies r) (forkAnswers .edge D r) (by
+      intro j hj
+      have hj' : j < forkProfileFactor .edge * (v + e * r) := by
+        simpa [forkProfileFactor] using hj
+      rw [forkAnswers, List.getD_map_range _ _ hj']
+      convert scaledAdjacencyEdgePdim_fork D r j using 1; congr!)
+    simp only [Fintype.card_fin, Fintype.card_prod] at hh
+    convert hh using 5
   | mixed =>
-    have hh := recoverForkConstraint_mixed_eq (D.copies (r.val + 1))
-      ((List.range (2 * (v + e * (r.val + 1)))).map fun j => scaledAdjacencyMixedPdim
-        (forkAdjacencyTable (forkQueryParameters D (r.val + 1) j))) (by
-        intro j hj
-        have hj' : j < 2 * (v + e * (r.val + 1)) := by simpa using hj
-        rw [List.getD_map_range _ _ hj']
-        convert scaledAdjacencyMixedPdim_fork D (r.val + 1) j using 1; congr!)
-    simp only [forkProfileFactor, Fintype.card_fin, Fintype.card_prod] at hh ⊢
-    convert hh using 1; congr!
+    have hh := recoverForkCoverProfile_mixed_eq (D.copies r) (forkAnswers .mixed D r) (by
+      intro j hj
+      have hj' : j < forkProfileFactor .mixed * (v + e * r) := by
+        simpa [forkProfileFactor] using hj
+      rw [forkAnswers, List.getD_map_range _ _ hj']
+      convert scaledAdjacencyMixedPdim_fork D r j using 1; congr!)
+    simp only [Fintype.card_fin, Fintype.card_prod] at hh
+    convert hh using 5
 
 end ProbMetricDimProof.Hardness

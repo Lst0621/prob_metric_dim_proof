@@ -143,23 +143,6 @@ theorem factorial_mul_eval_risingFromOne (m k : Nat) :
   simpa [risingFromOne, eval_prod, Nat.ascFactorial_eq_prod_range, add_right_comm,
     add_assoc, add_comm] using h
 
-/-- Coefficients against polynomials of exact degrees `0, 1, ..., M - 1` vanish. -/
-theorem coeffs_eq_zero_of_sum_monic (p : Nat → Rat[X]) (hmonic : ∀ k, (p k).Monic)
-    (hdeg : ∀ k, (p k).natDegree = k) :
-    ∀ (M : Nat) (c : Nat → Rat),
-      (∑ k ∈ Finset.range M, Polynomial.C (c k) * p k) = 0 → ∀ k < M, c k = 0 := by
-  intro M c hsum k hk
-  let A := Matrix.of (fun i j : Fin M => (p j).coeff i)
-  have hdet : A.det = 1 := Matrix.det_matrixOfPolynomials (fun j : Fin M => p j)
-    (fun j => hdeg j) (fun j => hmonic j)
-  apply congrFun (Matrix.eq_zero_of_mulVec_eq_zero (M := A) (v := fun j => c j)
-    (by rw [hdet]; exact one_ne_zero) ?_) (⟨k, hk⟩ : Fin M)
-  funext i
-  have hc := congrArg (fun q : Rat[X] => q.coeff i.val) hsum
-  simp only [finsetSum_coeff, coeff_C_mul, coeff_zero] at hc
-  rw [← Fin.sum_univ_eq_sum_range (fun k => c k * (p k).coeff i.val)] at hc
-  simpa only [A, Matrix.mulVec, dotProduct, Matrix.of_apply, Pi.zero_apply, mul_comm] using hc
-
 /-- One term of the required-block functional, with denominators cleared. -/
 theorem inv_choose_eq_rising {m M k : Nat} (hk : k < M) :
     (1 : Rat) / (Nat.choose (m + M - 1) (m + k) : Rat) =
@@ -204,31 +187,6 @@ theorem requiredMatrixAt_mulVec {M : Nat} (point : Fin M → Nat) (a : Nat → R
   simp only [requiredMatrixAt, Matrix.mulVec, dotProduct, Matrix.of_apply, one_div_mul_eq_div]
   exact Fin.sum_univ_eq_sum_range
     (fun k : Nat => a k / (Nat.choose (point j + M - 1) (point j + k) : Rat)) M
-
-/-- Any `M` distinct required-block sizes determine the first `M` profile entries. -/
-theorem eq_of_requireLeft_sums_eq_points (M : Nat) (point : Fin M → Nat)
-    (hpoint : Function.Injective point) (a b : Nat → Rat)
-    (h : ∀ j : Fin M,
-      (∑ k ∈ Finset.range M, a k / (Nat.choose (point j + M - 1) (point j + k) : Rat)) =
-        ∑ k ∈ Finset.range M, b k / (Nat.choose (point j + M - 1) (point j + k) : Rat)) :
-    ∀ k < M, a k = b k := by
-  have heq := Matrix.mulVec_injective_of_det_ne_zero (requiredMatrixAt_det_ne_zero point hpoint)
-    (a₁ := fun k => a k.val) (a₂ := fun k => b k.val) (by
-      funext j
-      simpa only [requiredMatrixAt_mulVec] using h j)
-  exact fun k hk => congrFun heq ⟨k, hk⟩
-
-/-- The original consecutive-query interface is a specialization. -/
-theorem eq_of_requireLeft_sums_eq (M m₀ : Nat) (a b : Nat → Rat)
-    (h : ∀ j < M,
-      (∑ k ∈ Finset.range M, a k / (Nat.choose (m₀ + j + M - 1) (m₀ + j + k) : Rat)) =
-        ∑ k ∈ Finset.range M, b k / (Nat.choose (m₀ + j + M - 1) (m₀ + j + k) : Rat)) :
-    ∀ k < M, a k = b k :=
-  eq_of_requireLeft_sums_eq_points M (fun j => m₀ + j.val)
-    (by
-      intro i j hij
-      change m₀ + i.val = m₀ + j.val at hij
-      exact Fin.ext (Nat.add_left_cancel hij)) a b (fun j => h j j.isLt)
 
 end Determinacy
 

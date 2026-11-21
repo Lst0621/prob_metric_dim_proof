@@ -93,10 +93,9 @@ import ProbMetricDimProof.Complexity.PairLumping
 import ProbMetricDimProof.Complexity.RequiredBlock
 import ProbMetricDimProof.Complexity.GadgetGraph
 import ProbMetricDimProof.Complexity.VertexCover
-import ProbMetricDimProof.Complexity.SharpPHardness
+import ProbMetricDimProof.Complexity.GadgetPDim
 import ProbMetricDimProof.Complexity.CountingWitness
 import ProbMetricDimProof.Complexity.ObservationTable
-import ProbMetricDimProof.Complexity.ReductionBounds
 import ProbMetricDimProof.Complexity.ProfileRecovery
 import ProbMetricDimProof.Complexity.MatrixMembership
 import ProbMetricDimProof.Graph.DistanceCertificate
@@ -104,7 +103,6 @@ import ProbMetricDimProof.Complexity.AdjacencyTable
 import ProbMetricDimProof.Complexity.GraphMembership
 import ProbMetricDimProof.Complexity.ProfileAlgorithm
 import ProbMetricDimProof.Complexity.RationalArithmetic
-import ProbMetricDimProof.Complexity.InterpolationAlgorithm
 import ProbMetricDimProof.Complexity.GadgetRecovery
 import ProbMetricDimProof.Complexity.CanonicalCode
 import ProbMetricDimProof.Complexity.GadgetEncoding
@@ -113,13 +111,13 @@ import ProbMetricDimProof.Complexity.CoverReduction
 import ProbMetricDimProof.Complexity.BatchOracle
 import ProbMetricDimProof.Complexity.OracleReduction
 import ProbMetricDimProof.Complexity.CloneCounting
-import ProbMetricDimProof.Complexity.CountExtraction
 import ProbMetricDimProof.Complexity.MatchingSource
 import ProbMetricDimProof.Complexity.MatrixCellEncoding
 import ProbMetricDimProof.Complexity.GraphCoverEncoding
-import ProbMetricDimProof.Complexity.PermanentCoverReduction
+import ProbMetricDimProof.Complexity.PermanentProfile
 import ProbMetricDimProof.Complexity.Completeness
 import ProbMetricDimProof.Complexity.EdgeMixedMembership
 import ProbMetricDimProof.Complexity.ForkGadget
 import ProbMetricDimProof.Complexity.EdgeMixedCompleteness
 import ProbMetricDimProof.Complexity.InfinityCompleteness
+import ProbMetricDimProof.Complexity.Expectation

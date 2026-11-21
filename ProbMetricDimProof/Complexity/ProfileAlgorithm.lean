@@ -7,7 +7,7 @@ set_option backward.isDefEq.respectTransparency false
 /-!
 # Polynomial-time recovery of the required-block profile
 
-CSLib's verified Bareiss solver implements the inverse used in `ProfileRecovery`.
+CSLib's verified Bareiss solver inverts the injective matrices of `ProfileRecovery`.
 Dimensions are unary and entries and answers are binary rational numbers. The
 correctness theorem includes the empty profile and proves the returned list,
 rather than merely uniqueness of a possible answer.
@@ -114,13 +114,6 @@ theorem polyTime_solveStrideRequiredProfile' {X : Type} {enc : X ↪ List Bool}
       enc (encList encRat) := polyTime_solveStrideRequiredProfile.comp
     (g := fun x => (((M x, base x), step x), values x)) (((hM.prod hb).prod hs).prod hv)
 
-/-- The table for consecutive query sizes. -/
-def requiredBlockTable (M m₀ : Nat) : RatTable := strideRequiredTable M m₀ 1
-
-theorem requiredBlockTable_toMatrix (M m₀ : Nat) :
-    (requiredBlockTable M m₀).toMatrix = requiredBlockMatrix M m₀ :=
-  strideRequiredTable_toMatrix M m₀ 1
-
 /-- Execute fraction-free rational elimination. Malformed query lists are totalized. -/
 def solveRequiredProfile (M m₀ : Nat) (values : List Rat) : List Rat :=
   solveStrideRequiredProfile M m₀ 1 values
@@ -135,13 +128,6 @@ theorem solveRequiredProfile_eq (M m₀ : Nat) (a : Nat → Rat) :
 
 /-- Unary dimensions and binary rational query values. -/
 abbrev profileInputEncoding := encPair (encPair encUnary encUnary) (encList encRat)
-
-@[fun_prop]
-theorem polyTime_requiredBlockTable :
-    ComputableInPolyTime (fun p : Nat × Nat => requiredBlockTable p.1 p.2)
-      (encPair encUnary encUnary) RatTable.enc := by
-  exact polyTime_strideRequiredTable.comp (g := fun p : Nat × Nat => (p, 1))
-    (ComputableInPolyTime.id'.prod (ComputableInPolyTime.const 1))
 
 /-- Machine-based polynomial-time recovery, using CSLib's exact rational solver. -/
 @[fun_prop]

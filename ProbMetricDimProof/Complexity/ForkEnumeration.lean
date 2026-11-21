@@ -100,9 +100,6 @@ theorem forkProductList_complete {A B : Type*} {xs : List A} {ys : List B}
   intro p
   exact List.mem_product.mpr ⟨hx p.1, hy p.2⟩
 
-theorem fork_length_product {A B : Type*} (xs : List A) (ys : List B) :
-    (xs.product ys).length = xs.length * ys.length := List.length_product xs ys
-
 abbrev forkBools : List Bool := [false, true]
 theorem forkBools_nodup : forkBools.Nodup := by decide +kernel
 theorem forkBools_complete : ∀ b, b ∈ forkBools := by intro b; cases b <;> simp
@@ -226,12 +223,6 @@ theorem eraseForkCoordinate_injective {v e r m : Nat} :
 @[simp] theorem eraseForkCoordinate_inj {v e r m : Nat}
     (u w : ForkCoordinate (Fin v) (Fin e × Fin r) m) :
     eraseForkCoordinate u = eraseForkCoordinate w ↔ u = w := eraseForkCoordinate_injective.eq_iff
-
-theorem eraseForkVertex_injective {v e r m : Nat} :
-    Function.Injective (eraseForkVertex (v := v) (e := e) (r := r) (m := m)) := by
-  intro u w h
-  rcases u with _ | (⟨i, _ | b⟩ | u) <;> rcases w with _ | (⟨j, _ | c⟩ | w) <;>
-    simp_all [eraseForkVertex, RawForkVertex.mk.injEq]
 
 @[simp] theorem fork_map_finRange {A : Type*} (n : Nat) (f : Nat → A) :
     (List.finRange n).map (fun i => f i.val) = (List.range n).map f := by

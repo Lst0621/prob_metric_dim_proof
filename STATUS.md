@@ -165,15 +165,12 @@ on the entire vertex powerset, proving both soundness and completeness.
 
 ## Counting-complexity extension
 
-The shared package now proves the exact subset-witness counting identity,
-an executable observation-table count equal to the scaled pdim closed form,
-an explicit inverse-matrix profile decoder, and polynomial structural bounds
-on the gadget query family. The decoder is algebraic; Mathlib's matrix inverse
-is not claimed to be a polynomial-time implementation.
+The shared package proves the exact subset-witness counting identity and an
+executable observation-table count equal to the scaled pdim closed form.
 
 The unified project pins Lean/Mathlib `v4.36.0` and CSLib Frontier, with the
 tracked compatibility patch described in `COUNTING.md`.
-`Counting.scaledTablePdim_mem_SharpP` proves actual membership in
+`Counting.scaledTablePdim_mem_SharpP` (through `tableCount_mem_SharpP`) proves actual membership in
 `Cslib.Complexity.SharpP` under a framed unary observation-table encoding,
 uniformly over input sizes. The polynomial-time nonresolution and factorial
 computations are certified against the library's multitape Turing-machine
@@ -185,7 +182,11 @@ adjacency input. Exactly one `n³`-bit canonical distance certificate is accepte
 on a connected graph; empty and disconnected inputs return zero. The natural
 output is proved equal to `(n - 1)! * pdimClosedForm` of the actual represented
 graph. The local certificate verifies actual shortest distances, rather than
-assuming the observations match a graph.
+assuming the observations match a graph. `Complexity.Expectation` states each
+scaled function as `(n - 1)!` times the integral of the actual first resolving
+time on the infinite i.i.d. sample space: on connected inputs for the
+`scaledAdjacency*` functions, and on every input with at least one vertex for the
+infinity-aware functions.
 
 `Counting.scaledAdjacencyEdgePdim_mem_SharpP` and
 `Counting.scaledAdjacencyMixedPdim_mem_SharpP` extend membership to the edge
@@ -196,34 +197,47 @@ object with an actual graph edge or mixed object. The same unique distance
 certificate prevents extra counting multiplicity. Empty/disconnected inputs
 again return zero.
 
+Hardness reduces directly from CSLib's verified 0/1 permanent
+(`zeroOnePermanent_sharpPMetricComplete`). For an `n`-row table with `N` true
+cells, `permanentCoverInput` is the rook-conflict graph of the cells, and every
+conflict is repeated `max(N - n, 0) + 1` times (natural subtraction in Lean). For tables with `n ≤ N`,
+`permanent_eq_conflictProfile` proves that the permanent equals the
+level-`(N - n)` entry of the profile of the
+repeated cover constraint: below the multiplicity, a solution has a vertex cover
+as its vertex part (`resolvingCount_coverConstraint_copies`), and the complement
+of a cover is a partial matching (`conflictCover_iff`), so it has at most `n`
+cells. `decodePermanent` reads this entry when `0 < n ≤ N`. It returns `0` when
+`N < n` (`permanent_eq_zero_of_lt`); the level-`0` entry can then be `1`, as for a
+2 × 2 matrix with one true cell. It returns `1` for the empty matrix, whose
+recovered profile is empty.
+The earlier standalone theorem `coverCount_sharpPMetricHard`, #P-hardness of
+counting vertex covers by cloning matrix cells, has been retired. The graph
+reductions now start directly from the permanent, and the manuscript does not
+use vertex-cover counting.
+
+`Hardness.permanentReduction_correct` proves that one row of concrete Boolean
+adjacency queries and a natural-valued decoder recover the permanent from the
+actual `scaledAdjacencyPdim` oracle. Both `polyTime_permanentQueries` and
+`polyTime_permanentDecode` use CSLib's multi-tape machine model. The
+implementation uses explicit landmark codes, verified Bareiss elimination, and
+binary rational arithmetic. `gadgetQueryIso` identifies every encoded query
+with the connected abstract gadget, and `permanent_connected_polyTimeOracleProgram`
+packages the queries and decoder as one strict polynomial-time bit-oracle program.
+
 `Complexity.ForkGadget` supplies a shared connected construction for edge and
 mixed hardness. `fork_edge_resolving_iff` and `fork_mixed_resolving_iff` prove
 the full cover-constraint characterizations, including necessity and sufficiency.
 Edge resolution requires one leaf from each pair; mixed resolution requires
 both. The only residual collisions encode source-edge cover constraints.
 `ForkQuery` proves the generated Boolean table is isomorphic to this graph.
-`forkCoverReduction_correct` recovers vertex-cover counts from the actual graph
-oracle. Query construction, rational profile solving, pair-profile inversion,
-and interpolation all have polynomial-time machine certificates.
+`recoverForkCoverProfile_forkAnswers` recovers the same cover-constraint profile
+from the actual graph oracle, and `forkPermanentReduction_correct` reads the
+permanent off it. Query construction, rational profile solving, and pair-profile
+inversion all have polynomial-time machine certificates.
 `scaledAdjacencyEdgePdim_sharpPComplete` and
 `scaledAdjacencyMixedPdim_sharpPComplete` give #P-completeness under polynomial-time
 Turing reductions. `scaledAdjacencyEdgeMixedPdim_sharpPHard_connected` proves
 hardness with answers constrained only on connected graphs.
-
-`Hardness.coverReduction_correct` now proves that concrete Boolean adjacency
-queries and a natural-valued decoder recover the source vertex-cover count
-from the actual `scaledAdjacencyPdim` oracle. Both `polyTime_coverQueries` and
-`polyTime_coverDecode` use CSLib's multi-tape machine model. The implementation
-uses explicit landmark codes, verified Bareiss elimination, binary rational
-arithmetic, and exact Lagrange interpolation. `gadgetQueryIso` identifies every
-encoded query with the connected abstract gadget.
-
-`Hardness.coverCount_sharpPMetricHard` now proves source hardness by a
-polynomial-time metric reduction from CSLib's verified 0/1-permanent theorem.
-The construction independently clones true matrix cells; integer division
-extracts the maximum partial-matching count, which equals the permanent.
-`Hardness.coverCount_computableInPolyTimeWithOracle` composes the graph queries
-and decoder into one strict polynomial-time bit-oracle program.
 
 `Hardness.scaledAdjacencyPdim_sharpPComplete` proves #P membership and hardness
 under polynomial-time Turing reductions, explicitly quantified over every
@@ -236,10 +250,11 @@ an oracle whose answers are constrained only on connected graphs; arbitrary
 answers on disconnected inputs cannot affect the result.
 
 The genuine disconnected extension is also formalized for all three notions.
-`Graph.infinityDist` encodes unreachable pairs by the vertex count, and
-`decode_infinityDist` identifies this code with Mathlib's extended distance.
-The encoding preserves edge minima and exactly the resolving families.
-`InfinityDistanceCertificate` proves existence, soundness, and uniqueness of
+`scaledInfinityAdjacencyPdim` is defined as `(n - 1)!` times the closed form for
+Mathlib's extended distances. `Graph.infinityDist` encodes unreachable pairs by
+the vertex count, and `decode_infinityDist` identifies this code with the
+extended distance. The encoding preserves edge minima and exactly the resolving
+families. `InfinityDistanceCertificate` proves existence and soundness of
 finite-distance and unreachability certificates. Selecting every vertex resolves
 every object, including on disconnected graphs.
 `Counting.scaledInfinityAdjacencyPdim_mem_SharpP` and
@@ -247,8 +262,8 @@ every object, including on disconnected graphs.
 vertex, edge, and mixed expectations. `scaledInfinityAdjacencyPdim_eq_connected`
 connects them to the older definitions, so the existing connected-query hardness
 constructions transfer unchanged. Empty inputs return zero; disconnected inputs
-now receive their actual infinity-aware scaled expectation through these new
-functions. The older zero-on-disconnected functions remain available.
+receive their actual infinity-aware scaled expectation through these functions.
+The older zero-on-disconnected functions remain available.
 
 ## Validation
 
@@ -273,7 +288,7 @@ numerical remarks.
 `lake env lean scripts/check_cycle_bounds.lean` audits the uniform mixed-cycle
 bound.
 `lake env lean scripts/check_counting.lean` audits the subset counting,
-observation-table interpretation, query size bounds, and profile decoder, and
+observation-table interpretation, and invertibility of the profile matrix, and
 checks the empty, singleton, path-three, and complete-three counts by kernel
 computation. `lake env lean scripts/check_membership.lean`
 audits the machine-based #P membership theorem and its efficiency certificates.
@@ -283,13 +298,14 @@ exact graph counts and the decoder by kernel computation.
 `lake env lean scripts/check_disconnected.lean` audits all three infinity-aware
 completeness theorems and checks isolated vertices, an edge with an isolated
 vertex, two disjoint edges, empty and singleton inputs, and incorrect certificates.
-`lake env lean scripts/check_hardness.lean` audits the concrete vertex-cover
-reduction, its query construction and decoding time certificates, and the
-isomorphisms connecting its queries to the actual graph oracle. Kernel checks
-cover rational arithmetic, linear solving, interpolation, invalid source
-inputs, and recovery from seven factorial-scaled answers for a single edge.
+`lake env lean scripts/check_hardness.lean` audits the permanent-to-profile
+identity, the concrete query construction and decoding time certificates, and
+the isomorphisms connecting the queries to the actual graph oracle. Kernel checks
+cover rational arithmetic, linear solving, the conflict input of a small matrix,
+degenerate shapes, and recovery of a seven-entry profile and of the permanent
+from factorial-scaled answers computed from the closed form.
 `lake env lean scripts/check_completeness.lean` audits the full #P-completeness
 theorem, its Valiant source theorem, metric reduction, and strict oracle
-composition. Kernel checks cover batch decoding, bit queries, coefficient
-extraction, true-cell enumeration, and empty, zero, ragged, and small matrix
-inputs. The complete theorem uses only standard Lean axioms.
+composition, and the expectation identities. Kernel checks cover batch
+decoding, bit queries, true-cell enumeration, conflict counts, and the shape of
+the query row for empty and small matrix inputs. The complete theorem uses only standard Lean axioms.

@@ -1,20 +1,15 @@
 import ProbMetricDimProof.Complexity.GadgetGraph
-import Mathlib.Data.Finset.Interval
 
 /-!
-# From cover-constraint counts to vertex covers
+# Repeated edges and low-level cover-constraint solutions
 
-For a vertex set `X`, let `u(X)` be the number of edges missed by `X`.  The
-cover constraint on `α ⊕ ε` has exactly `∑_X 2^(|ε| - u(X))` solutions.  With
-every edge repeated `r` times this becomes `∑_X (2^r)^(|ε| - u(X))`, the value at
-`2^r` of a polynomial of degree at most `|ε|` whose top coefficient is the
-number of vertex covers.  The values for `r = 1, ..., |ε| + 1` determine it.
+Repeating every edge `r` times makes an uncovered edge expensive: all `r` of its copies must then
+be chosen as edge coupons. Below level `r`, a solution of the repeated cover constraint therefore
+has a vertex cover as its vertex part. If moreover no cover is smaller than the level, the solutions
+are exactly the vertex covers of that size, with no edge coupons at all.
 -/
 
 namespace ProbMetricDimProof.Hardness
-
-open scoped BigOperators
-open Polynomial
 
 variable {α ε : Type*} [Fintype α] [DecidableEq α] [Fintype ε] [DecidableEq ε]
 
@@ -26,132 +21,62 @@ def copies (D : EdgeList α ε) (r : Nat) : EdgeList α (ε × Fin r) where
   dst p := D.dst p.1
   src_ne_dst p := D.src_ne_dst p.1
 
-/-- The edges missed by `X`. -/
-def uncovered (D : EdgeList α ε) (X : Finset α) : Finset ε :=
-  (Finset.univ : Finset ε).filter fun g => D.src g ∉ X ∧ D.dst g ∉ X
-
 instance (D : EdgeList α ε) : DecidablePred D.IsVertexCover := fun X => by
   unfold IsVertexCover
   infer_instance
-
-/-- The number of vertex covers. -/
-def vertexCoverCount (D : EdgeList α ε) : Nat :=
-  ((Finset.univ : Finset (Finset α)).filter fun X => D.IsVertexCover X).card
-
-omit [Fintype α] [DecidableEq ε] in
-theorem isVertexCover_iff_uncovered_card (D : EdgeList α ε) (X : Finset α) :
-    D.IsVertexCover X ↔ (D.uncovered X).card = 0 := by
-  rw [Finset.card_eq_zero, Finset.eq_empty_iff_forall_notMem]
-  simp only [uncovered, Finset.mem_filter, Finset.mem_univ, true_and, not_and, not_not]
-  constructor
-  · intro h g hs
-    exact (h g).resolve_left hs
-  · intro h g
-    by_cases hs : D.src g ∈ X
-    · exact Or.inl hs
-    · exact Or.inr (h g hs)
-
-omit [Fintype α] [DecidableEq ε] in
-theorem card_uncovered_copies (D : EdgeList α ε) (r : Nat) (X : Finset α) :
-    ((D.copies r).uncovered X).card = (D.uncovered X).card * r := by
-  have h : (D.copies r).uncovered X = D.uncovered X ×ˢ (Finset.univ : Finset (Fin r)) := by
-    ext ⟨g, j⟩
-    simp [uncovered, copies]
-  rw [h, Finset.card_product, Finset.card_univ, Fintype.card_fin]
 
 end EdgeList
 
 variable (D : EdgeList α ε)
 
-/-- Supersets of `W` are counted by the subsets of its complement. -/
-theorem card_superset (W : Finset ε) :
-    ((Finset.univ : Finset (Finset ε)).filter fun Y => W ⊆ Y).card =
-      2 ^ (Fintype.card ε - W.card) := by
-  have h : Finset.univ.filter (fun Y : Finset ε => W ⊆ Y) = Finset.Icc W Finset.univ := by
-    ext Y
-    simp
-  rw [h, Finset.card_Icc_finset (Finset.subset_univ _), Finset.card_univ]
-
-/-- Solutions of the cover constraint, sorted by their vertex part. -/
-theorem card_coverConstraint :
-    ((Finset.univ : Finset (Finset (α ⊕ ε))).filter (coverConstraint D)).card =
-      ∑ X : Finset α, 2 ^ (Fintype.card ε - (D.uncovered X).card) := by
-  have hcover (X : Finset α) (Y : Finset ε) :
-      coverConstraint D (X.disjSum Y) ↔ D.uncovered X ⊆ Y := by
-    simp only [coverConstraint, Finset.inr_mem_disjSum, Finset.inl_mem_disjSum,
-      Finset.subset_iff, EdgeList.uncovered, Finset.mem_filter, Finset.mem_univ, true_and]
-    grind
-  rw [Finset.card_filter, ← Finset.sumEquiv.toEquiv.symm.sum_comp
-    (fun U => if coverConstraint D U then 1 else 0), Fintype.sum_prod_type]
-  change (∑ X : Finset α, ∑ Y : Finset ε, if coverConstraint D (X.disjSum Y) then 1 else 0) = _
-  simp_rw [hcover, ← Finset.card_filter, card_superset]
-
-theorem card_coverConstraint_copies (r : Nat) :
-    ((Finset.univ : Finset (Finset (α ⊕ (ε × Fin r)))).filter
-        (coverConstraint (D.copies r))).card =
-      ∑ X : Finset α, (2 ^ r) ^ (Fintype.card ε - (D.uncovered X).card) := by
-  rw [card_coverConstraint]
-  apply Finset.sum_congr rfl
-  intro X _
-  rw [EdgeList.card_uncovered_copies, Fintype.card_prod, Fintype.card_fin, ← Nat.sub_mul,
-    ← pow_mul, mul_comm]
-
-/-- The polynomial `∑_X Y^(|ε| - u(X))`. -/
-noncomputable def coverPolynomial : Int[X] :=
-  ∑ X : Finset α, (Polynomial.X : Int[X]) ^ (Fintype.card ε - (D.uncovered X).card)
-
-omit [DecidableEq ε] in
-theorem natDegree_coverPolynomial : (coverPolynomial D).natDegree ≤ Fintype.card ε := by
-  apply natDegree_sum_le_of_forall_le
-  intro X _
-  rw [natDegree_X_pow]
-  omega
-
-omit [DecidableEq ε] in
-theorem coeff_coverPolynomial_top :
-    (coverPolynomial D).coeff (Fintype.card ε) = (D.vertexCoverCount : Int) := by
-  rw [coverPolynomial, finsetSum_coeff]
-  simp only [coeff_X_pow]
-  rw [Finset.sum_boole, EdgeList.vertexCoverCount]
-  congr 2
-  apply Finset.filter_congr
-  intro X _
-  rw [EdgeList.isVertexCover_iff_uncovered_card]
-  have := Finset.card_le_univ (D.uncovered X)
-  omega
-
-theorem eval_coverPolynomial (r : Nat) :
-    (coverPolynomial D).eval ((2 : Int) ^ r) =
-      (((Finset.univ : Finset (Finset (α ⊕ (ε × Fin r)))).filter
-        (coverConstraint (D.copies r))).card : Int) := by
-  rw [card_coverConstraint_copies, coverPolynomial, eval_finsetSum]
-  push_cast
-  simp
-
-/-- Cover-constraint counts for `r = 1, ..., |ε| + 1` copies determine the
-number of vertex covers. -/
-theorem vertexCoverCount_eq_of_coverConstraint_card_eq (D D' : EdgeList α ε)
-    (h : ∀ r, 1 ≤ r → r ≤ Fintype.card ε + 1 →
-      ((Finset.univ : Finset (Finset (α ⊕ (ε × Fin r)))).filter
-          (coverConstraint (D.copies r))).card =
-        ((Finset.univ : Finset (Finset (α ⊕ (ε × Fin r)))).filter
-          (coverConstraint (D'.copies r))).card) :
-    D.vertexCoverCount = D'.vertexCoverCount := by
-  have hpoly : coverPolynomial D = coverPolynomial D' := by
-    apply eq_of_natDegree_lt_card_of_eval_eq _ _
-      (f := fun j : Fin (Fintype.card ε + 1) => (2 : Int) ^ ((j : Nat) + 1))
-    · intro i j hij
-      have hij' : (2 : Int) ^ ((i : Nat) + 1) = 2 ^ ((j : Nat) + 1) := hij
-      have : (2 : Nat) ^ ((i : Nat) + 1) = 2 ^ ((j : Nat) + 1) := by exact_mod_cast hij'
-      exact Fin.ext (by have := Nat.pow_right_injective le_rfl this; omega)
-    · intro j
-      rw [eval_coverPolynomial, eval_coverPolynomial, h _ (by omega) (by omega)]
-    · rw [Fintype.card_fin]
-      have h1 := natDegree_coverPolynomial D
-      have h2 := natDegree_coverPolynomial D'
+/-- Below the edge multiplicity `r`, a solution of the repeated-edge constraint must already
+cover every edge by its vertex part. If no cover is smaller than `k`, the level-`k` solutions
+are exactly the vertex covers of size `k`, with no edge coupons. -/
+theorem resolvingCount_coverConstraint_copies {r k : Nat} (hk : k < r)
+    (hmin : ∀ X : Finset α, D.IsVertexCover X → k ≤ X.card) :
+    resolvingCount (α ⊕ (ε × Fin r)) (coverConstraint (D.copies r)) k =
+      ((Finset.univ : Finset (Finset α)).filter fun X => D.IsVertexCover X ∧ X.card = k).card := by
+  have hsplit (U : Finset (α ⊕ (ε × Fin r))) (hU : coverConstraint (D.copies r) U)
+      (hcard : U.card = k) : D.IsVertexCover U.toLeft ∧ U.toLeft.card = k ∧ U.toRight = ∅ := by
+    have hcover : D.IsVertexCover U.toLeft := by
+      intro g
+      by_contra hg
+      push Not at hg
+      have hsub : (Finset.univ : Finset (Fin r)).image (fun i => (g, i)) ⊆ U.toRight := by
+        intro p hp
+        obtain ⟨i, -, rfl⟩ := Finset.mem_image.mp hp
+        rcases hU (g, i) with h | h | h
+        · exact Finset.mem_toRight.mpr h
+        · exact absurd (Finset.mem_toLeft.mpr h) hg.1
+        · exact absurd (Finset.mem_toLeft.mpr h) hg.2
+      have himage := Finset.card_le_card hsub
+      rw [Finset.card_image_of_injective _ (fun i j h => (Prod.mk.inj h).2), Finset.card_univ,
+        Fintype.card_fin] at himage
+      have := Finset.card_toLeft_add_card_toRight (u := U)
       omega
-  have := congrArg (fun P : Int[X] => P.coeff (Fintype.card ε)) hpoly
-  simp only [coeff_coverPolynomial_top] at this
-  exact_mod_cast this
+    have hsum := Finset.card_toLeft_add_card_toRight (u := U)
+    have hle := hmin _ hcover
+    exact ⟨hcover, by omega, Finset.card_eq_zero.mp (by omega)⟩
+  unfold resolvingCount
+  apply Finset.card_nbij' (fun U => U.toLeft) (fun X => X.disjSum ∅)
+  · intro U hU
+    rw [Finset.mem_coe, Finset.mem_filter, Finset.mem_powersetCard] at hU
+    obtain ⟨hc, hk', -⟩ := hsplit U hU.2 hU.1.2
+    simp [hc, hk']
+  · intro X hX
+    rw [Finset.mem_coe, Finset.mem_filter] at hX
+    rw [Finset.mem_coe, Finset.mem_filter, Finset.mem_powersetCard, Finset.card_disjSum,
+      Finset.card_empty, hX.2.2]
+    refine ⟨⟨Finset.subset_univ _, rfl⟩, fun p => ?_⟩
+    rcases hX.2.1 p.1 with h | h
+    · exact Or.inr (Or.inl (Finset.inl_mem_disjSum.mpr h))
+    · exact Or.inr (Or.inr (Finset.inl_mem_disjSum.mpr h))
+  · intro U hU
+    rw [Finset.mem_coe, Finset.mem_filter, Finset.mem_powersetCard] at hU
+    obtain ⟨-, -, hright⟩ := hsplit U hU.2 hU.1.2
+    change U.toLeft.disjSum ∅ = U
+    rw [← hright, Finset.toLeft_disjSum_toRight]
+  · intro X _
+    exact Finset.toLeft_disjSum
 
 end ProbMetricDimProof.Hardness
