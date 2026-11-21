@@ -60,10 +60,11 @@ statement; those distinctions are recorded below.
 
 The non-path tree hypothesis is represented by existence of a degree-at-least-
 three vertex; the criterion also has a wrapper using at least three leaves.
-The canonical model is constructed from the graph, not assumed as a theorem
-hypothesis. Standard/edge tree expectations and the mixed-tree expectation
-are also stated as integrals of actual first hitting times on the infinite
-i.i.d. sample space.
+The sufficiency proof in `Tree.StandardCriterion` uses components at major
+vertices and a geodesic median. `Tree.CanonicalModel` constructs the partition
+into terminal branches and free vertices from the graph. Standard, edge, and
+mixed tree expectations are also stated as integrals of the first hitting
+times on the infinite i.i.d. sample space.
 
 Every cycle result is stated for Mathlib's `cycleGraph n` and the graph systems
 `Graph.vertexSystem`, `Graph.edgeSystem`, and `Graph.mixedSystem`.  The proofs
@@ -71,6 +72,18 @@ compute in a clockwise coordinate model: `Cycle.GraphBridge` proves that the
 coordinate distance is shortest-path distance in `cycleGraph`, enumerates its
 unordered edges by clockwise indices, and identifies the coordinate resolving
 families with the graph families for `n ≥ 3`.
+
+`PDim.RecurrenceSolution` constructs the unique rational recurrence solution.
+`tendsto_integral_truncatedTime_pdimClosedForm` proves convergence of the finite
+probability-space expectations, and `integral_hittingTime_eq_pdimClosedForm`
+identifies the expectation of the unbounded stopping time with that solution.
+`PDim.MarkovMatrix` also identifies the expected hitting-time vector with the
+row sums of the fundamental matrix `∑' t, Q^t = (I − Q)⁻¹`.
+
+`Cycle.MarkovProof` exports `mixedPDimClosedForm_odd_cycle_markov` and
+`mixedPDimClosedForm_even_cycle_markov`, and computes the expected remaining
+time from every initial landmark set. `Cycle.MarkovLumping` identifies the
+reduced chain's matrix powers with the actual span-class probabilities.
 
 ## Proof methods compared with the manuscript
 
@@ -148,12 +161,12 @@ notions (`UnionNotion.pdim_eq_connectedSystem` and its standard, edge, and
 mixed specializations). The union counterexample, `P3 ⊔ P3`, and
 `P6 ⊔ K6` evaluations are separately certified.
 
-Example 3.4, the G7/C7 comparison, and the P4/C4 profiles of Example 6.6 are
-additionally certified by a reusable
-distance-matrix checker. It proves that the vertex entries are actual shortest-
-path distances, every edge appears exactly once, and every edge entry is the
-minimum of its endpoint distances. The claimed resolving families are checked
-on the entire vertex powerset, proving both soundness and completeness.
+`Graph.DistanceMatrix` certifies Example 3.4, the G7/C7 comparison, and the
+P4/C4 profiles of Example 6.6. The tables list one row per vertex and then one
+per unordered edge. The checker certifies shortest-path distances, unique edge
+enumeration, and edge distances as minima of endpoint distances. Complete
+resolving families are checked by kernel computation using integer masks whose
+bit `i` selects vertex `i`.
 
 | Manuscript item | Status |
 | --- | --- |

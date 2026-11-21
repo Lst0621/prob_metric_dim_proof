@@ -21,6 +21,10 @@ Kernel checking and the mathematical statements are unchanged.
 
 ## Proved results
 
+For a graph on `n > 0` vertices, `Complexity.Integrality` proves that multiplying
+pdim by `(n - 1)!` gives the natural count `∑ₖ k! (n - 1 - k)! Nₖ`, where the
+sum runs over `0 ≤ k < n` and `Nₖ` counts non-resolving subsets of size `k`.
+
 `ProbMetricDimProof.Hardness.scaledAdjacencyPdim_sharpPComplete` proves both
 membership in CSLib's #P and that every #P function, under every input encoding,
 is computable in polynomial time with the bit graph of `scaledAdjacencyPdim`
@@ -108,6 +112,12 @@ to the new functions, yielding `scaledInfinityAdjacencyPdim_sharpPComplete` for
 all three notions. `scripts/check_disconnected.lean` audits the complete chain
 and checks exact scaled values on disconnected graphs by kernel computation.
 
+`Complexity.Expectation` identifies the counts with `(n - 1)!` times the
+expected stopping time of i.i.d. uniform vertex draws. The `scaledAdjacency*`
+identities apply to connected inputs, and the infinity-aware identities apply
+to all nonempty inputs. Both sets of counting functions assign zero to the
+empty input.
+
 `ProbMetricDimProof.Counting.scaledTablePdim_mem_SharpP` states
 
 ```lean
@@ -156,6 +166,7 @@ lake build
 lake env lean scripts/check_counting.lean
 lake env lean scripts/check_membership.lean
 lake env lean scripts/check_edge_mixed.lean
+lake env lean scripts/check_disconnected.lean
 lake env lean scripts/check_hardness.lean
 lake env lean scripts/check_completeness.lean
 ```
@@ -216,6 +227,10 @@ one per landmark offset, where `e` is the number of conflicts. Explicit codes
 these tables represent the connected abstract gadgets.
 `polyTime_permanentQueries` certifies their construction.
 `polyTime_permanentDecode` certifies decoding of binary natural oracle answers.
+The vertex gadget has diameter at most two. `Complexity.PairLumping` expresses its
+expected stopping time in terms of the blocks hit by the sampled set.
+`Complexity.RequiredBlock` proves invertibility of the query matrix using the
+Vandermonde determinant of a rising-factorial evaluation matrix.
 The decoder removes the factorial and affine scaling, uses CSLib's verified
 polynomial-time Bareiss solver to recover the whole profile, and returns its
 entry at level `N - n`; the empty matrix and tables with fewer true cells than
