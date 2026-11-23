@@ -169,6 +169,7 @@ lake env lean scripts/check_edge_mixed.lean
 lake env lean scripts/check_disconnected.lean
 lake env lean scripts/check_hardness.lean
 lake env lean scripts/check_completeness.lean
+lake env lean scripts/check_resolving_counts.lean
 ```
 
 Elan selects the pinned toolchain automatically. The downloader materializes
@@ -265,3 +266,43 @@ depends only on `propext`, `Classical.choice`, and `Quot.sound`.
 The formal target is the natural-valued scaled graph function. This work does
 not claim parsimonious/single-query graph hardness or complexity theorems for
 without-replacement, PP, or approximation variants.
+
+## Resolving-polynomial coefficients and resolving-set counts
+
+Two more counting problems are #P-complete for every notion, with the same
+infinity-aware semantics as `scaledInfinityAdjacencyPdim`:
+
+- `resolvingCoefficient notion (A, k)`, the coefficient `R_k` of the resolving
+  polynomial, on `coefficientEncoding` (an adjacency table and a unary `k`):
+  `Hardness.resolvingCoefficient_sharpPComplete`;
+- `resolvingSetCount notion A`, the number of resolving sets:
+  `Hardness.resolvingSetCount_sharpPComplete`.
+
+Membership (`Complexity.ResolvingCounts`) reuses the unique distance certificate
+and counts the resolving masks, with or without a size condition.
+
+CSLib substitutes oracles only for Boolean outputs, so each hardness proof is a
+direct program from the permanent:
+
+- **Coefficients** (`Complexity.CoefficientReduction`). The scaled expectation is
+  `Σ_k k! (n - 1 - k)! (C(n, k) - R_k)` (`pdimFromCoefficients_eq`). So every pdim
+  query of the existing reductions becomes one row of coefficient queries, and
+  the old decoders run on the recomputed values.
+- **Counts** (`Complexity.GadgetCounts`, `CoverWeight`, `VandermondeSolve`,
+  `CountReduction`). The resolving sets of a gadget number a constant times the
+  cover weight `Σ_U [U admissible] 3^{|U|}`. The constants are:
+  - `2 · 3^m` for the hub;
+  - `2^{c + e + 1} 3^c` for the fork, edge notion;
+  - `2^{c + e + 1}` for the fork, mixed notion,
+
+  where `c` is the number of fork coordinates and `e` the number of edges. For
+  `t = 0, …, N`, one gadget is built on the conflict graph with each edge
+  repeated `5(2t + 1)N + 1` times and `t` pendants on every vertex. Integer
+  division by `4^{r|E|}` keeps only the vertex covers
+  (`coverWeight_pendant_div`), giving `Σ_j c_j (3 · 16^t)^j (15^t)^{N - j}`.
+  A Vandermonde solve at the points `3 · 16^t / 15^t` recovers every `c_j`, and
+  `c_{N - n}` is the permanent (`card_conflictCovers_eq_permanent`).
+
+`scripts/check_resolving_counts.lean` audits these theorems and checks the
+coefficient formula on `K_3`, a small Vandermonde solve, and a pendant input by
+kernel computation.

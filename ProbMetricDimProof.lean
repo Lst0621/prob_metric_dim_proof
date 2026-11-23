@@ -121,3 +121,9 @@ import ProbMetricDimProof.Complexity.ForkGadget
 import ProbMetricDimProof.Complexity.EdgeMixedCompleteness
 import ProbMetricDimProof.Complexity.InfinityCompleteness
 import ProbMetricDimProof.Complexity.Expectation
+import ProbMetricDimProof.Complexity.ResolvingCounts
+import ProbMetricDimProof.Complexity.CoefficientReduction
+import ProbMetricDimProof.Complexity.GadgetCounts
+import ProbMetricDimProof.Complexity.CoverWeight
+import ProbMetricDimProof.Complexity.VandermondeSolve
+import ProbMetricDimProof.Complexity.CountReduction

@@ -278,6 +278,12 @@ constructions transfer unchanged. Empty inputs return zero; disconnected inputs
 receive their actual infinity-aware scaled expectation through these functions.
 The older zero-on-disconnected functions remain available.
 
+The coefficients of the resolving polynomial (`resolvingCoefficient`) and the
+number of resolving sets (`resolvingSetCount`) are also #P-complete, for all three
+notions and with the same infinity-aware semantics. The main theorems are
+`resolvingCoefficient_sharpPComplete` and `resolvingSetCount_sharpPComplete`.
+These results are not in the manuscript; `COUNTING.md` describes the reductions.
+
 ## Validation
 
 `lake build` checks every module. Main result axioms are inspected with
@@ -322,3 +328,7 @@ theorem, its Valiant source theorem, metric reduction, and strict oracle
 composition, and the expectation identities. Kernel checks cover batch
 decoding, bit queries, true-cell enumeration, conflict counts, and the shape of
 the query row for empty and small matrix inputs. The complete theorem uses only standard Lean axioms.
+`lake env lean scripts/check_resolving_counts.lean` audits the completeness of
+resolving-polynomial coefficients and resolving-set counts, and checks the
+coefficient formula, a Vandermonde solve, and a pendant input by kernel
+computation.

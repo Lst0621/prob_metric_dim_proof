@@ -10,7 +10,9 @@ for standard, edge, and mixed resolution.
 Beyond the paper, Lean proves that $\operatorname{pdim}_\star(G)\cdot(n(G)-1)!$
 is **#P-complete under polynomial-time Turing reductions** for all three notions
 on nonempty adjacency-matrix inputs, including disconnected graphs with infinite
-distances between components. Here $n(G)$ is the number of vertices.
+distances between components. Here $n(G)$ is the number of vertices. The
+coefficients of the resolving polynomial and the number of resolving sets are
+#P-complete in the same sense.
 
 ## Build
 

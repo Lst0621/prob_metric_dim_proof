@@ -60,3 +60,6 @@ jobs:
 
       - name: Audit full counting completeness and source reduction
         run: lake env lean scripts/check_completeness.lean
+
+      - name: Audit resolving-polynomial coefficients and resolving-set counts
+        run: lake env lean scripts/check_resolving_counts.lean

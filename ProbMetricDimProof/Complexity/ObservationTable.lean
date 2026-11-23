@@ -72,7 +72,7 @@ theorem rectangularNonresolving_ofFn (n : Nat) (D : List (List Nat)) (w : Fin n 
       · exact Or.inr (h ⟨s, hs⟩ ((mem_boolMaskEquivFinset _ _).mpr hw))
       · exact Or.inl (Bool.eq_false_iff.mpr hw)
 
-private theorem mask_count {n : Nat} (w : Fin n → Bool) :
+theorem countP_ofFn_eq_card_boolMask {n : Nat} (w : Fin n → Bool) :
     (List.ofFn w).countP id = (boolMaskEquivFinset w).card := by
   rw [List.ofFn_eq_map, List.countP_map, List.countP_eq_length_filter]
   rw [← List.toFinset_card_of_nodup ((List.nodup_finRange n).filter _)]
@@ -85,7 +85,7 @@ theorem rectangularSubsetWeight_ofFn (n : Nat) (D : List (List Nat)) (w : Fin n 
       subsetWitnessCount (rectangularObservationSystem n D).Resolving
         (boolMaskEquivFinset w) := by
   have hlen : (List.ofFn w).length ≤ n := by simp
-  rw [rectangularSubsetWeight, List.take_of_length_le hlen, mask_count]
+  rw [rectangularSubsetWeight, List.take_of_length_le hlen, countP_ofFn_eq_card_boolMask]
   simp only [subsetWitnessCount, Fintype.card_fin, rectangularNonresolving_ofFn]
 
 theorem rectangularTableCount_eq_scaledProfileSum (n : Nat) (D : List (List Nat)) :
