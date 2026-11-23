@@ -7,7 +7,7 @@ Geneson, Haojun Lu, and Kyle Worley. It covers the general expected stopping-tim
 formula, exact formulas for graph families, disjoint unions, and extremal results
 for standard, edge, and mixed resolution.
 
-Beyond the paper, Lean proves that $\operatorname{pdim}_\star(G)\cdot(n(G)-1)!$
+Beyond the paper, Lean proves that $\mathrm{pdim}_\star(G)\cdot(n(G)-1)!$
 is **#P-complete under polynomial-time Turing reductions** for all three notions
 on nonempty adjacency-matrix inputs, including disconnected graphs with infinite
 distances between components. Here $n(G)$ is the number of vertices. The
