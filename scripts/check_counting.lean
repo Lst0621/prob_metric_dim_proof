@@ -1,13 +1,14 @@
 import ProbMetricDimProof.Complexity.ObservationTable
 import ProbMetricDimProof.Complexity.ProfileRecovery
+import ProbMetricDimProof.AxiomAudit
 
 /-! Counting identities and invertibility of the required-block profile matrix. -/
 
-#print axioms ProbMetricDimProof.sum_mask_subsetWitnessCount
-#print axioms ProbMetricDimProof.Counting.factorial_mul_pdimClosedForm_observationSystem
-#print axioms ProbMetricDimProof.Counting.factorial_mul_graph_pdim_of_table
-#print axioms ProbMetricDimProof.requiredMatrixAt_det_ne_zero
-#print axioms ProbMetricDimProof.strideRequiredMatrix_injective
+#assert_standard_axioms ProbMetricDimProof.sum_mask_subsetWitnessCount
+#assert_standard_axioms ProbMetricDimProof.Counting.factorial_mul_pdimClosedForm_observationSystem
+#assert_standard_axioms ProbMetricDimProof.Counting.factorial_mul_graph_pdim_of_table
+#assert_standard_axioms ProbMetricDimProof.requiredMatrixAt_det_ne_zero
+#assert_standard_axioms ProbMetricDimProof.strideRequiredMatrix_injective
 
 open ProbMetricDimProof.Counting
 

@@ -2,29 +2,30 @@ import ProbMetricDimProof.Cycle.MarkovProof
 import ProbMetricDimProof.Cycle.MarkovLumping
 import ProbMetricDimProof.Cycle.Expectations
 import Lean.Util.FoldConsts
+import ProbMetricDimProof.AxiomAudit
 
 /-!
 Audit the two cycle proofs and the span-chain probability bridge.
 Run with `lake env lean scripts/check_cycle_markov.lean`.
 -/
 
-#print axioms ProbMetricDimProof.Cycle.mixedPDimClosedForm_odd_cycle
-#print axioms ProbMetricDimProof.Cycle.mixedPDimClosedForm_even_cycle
-#print axioms ProbMetricDimProof.Cycle.mixedPDimClosedForm_odd_cycle_markov
-#print axioms ProbMetricDimProof.Cycle.mixedPDimClosedForm_even_cycle_markov
-#print axioms ProbMetricDimProof.Cycle.expected_cycleGraph_mixed_odd
-#print axioms ProbMetricDimProof.Cycle.expected_cycleGraph_mixed_even
-#print axioms ProbMetricDimProof.Cycle.expected_cycleGraph_mixed_odd_markov
-#print axioms ProbMetricDimProof.Cycle.expected_cycleGraph_mixed_even_markov
-#print axioms ProbMetricDimProof.Cycle.odd_span_transition_count
-#print axioms ProbMetricDimProof.Cycle.even_span_transition_count
-#print axioms ProbMetricDimProof.Cycle.even_opposite_transition_count
-#print axioms ProbMetricDimProof.Cycle.oddSpanMatrix_rowStochastic
-#print axioms ProbMetricDimProof.Cycle.evenSpanMatrix_rowStochastic
-#print axioms ProbMetricDimProof.Cycle.odd_markingMatrix_pow_spanClass
-#print axioms ProbMetricDimProof.Cycle.even_markingMatrix_pow_spanClass
-#print axioms ProbMetricDimProof.Cycle.odd_iidDrawMeasure_real_spanClass
-#print axioms ProbMetricDimProof.Cycle.even_iidDrawMeasure_real_spanClass
+#assert_standard_axioms ProbMetricDimProof.Cycle.mixedPDimClosedForm_odd_cycle
+#assert_standard_axioms ProbMetricDimProof.Cycle.mixedPDimClosedForm_even_cycle
+#assert_standard_axioms ProbMetricDimProof.Cycle.mixedPDimClosedForm_odd_cycle_markov
+#assert_standard_axioms ProbMetricDimProof.Cycle.mixedPDimClosedForm_even_cycle_markov
+#assert_standard_axioms ProbMetricDimProof.Cycle.expected_cycleGraph_mixed_odd
+#assert_standard_axioms ProbMetricDimProof.Cycle.expected_cycleGraph_mixed_even
+#assert_standard_axioms ProbMetricDimProof.Cycle.expected_cycleGraph_mixed_odd_markov
+#assert_standard_axioms ProbMetricDimProof.Cycle.expected_cycleGraph_mixed_even_markov
+#assert_standard_axioms ProbMetricDimProof.Cycle.odd_span_transition_count
+#assert_standard_axioms ProbMetricDimProof.Cycle.even_span_transition_count
+#assert_standard_axioms ProbMetricDimProof.Cycle.even_opposite_transition_count
+#assert_standard_axioms ProbMetricDimProof.Cycle.oddSpanMatrix_rowStochastic
+#assert_standard_axioms ProbMetricDimProof.Cycle.evenSpanMatrix_rowStochastic
+#assert_standard_axioms ProbMetricDimProof.Cycle.odd_markingMatrix_pow_spanClass
+#assert_standard_axioms ProbMetricDimProof.Cycle.even_markingMatrix_pow_spanClass
+#assert_standard_axioms ProbMetricDimProof.Cycle.odd_iidDrawMeasure_real_spanClass
+#assert_standard_axioms ProbMetricDimProof.Cycle.even_iidDrawMeasure_real_spanClass
 
 open Lean Elab Command
 

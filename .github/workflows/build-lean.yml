@@ -63,3 +63,21 @@ jobs:
 
       - name: Audit resolving-polynomial coefficients and resolving-set counts
         run: lake env lean scripts/check_resolving_counts.lean
+
+      - name: Audit the mixed-cycle Markov proof and its independence
+        run: lake env lean scripts/check_cycle_markov.lean
+
+      - name: Audit the uniform mixed-cycle bound
+        run: lake env lean scripts/check_cycle_bounds.lean
+
+      - name: Audit the graph characterizations cited in the manuscript
+        run: lake env lean scripts/check_graph_characterizations.lean
+
+      - name: Audit the extremal corollaries
+        run: lake env lean scripts/check_extremal_corollaries.lean
+
+      - name: Audit the certified matrix examples
+        run: lake env lean scripts/check_matrix_examples.lean
+
+      - name: Audit the paper-form statements
+        run: lake env lean scripts/check_paper_statements.lean

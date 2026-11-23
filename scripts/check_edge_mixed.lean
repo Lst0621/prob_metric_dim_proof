@@ -1,56 +1,57 @@
 import ProbMetricDimProof.Complexity.EdgeMixedMembership
 import ProbMetricDimProof.Complexity.EdgeMixedCompleteness
+import ProbMetricDimProof.AxiomAudit
 
 /-! Completeness audits and exact graph-counting and decoder regressions. -/
 
 open ProbMetricDimProof ProbMetricDimProof.Counting
 
-#print axioms rectangularNonresolving_ofFn
-#print axioms factorial_mul_pdimClosedForm_rectangular
-#print axioms rectangularTableCount_mem_SharpP
-#print axioms adjacencyEdgeEnds_complete
-#print axioms adjacencyEdgeEnds_unique
-#print axioms edge_rows_resolving_iff
-#print axioms mixed_rows_resolving_iff
-#print axioms edgeMixedWitnessCount_eq
-#print axioms factorial_mul_edgeMixed_pdimClosedForm_adjacency
-#print axioms scaledAdjacencyEdgePdim_mem_SharpP
-#print axioms scaledAdjacencyMixedPdim_mem_SharpP
-#print axioms ProbMetricDimProof.Graph.edge_resolving_hits_leaf_pair
-#print axioms ProbMetricDimProof.Hardness.forkGraph_connected
-#print axioms ProbMetricDimProof.Hardness.fork_core_eq_of_missing_iff
-#print axioms ProbMetricDimProof.Hardness.fork_centre_arm_missing
-#print axioms ProbMetricDimProof.Hardness.fork_mixed_contains_leaves
-#print axioms ProbMetricDimProof.Hardness.fork_edge_hits_leaf_pairs
-#print axioms ProbMetricDimProof.Hardness.card_forkVertex
+#assert_standard_axioms rectangularNonresolving_ofFn
+#assert_standard_axioms factorial_mul_pdimClosedForm_rectangular
+#assert_standard_axioms rectangularTableCount_mem_SharpP
+#assert_standard_axioms adjacencyEdgeEnds_complete
+#assert_standard_axioms adjacencyEdgeEnds_unique
+#assert_standard_axioms edge_rows_resolving_iff
+#assert_standard_axioms mixed_rows_resolving_iff
+#assert_standard_axioms edgeMixedWitnessCount_eq
+#assert_standard_axioms factorial_mul_edgeMixed_pdimClosedForm_adjacency
+#assert_standard_axioms scaledAdjacencyEdgePdim_mem_SharpP
+#assert_standard_axioms scaledAdjacencyMixedPdim_mem_SharpP
+#assert_standard_axioms ProbMetricDimProof.Graph.edge_resolving_hits_leaf_pair
+#assert_standard_axioms ProbMetricDimProof.Hardness.forkGraph_connected
+#assert_standard_axioms ProbMetricDimProof.Hardness.fork_core_eq_of_missing_iff
+#assert_standard_axioms ProbMetricDimProof.Hardness.fork_centre_arm_missing
+#assert_standard_axioms ProbMetricDimProof.Hardness.fork_mixed_contains_leaves
+#assert_standard_axioms ProbMetricDimProof.Hardness.fork_edge_hits_leaf_pairs
+#assert_standard_axioms ProbMetricDimProof.Hardness.card_forkVertex
 
 open ProbMetricDimProof.Hardness
 
-#print axioms fork_edge_collision_classification
-#print axioms fork_edge_resolving_iff
-#print axioms fork_mixed_resolving_iff
-#print axioms fork_edge_pdimClosedForm
-#print axioms fork_mixed_pdimClosedForm
-#print axioms fork_mixed_free_polynomial
-#print axioms requiredMatrixAt_det_ne_zero
-#print axioms solveStrideRequiredProfile_eq
-#print axioms resolvingPolynomial_pairs
-#print axioms collapsePairResolvingProfile
-#print axioms recoverForkCoverProfile_edge_eq
-#print axioms recoverForkCoverProfile_mixed_eq
-#print axioms polyTime_forkAdjacencyTable
-#print axioms forkQueryIso
-#print axioms scaledAdjacencyEdgePdim_fork
-#print axioms scaledAdjacencyMixedPdim_fork
-#print axioms recoverForkCoverProfile_forkAnswers
-#print axioms polyTime_forkProfileRow
-#print axioms polyTime_forkPermanentQueries
-#print axioms polyTime_forkPermanentDecode
-#print axioms forkPermanentReduction_correct
-#print axioms forkPermanent_connected_polyTimeOracleProgram
-#print axioms scaledAdjacencyEdgeMixedPdim_sharpPHard_connected
-#print axioms scaledAdjacencyEdgePdim_sharpPComplete
-#print axioms scaledAdjacencyMixedPdim_sharpPComplete
+#assert_standard_axioms fork_edge_collision_classification
+#assert_standard_axioms fork_edge_resolving_iff
+#assert_standard_axioms fork_mixed_resolving_iff
+#assert_standard_axioms fork_edge_pdimClosedForm
+#assert_standard_axioms fork_mixed_pdimClosedForm
+#assert_standard_axioms fork_mixed_free_polynomial
+#assert_standard_axioms requiredMatrixAt_det_ne_zero
+#assert_standard_axioms solveStrideRequiredProfile_eq
+#assert_standard_axioms resolvingPolynomial_pairs
+#assert_standard_axioms collapsePairResolvingProfile
+#assert_standard_axioms recoverForkCoverProfile_edge_eq
+#assert_standard_axioms recoverForkCoverProfile_mixed_eq
+#assert_standard_axioms polyTime_forkAdjacencyTable
+#assert_standard_axioms forkQueryIso
+#assert_standard_axioms scaledAdjacencyEdgePdim_fork
+#assert_standard_axioms scaledAdjacencyMixedPdim_fork
+#assert_standard_axioms recoverForkCoverProfile_forkAnswers
+#assert_standard_axioms polyTime_forkProfileRow
+#assert_standard_axioms polyTime_forkPermanentQueries
+#assert_standard_axioms polyTime_forkPermanentDecode
+#assert_standard_axioms forkPermanentReduction_correct
+#assert_standard_axioms forkPermanent_connected_polyTimeOracleProgram
+#assert_standard_axioms scaledAdjacencyEdgeMixedPdim_sharpPHard_connected
+#assert_standard_axioms scaledAdjacencyEdgePdim_sharpPComplete
+#assert_standard_axioms scaledAdjacencyMixedPdim_sharpPComplete
 
 private def singleEdge : List (List Bool) := [[false, true], [true, false]]
 private def singleEdgeD : List (List Nat) := [[0, 1], [1, 0]]

@@ -172,6 +172,11 @@ lake env lean scripts/check_completeness.lean
 lake env lean scripts/check_resolving_counts.lean
 ```
 
+Every audit script checks its theorems with `#assert_standard_axioms`
+(`ProbMetricDimProof.AxiomAudit`). Like `#print axioms` it prints the axioms
+used, but it fails, and so fails CI, unless they are among `propext`,
+`Classical.choice`, and `Quot.sound`. A `sorry` (`sorryAx`) is therefore caught.
+
 Elan selects the pinned toolchain automatically. The downloader materializes
 the locked packages and fetches Mathlib's precompiled proofs. It also tries
 the CSLib MIT and GCS caches, with finite timeouts and only for the exact Lean
@@ -300,8 +305,13 @@ direct program from the permanent:
   repeated `5(2t + 1)N + 1` times and `t` pendants on every vertex. Integer
   division by `4^{r|E|}` keeps only the vertex covers
   (`coverWeight_pendant_div`), giving `Σ_j c_j (3 · 16^t)^j (15^t)^{N - j}`.
-  A Vandermonde solve at the points `3 · 16^t / 15^t` recovers every `c_j`, and
-  `c_{N - n}` is the permanent (`card_conflictCovers_eq_permanent`).
+  Dividing by `15^{tN}` gives `P(y_t) = Σ_j c_j y_t^j` at `y_t = 3 · 16^t / 15^t`
+  (`countValue`). For one isolated vertex the values before this division are
+  `4, 63`, and the solver receives `4, 63/15`. A Vandermonde solve at the points
+  `y_0, …, y_N` recovers every `c_j`. When `n ≤ N`, `c_{N - n}` is the permanent
+  (`card_conflictCovers_eq_permanent`). Otherwise the decoder returns `0` without
+  reading the profile, and `1` for the empty matrix. The `1 × 1` zero matrix shows
+  why: its empty conflict graph has `c_0 = 1`, but its permanent is `0`.
 
 `scripts/check_resolving_counts.lean` audits these theorems and checks the
 coefficient formula on `K_3`, a small Vandermonde solve, and a pendant input by

@@ -286,8 +286,10 @@ These results are not in the manuscript; `COUNTING.md` describes the reductions.
 
 ## Validation
 
-`lake build` checks every module. Main result axioms are inspected with
-`#print axioms`; they use only `propext`, `Classical.choice`, and `Quot.sound`.
+`lake build` checks every module. Every audit script checks its main results
+with `#assert_standard_axioms` (`ProbMetricDimProof.AxiomAudit`). The command fails, and so fails CI, unless
+the axioms are among `propext`, `Classical.choice`, and `Quot.sound`. All 13
+scripts run in CI.
 There are no `sorry`, `admit`, or custom axiom declarations in project sources.
 `lake env lean scripts/check_cycle_markov.lean` additionally audits both
 mixed-cycle proofs and checks that the Markov proof does not transitively

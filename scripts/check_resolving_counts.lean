@@ -1,26 +1,27 @@
 import ProbMetricDimProof.Complexity.CountReduction
+import ProbMetricDimProof.AxiomAudit
 
 open ProbMetricDimProof.Counting ProbMetricDimProof.Hardness
 
 -- Membership: coefficients and the number of resolving sets, for every notion.
-#print axioms resolvingCoefficient_mem_SharpP
-#print axioms resolvingSetCount_mem_SharpP
+#assert_standard_axioms resolvingCoefficient_mem_SharpP
+#assert_standard_axioms resolvingSetCount_mem_SharpP
 -- The coefficients of the resolving polynomial are #P-complete.
-#print axioms pdimFromCoefficients_eq
-#print axioms coefficientPermanent_polyTimeOracleProgram
-#print axioms resolvingCoefficient_sharpPComplete
+#assert_standard_axioms pdimFromCoefficients_eq
+#assert_standard_axioms coefficientPermanent_polyTimeOracleProgram
+#assert_standard_axioms resolvingCoefficient_sharpPComplete
 -- Counting resolving sets is #P-complete.
-#print axioms card_filter_blocksHit
-#print axioms card_resolving_gadget
-#print axioms card_edgeResolving_fork
-#print axioms card_mixedResolving_fork
-#print axioms coverWeight_pendantList
-#print axioms coverWeight_pendant_div
-#print axioms coverWeight_pendantInput
-#print axioms solveCoverCounts_eq
-#print axioms countDecode_correct
-#print axioms countPermanent_polyTimeOracleProgram
-#print axioms resolvingSetCount_sharpPComplete
+#assert_standard_axioms card_filter_blocksHit
+#assert_standard_axioms card_resolving_gadget
+#assert_standard_axioms card_edgeResolving_fork
+#assert_standard_axioms card_mixedResolving_fork
+#assert_standard_axioms coverWeight_pendantList
+#assert_standard_axioms coverWeight_pendant_div
+#assert_standard_axioms coverWeight_pendantInput
+#assert_standard_axioms solveCoverCounts_eq
+#assert_standard_axioms countDecode_correct
+#assert_standard_axioms countPermanent_polyTimeOracleProgram
+#assert_standard_axioms resolvingSetCount_sharpPComplete
 
 -- `K_3`: `R = (0, 0, 3)` gives `(n - 1)! pdim = 2 · 5/2 = 5`.
 example : pdimFromCoefficients [0, 0, 3] = 5 := by decide +kernel

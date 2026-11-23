@@ -1,29 +1,30 @@
 import ProbMetricDimProof.Complexity.OracleReduction
+import ProbMetricDimProof.AxiomAudit
 
 open ProbMetricDimProof ProbMetricDimProof.Hardness
 
-#print axioms resolvingCount_coverConstraint_copies
-#print axioms cellConflictAdj_correct
-#print axioms conflictCover_iff
-#print axioms card_conflictCovers_eq_permanent
-#print axioms permanent_eq_conflictProfile
-#print axioms decodePermanent_eq
-#print axioms polyTime_decodePermanent
-#print axioms solveRequiredProfile_eq
-#print axioms polyTime_solveRequiredProfile
-#print axioms rationalSum_eq_sum
-#print axioms polyTime_rationalSum
-#print axioms recoverCoverProfile_eq
-#print axioms polyTime_recoverCoverProfile
-#print axioms canonicalQueryCode
-#print axioms rawGadgetAdj_correct
-#print axioms gadgetQueryIso
-#print axioms scaledAdjacencyPdim_gadget
-#print axioms recoverCoverProfile_gadgetAnswers
-#print axioms permanentReduction_correct
-#print axioms polyTime_permanentQueries
-#print axioms polyTime_permanentDecode
-#print axioms permanent_connected_polyTimeOracleProgram
+#assert_standard_axioms resolvingCount_coverConstraint_copies
+#assert_standard_axioms cellConflictAdj_correct
+#assert_standard_axioms conflictCover_iff
+#assert_standard_axioms card_conflictCovers_eq_permanent
+#assert_standard_axioms permanent_eq_conflictProfile
+#assert_standard_axioms decodePermanent_eq
+#assert_standard_axioms polyTime_decodePermanent
+#assert_standard_axioms solveRequiredProfile_eq
+#assert_standard_axioms polyTime_solveRequiredProfile
+#assert_standard_axioms rationalSum_eq_sum
+#assert_standard_axioms polyTime_rationalSum
+#assert_standard_axioms recoverCoverProfile_eq
+#assert_standard_axioms polyTime_recoverCoverProfile
+#assert_standard_axioms canonicalQueryCode
+#assert_standard_axioms rawGadgetAdj_correct
+#assert_standard_axioms gadgetQueryIso
+#assert_standard_axioms scaledAdjacencyPdim_gadget
+#assert_standard_axioms recoverCoverProfile_gadgetAnswers
+#assert_standard_axioms permanentReduction_correct
+#assert_standard_axioms polyTime_permanentQueries
+#assert_standard_axioms polyTime_permanentDecode
+#assert_standard_axioms permanent_connected_polyTimeOracleProgram
 
 -- Empty profiles, signed rational arithmetic, and a nontrivial linear solve.
 example : solveRequiredProfile 0 2 [] = [] := by decide +kernel

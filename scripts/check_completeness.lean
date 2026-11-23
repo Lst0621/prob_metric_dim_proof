@@ -1,30 +1,31 @@
 import ProbMetricDimProof.Complexity.Completeness
 import ProbMetricDimProof.Complexity.Expectation
+import ProbMetricDimProof.AxiomAudit
 
 open ProbMetricDimProof ProbMetricDimProof.Counting ProbMetricDimProof.Hardness
 open Turing.MultiTapeTM Cslib Cslib.Complexity
 
-#print axioms batchReduction_polyTimeOracleProgram
-#print axioms connected_polyTimeOracleProgram_of
-#print axioms permanentQueries_connected
-#print axioms permanent_connected_polyTimeOracleProgram
-#print axioms sizedPartialMatchingCount_eq_permanent
-#print axioms matrixCellEquiv
-#print axioms conflictCover_iff
-#print axioms permanent_eq_conflictProfile
-#print axioms permanent_eq_zero_of_lt
-#print axioms permanentReduction_correct
-#print axioms polyTime_permanentCoverInput
-#print axioms polyTime_permanentQueries
-#print axioms polyTime_permanentDecode
-#print axioms zeroOnePermanent_sharpPMetricComplete
-#print axioms sharpPHard_of_permanentOracleProgram
-#print axioms scaledAdjacencyPdim_sharpPHard
-#print axioms scaledAdjacencyPdim_sharpPHard_connected
-#print axioms scaledAdjacencyPdim_sharpPComplete
-#print axioms scaledAdjacencyPdim_eq_integral
-#print axioms scaledAdjacencyEdgeMixedPdim_eq_integral
-#print axioms scaledInfinityAdjacencyPdim_eq_integral
+#assert_standard_axioms batchReduction_polyTimeOracleProgram
+#assert_standard_axioms connected_polyTimeOracleProgram_of
+#assert_standard_axioms permanentQueries_connected
+#assert_standard_axioms permanent_connected_polyTimeOracleProgram
+#assert_standard_axioms sizedPartialMatchingCount_eq_permanent
+#assert_standard_axioms matrixCellEquiv
+#assert_standard_axioms conflictCover_iff
+#assert_standard_axioms permanent_eq_conflictProfile
+#assert_standard_axioms permanent_eq_zero_of_lt
+#assert_standard_axioms permanentReduction_correct
+#assert_standard_axioms polyTime_permanentCoverInput
+#assert_standard_axioms polyTime_permanentQueries
+#assert_standard_axioms polyTime_permanentDecode
+#assert_standard_axioms zeroOnePermanent_sharpPMetricComplete
+#assert_standard_axioms sharpPHard_of_permanentOracleProgram
+#assert_standard_axioms scaledAdjacencyPdim_sharpPHard
+#assert_standard_axioms scaledAdjacencyPdim_sharpPHard_connected
+#assert_standard_axioms scaledAdjacencyPdim_sharpPComplete
+#assert_standard_axioms scaledAdjacencyPdim_eq_integral
+#assert_standard_axioms scaledAdjacencyEdgeMixedPdim_eq_integral
+#assert_standard_axioms scaledInfinityAdjacencyPdim_eq_integral
 
 -- The oracle decoder reads little-endian blocks and retains the actual batch shape.
 example : decodeBatch encBool (Polynomial.C 2) false [[true, false]]

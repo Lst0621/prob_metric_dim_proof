@@ -1,34 +1,35 @@
 import ProbMetricDimProof.Complexity.InfinityCompleteness
+import ProbMetricDimProof.AxiomAudit
 
 /-! Infinity-aware completeness, unique certificate audits, and exact disconnected regressions. -/
 
 open ProbMetricDimProof ProbMetricDimProof.Counting ProbMetricDimProof.Hardness
 
-#print axioms Graph.decode_infinityDist
-#print axioms Graph.decode_infinityEdgeDist
-#print axioms Graph.decode_infinityMixedDist
-#print axioms Graph.infinity_mixed_codes_injective
-#print axioms Graph.full_infinity_mixed_resolving
-#print axioms Graph.InfinityDistanceCertificate.finite_iff_reachable
-#print axioms Graph.InfinityDistanceCertificate.dist_eq
-#print axioms Graph.infinityDistanceCertificate
-#print axioms verifyInfinityDistances_iff
-#print axioms decode_encode_infinityGraphDistanceTable
-#print axioms verifyInfinityDistanceWord_unique
-#print axioms polyTime_verifyInfinityDistances
-#print axioms infinityResolving_iff_extendedSystem
-#print axioms infinityRows_resolving_iff
-#print axioms infinityWitnessCount_eq
-#print axioms factorial_mul_infinity_pdimClosedForm_adjacency
-#print axioms infinityTableCount_extended
-#print axioms scaledInfinityAdjacencyPdim_eq_tableCount
-#print axioms factorial_mul_extended_pdimClosedForm_adjacency
-#print axioms scaledInfinityAdjacencyPdim_eq_connected
-#print axioms scaledInfinityAdjacencyPdim_mem_SharpP
-#print axioms scaledInfinityAdjacencyPdim_sharpPHard_connected
-#print axioms scaledInfinityVertexPdim_sharpPComplete
-#print axioms scaledInfinityEdgePdim_sharpPComplete
-#print axioms scaledInfinityMixedPdim_sharpPComplete
+#assert_standard_axioms Graph.decode_infinityDist
+#assert_standard_axioms Graph.decode_infinityEdgeDist
+#assert_standard_axioms Graph.decode_infinityMixedDist
+#assert_standard_axioms Graph.infinity_mixed_codes_injective
+#assert_standard_axioms Graph.full_infinity_mixed_resolving
+#assert_standard_axioms Graph.InfinityDistanceCertificate.finite_iff_reachable
+#assert_standard_axioms Graph.InfinityDistanceCertificate.dist_eq
+#assert_standard_axioms Graph.infinityDistanceCertificate
+#assert_standard_axioms verifyInfinityDistances_iff
+#assert_standard_axioms decode_encode_infinityGraphDistanceTable
+#assert_standard_axioms verifyInfinityDistanceWord_unique
+#assert_standard_axioms polyTime_verifyInfinityDistances
+#assert_standard_axioms infinityResolving_iff_extendedSystem
+#assert_standard_axioms infinityRows_resolving_iff
+#assert_standard_axioms infinityWitnessCount_eq
+#assert_standard_axioms factorial_mul_infinity_pdimClosedForm_adjacency
+#assert_standard_axioms infinityTableCount_extended
+#assert_standard_axioms scaledInfinityAdjacencyPdim_eq_tableCount
+#assert_standard_axioms factorial_mul_extended_pdimClosedForm_adjacency
+#assert_standard_axioms scaledInfinityAdjacencyPdim_eq_connected
+#assert_standard_axioms scaledInfinityAdjacencyPdim_mem_SharpP
+#assert_standard_axioms scaledInfinityAdjacencyPdim_sharpPHard_connected
+#assert_standard_axioms scaledInfinityVertexPdim_sharpPComplete
+#assert_standard_axioms scaledInfinityEdgePdim_sharpPComplete
+#assert_standard_axioms scaledInfinityMixedPdim_sharpPComplete
 
 private def isolatesTwo : List (List Bool) := [[false, false], [false, false]]
 private def isolatesTwoD : List (List Nat) := [[0, 2], [2, 0]]
