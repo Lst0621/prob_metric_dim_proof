@@ -2,7 +2,7 @@ import ProbMetricDimProof.Hypercube.Triples
 import ProbMetricDimProof.Cycle.MixedPDim
 import ProbMetricDimProof.PDim.PolynomialFormula
 
-/-! Proposition 7.2: mixed resolving profiles of hypercubes and cycles cross. -/
+/-! Proposition 8.2: mixed resolving profiles of hypercubes and cycles cross. -/
 namespace ProbMetricDimProof.Hypercube
 open SimpleGraph
 attribute [local instance] Classical.propDecidable
@@ -55,7 +55,7 @@ theorem cycle_resolvingCount_three_pos {k : Nat} (hk : 3 ≤ k) :
   have := choose_even_three_gt k hk
   omega
 
-/-- The two strict inequalities displayed in Proposition 7.2, for the actual
+/-- The two strict inequalities displayed in Proposition 8.2, for the actual
 graph mixed resolving systems. -/
 theorem hypercube_cycle_profile_crossing (d : Nat) (hd : 5 ≤ d) :
     resolvingCount (Vertex (Fin d)) (Graph.MixedResolving (cubeGraph (Fin d))) 3 = 0 ∧

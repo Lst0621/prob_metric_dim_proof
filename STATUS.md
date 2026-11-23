@@ -47,7 +47,17 @@ statement; those distinctions are recorded below.
 | Zubrilina's neighbourhood characterization following Proposition 6.3 | `Graph.CoTwoEdges`, `Graph.EdgeMaximum` (both directions, cardinality threshold, and edge-expectation maximum) |
 | Mixed low-level profiles, Proposition 6.5 | `Graph.Extremal` |
 | Tree extrema and path/star equality cases, Theorem 6.7 | `Tree.Extremal`, `Tree.AlmostAllCoupons` |
-| Hypercube equalizers, exact half-order count, and profile crossing, Proposition 7.2 | `Hypercube.GraphModel`, `Affine`, `Words`, `Shapes`, `MixedResolving`, `Triples`, `Comparison` |
+| #P-completeness of the scaled expectation, the coefficients `R_k`, and the number of resolving sets, Theorem 7.1 (i)–(iii), all three notions | `Hardness.scaledInfinityAdjacencyPdim_sharpPComplete`, `resolvingCoefficient_sharpPComplete`, `resolvingSetCount_sharpPComplete` |
+| Hardness already on connected graphs, Theorem 7.1, and with the functions set to `0` on disconnected graphs | (i): `scaledInfinityAdjacencyPdim_sharpPHard_connected`, and `scaledAdjacencyPdim_sharpPComplete`, `scaledAdjacencyEdgePdim_sharpPComplete`, `scaledAdjacencyMixedPdim_sharpPComplete` for the zero-on-disconnected functions; (ii)–(iii): the permanent programs `coefficientPermanent_polyTimeOracleProgram` and `countPermanent_polyTimeOracleProgram` are correct against every oracle that answers correctly on connected graphs |
+| Membership, Proposition 7.3 | `Counting.scaledInfinityAdjacencyPdim_mem_SharpP`, `resolvingCoefficient_mem_SharpP`, `resolvingSetCount_mem_SharpP` |
+| Block lumping, Lemma 7.4 | `Complexity.PairLumping` (`pdimClosedForm_blocksHit`), `Complexity.GadgetCounts` (`card_filter_blocksHit`) |
+| Required blocks and recovery of the profile, Lemmas 7.5–7.6 | `Complexity.RequiredBlock` (`pdimClosedForm_requireLeft`, `requiredMatrixAt_det_ne_zero`) |
+| Permanent from covers and from the repeated cover profile, Lemma 7.7 | `Complexity.PermanentProfile` (`conflictCover_iff`, `card_conflictCovers_eq_permanent`, `permanent_eq_conflictProfile`), `Complexity.VertexCover` (`resolvingCount_coverConstraint_copies`) |
+| Pendant cover weights, Lemma 7.8 | `Complexity.CoverWeight` (`coverWeight_pendantList`, `coverWeight_pendant_div`, `pendantCopies_spec`) |
+| Hub gadget, Lemma 7.9 / Proposition 7.10 | `Complexity.GadgetGraph` (`gadget_resolving_iff`), `GadgetPDim` (`gadget_pdimClosedForm`), `GadgetCounts` (`card_resolving_gadget`) |
+| Fork gadget, Lemmas 7.11–7.12 / Proposition 7.13, and the `b_k` recursion | `Complexity.ForkGadget`, `ForkEdgeResolving` (`fork_edge_resolving_iff`), `ForkMixedResolving` (`fork_mixed_resolving_iff`), `ForkProfile` (`fork_edge_pdimClosedForm`), `ForkMixedProfile` (`fork_mixed_pdimClosedForm`), `GadgetCounts` (`card_edgeResolving_fork`, `card_mixedResolving_fork`), `PairExpansionAlgorithm` |
+| The reductions in the proof of Theorem 7.1 | `Complexity.OracleReduction`, `ForkOracleReduction`, `CoefficientReduction` (`pdimFromCoefficients_eq`), `VandermondeSolve` (`solveCoverCounts_eq`), `CountReduction` (`countDecode_correct`) |
+| Hypercube equalizers, exact half-order count, and profile crossing, Proposition 8.2 | `Hypercube.GraphModel`, `Affine`, `Words`, `Shapes`, `MixedResolving`, `Triples`, `Comparison` |
 | Subdivision distance identities and edge-resolution reduction, Lemma 4.1 | `Graph.Subdivision` |
 | Polynomial integral representation and convergence, Section 3.2 | `PDim.PolynomialIntegral` |
 | Cyclic-gap, minimal span, and geodesic-triple formulations, Lemma 4.6 | `Cycle.GeodesicGaps` |
@@ -55,7 +65,7 @@ statement; those distinctions are recorded below.
 | Without-replacement union slowing factors and component bounds, Section 5 | `Graph.UnionWithoutReplacement` (with actual permutation-space expectations) |
 | Union counterexample and quoted numerical evaluations, Section 5 | `Graph.DisjointUnion`, `Graph.UnionExamples` |
 | Sampling-order reversal, Example 3.4 | `Graph.MatrixReversalExample` (full vertex/edge matrices, certified graph distances, complete standard resolving families, profiles and both sampling expectations) |
-| Seven-vertex mixed-profile comparison in Section 7 | `Graph.MatrixG7Example` (full G7/C7 matrices and complete mixed resolving families, both polynomials, coefficient crossing and exact difference `23/60`) |
+| Seven-vertex mixed-profile comparison in Section 8 | `Graph.MatrixG7Example` (full G7/C7 matrices and complete mixed resolving families, both polynomials, coefficient crossing and exact difference `23/60`) |
 | Arbitrary, balanced, and star spider formulas, Corollary 4.16 | `Tree.SpiderCoupons`, `Tree.StarsSpiders`, `Tree.SpiderOrderedExpectation` (including the ordered-prefix product-and-sum formula on an actual tree), `Tree.SpiderGraph` (the spider built from leg lengths `k`, with certified distances, tree structure, resolving criterion, leaf count, and all three formulas in terms of `k`) |
 
 The non-path tree hypothesis is represented by existence of a degree-at-least-
@@ -117,7 +127,12 @@ translation. Every result in this table is proved in Lean.
 | Without-replacement union bounds, Section 5 | Different: polynomial-integral identities prove the slowing factors and bounds. |
 | General extrema, Theorem 6.2 / Propositions 6.3–6.5 | Same profile-comparison strategy; the needed path/complete recognition facts are proved directly. |
 | Tree extrema, Theorem 6.7 | Same leaf/terminal-branch comparisons, with explicit path and star recognition. |
-| Hypercube comparison, Proposition 7.2 | Different: affine sections and coordinate-flip injections replace the probabilistic binomial calculation of equalizer sizes. |
+| Membership, Proposition 7.3 | Different: the verifier guesses a canonical distance certificate, of which exactly one is accepted, rather than computing distances by breadth-first search. The factorial weights of `f_∗` come from CSLib's closure of #P under weighted sums over subset masks, rather than from orderings in the witness. |
+| Block lumping, Lemma 7.4 | Different for the expectation: the first-step recurrence is lifted from blocks to the whole set (`recurrenceValue_blocksHit`), rather than conditioning on the useful draws. Same count of the sets. |
+| Required blocks, recovery, permanent, and pendant weights, Lemmas 7.5–7.8 | Same arguments; Lemma 7.6 is proved through the Vandermonde determinant of the rising-factorial evaluation matrix. |
+| Hub and fork gadgets, Lemmas 7.9–7.12 / Propositions 7.10 and 7.13 | Same constructions and separation arguments. |
+| Reductions, proof of Theorem 7.1 | Different packaging: the paper composes Turing reductions, while Lean builds one oracle program from the permanent for each function, because CSLib substitutes oracles only for Boolean functions. Linear systems are solved by CSLib's verified Bareiss elimination, and running times are certified on multitape Turing machines. |
+| Hypercube comparison, Proposition 8.2 | Different: affine sections and coordinate-flip injections replace the probabilistic binomial calculation of equalizer sizes. |
 
 ## Results cited from other sources
 
@@ -173,10 +188,11 @@ bit `i` selects vertex `i`.
 | Example 6.6: mixed profiles and expectations of P4 versus C4 | Certified in `Graph.MatrixP4C4Example` from literal distance matrices and complete mixed resolving families; the general `pdim_m(C_n) < pdim_m(P_n)` for `n ≥ 4` is also proved. |
 | Example 6.6: `pdim_m(C_n) ≤ 11/2` for every `n ≥ 3` | Proved in Lean, including actual expected hitting times. |
 | Exhaustive connected-graph checks for orders four through nine | Not certified in Lean. |
-| Conjecture 7.1: cycles uniquely minimize the mixed expectation | Open in the manuscript and unproved in Lean; this is not an existing paper proof awaiting translation. |
-| Questions 7.3–7.6: grids, local operations, simpler tree formulas, variance extrema | Open questions rather than proved results. |
+| Conjecture 8.1: cycles uniquely minimize the mixed expectation | Open in the manuscript and unproved in Lean; this is not an existing paper proof awaiting translation. |
+| Questions 8.3–8.6: grids, local operations, simpler tree formulas, variance extrema | Open questions rather than proved results. |
+| Remark 7.2: non-resolving counterparts of Theorem 7.1 (ii)–(iii) | Not stated separately in Lean; each differs from a formalized function by one subtraction. |
 
-## Counting-complexity extension
+## Counting complexity, Section 7
 
 The shared package proves the exact subset-witness counting identity and an
 executable observation-table count equal to the scaled pdim closed form.
@@ -225,8 +241,9 @@ cells. `decodePermanent` reads this entry when `0 < n ≤ N`. It returns `0` whe
 recovered profile is empty.
 The earlier standalone theorem `coverCount_sharpPMetricHard`, #P-hardness of
 counting vertex covers by cloning matrix cells, has been retired. The graph
-reductions now start directly from the permanent, and the manuscript does not
-use vertex-cover counting.
+reductions now start directly from the permanent. The manuscript counts vertex
+covers of the conflict graph only to read off the permanent (Lemma 7.7), not
+as a #P-hard source problem.
 
 `Hardness.permanentReduction_correct` proves that one row of concrete Boolean
 adjacency queries and a natural-valued decoder recover the permanent from the
@@ -281,8 +298,11 @@ The older zero-on-disconnected functions remain available.
 The coefficients of the resolving polynomial (`resolvingCoefficient`) and the
 number of resolving sets (`resolvingSetCount`) are also #P-complete, for all three
 notions and with the same infinity-aware semantics. The main theorems are
-`resolvingCoefficient_sharpPComplete` and `resolvingSetCount_sharpPComplete`.
-These results are not in the manuscript; `COUNTING.md` describes the reductions.
+`resolvingCoefficient_sharpPComplete` and `resolvingSetCount_sharpPComplete`,
+parts (ii) and (iii) of Theorem 7.1; `COUNTING.md` describes the reductions.
+The Lean input is CSLib's list encoding of Boolean rows, with `k` in unary for
+part (ii), rather than the manuscript's `n²`-bit strings; on graphs with at
+least one vertex the two encodings convert into each other in polynomial time.
 
 ## Validation
 

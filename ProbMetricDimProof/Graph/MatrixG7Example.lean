@@ -158,7 +158,7 @@ private theorem count_above_order (A : Finset (Fin 7) → Prop) [DecidablePred A
   rw [Finset.powersetCard_eq_empty.mpr (by simpa using hk)]
   simp
 
-/-- The finite certificates recover the precise profiles displayed in Section 7. -/
+/-- The finite certificates recover the precise profiles displayed in Section 8. -/
 theorem g7Claimed_profile : ∀ k : Fin 8,
     resolvingCount (Fin 7) g7ClaimedFamily k.val = ![0, 0, 0, 5, 29, 21, 7, 1] k := by
   decide +kernel

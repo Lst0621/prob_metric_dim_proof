@@ -186,7 +186,7 @@ theorem nonresolving_half_iff_mem_planes (S : Finset (Vertex I))
     obtain ⟨A,hA,b,rfl⟩ := (mem_planes _).mp hS
     exact plane_nonresolving hA b
 
-/-- Proposition 7.2's exact hypercube count, with no classification hypotheses. -/
+/-- Proposition 8.2's exact hypercube count, with no classification hypotheses. -/
 theorem nonResolvingCount_half (d : Nat) (hd : 1 ≤ d) :
     nonResolvingCount (Vertex (Fin d)) (Graph.MixedResolving (cubeGraph (Fin d)))
       (2 ^ (d-1)) = d * (d+1) := by

@@ -21,6 +21,12 @@ Kernel checking and the mathematical statements are unchanged.
 
 ## Proved results
 
+Theorem 7.1 of the manuscript corresponds to
+`Hardness.scaledInfinityAdjacencyPdim_sharpPComplete` for part (i),
+`Hardness.resolvingCoefficient_sharpPComplete` for part (ii), and
+`Hardness.resolvingSetCount_sharpPComplete` for part (iii). `STATUS.md` maps the
+other results of Section 7 to Lean.
+
 For a graph on `n > 0` vertices, `Complexity.Integrality` proves that multiplying
 pdim by `(n - 1)!` gives the natural count `∑ₖ k! (n - 1 - k)! Nₖ`, where the
 sum runs over `0 ≤ k < n` and `Nₖ` counts non-resolving subsets of size `k`.
@@ -217,8 +223,9 @@ entry at level `N - n` is the permanent. `decodePermanent` reads that entry when
 profile is empty.
 The earlier standalone theorem `coverCount_sharpPMetricHard`, #P-hardness of
 counting vertex covers by cloning matrix cells, has been retired. The graph
-reductions now start directly from the permanent, and the manuscript does not
-use vertex-cover counting.
+reductions now start directly from the permanent. The manuscript counts vertex
+covers of the conflict graph only to read off the permanent (Lemma 7.7), not
+as a #P-hard source problem.
 
 `Hardness.permanentReduction_correct` states
 
@@ -275,7 +282,8 @@ without-replacement, PP, or approximation variants.
 ## Resolving-polynomial coefficients and resolving-set counts
 
 Two more counting problems are #P-complete for every notion, with the same
-infinity-aware semantics as `scaledInfinityAdjacencyPdim`:
+infinity-aware semantics as `scaledInfinityAdjacencyPdim`. They are parts (ii)
+and (iii) of Theorem 7.1 in the manuscript:
 
 - `resolvingCoefficient notion (A, k)`, the coefficient `R_k` of the resolving
   polynomial, on `coefficientEncoding` (an adjacency table and a unary `k`):
@@ -312,6 +320,12 @@ direct program from the permanent:
   (`card_conflictCovers_eq_permanent`). Otherwise the decoder returns `0` without
   reading the profile, and `1` for the empty matrix. The `1 × 1` zero matrix shows
   why: its empty conflict graph has `c_0 = 1`, but its permanent is `0`.
+
+Every query graph is connected. The permanent programs
+`coefficientPermanent_polyTimeOracleProgram` and
+`countPermanent_polyTimeOracleProgram` are correct against every oracle that
+answers correctly on connected graphs, so hardness already holds on connected
+graphs, as in the manuscript.
 
 `scripts/check_resolving_counts.lean` audits these theorems and checks the
 coefficient formula on `K_3`, a small Vandermonde solve, and a pendant input by

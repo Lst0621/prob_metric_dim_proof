@@ -4,15 +4,15 @@
 
 Lean formalization of *Probabilistic metric dimension of graphs* by Jesse
 Geneson, Haojun Lu, and Kyle Worley. It covers the general expected stopping-time
-formula, exact formulas for graph families, disjoint unions, and extremal results
-for standard, edge, and mixed resolution.
+formula, exact formulas for graph families, disjoint unions, extremal results,
+and counting complexity, for standard, edge, and mixed resolution.
 
-Beyond the paper, Lean proves that $\mathrm{pdim}_\star(G)\cdot(n(G)-1)!$
-is **#P-complete under polynomial-time Turing reductions** for all three notions
-on nonempty adjacency-matrix inputs, including disconnected graphs with infinite
-distances between components. Here $n(G)$ is the number of vertices. The
-coefficients of the resolving polynomial and the number of resolving sets are
-#P-complete in the same sense.
+For the counting complexity (Theorem 7.1 of the paper), Lean proves that three
+functions are **#P-complete under polynomial-time Turing reductions** for all
+three notions: $\mathrm{pdim}_\star(G)\cdot(n(G)-1)!$, where $n(G)$ is the
+number of vertices; the coefficients of the resolving polynomial; and the number
+of resolving sets. Inputs are nonempty adjacency matrices, and disconnected graphs
+have infinite distances between components.
 
 ## Build
 
