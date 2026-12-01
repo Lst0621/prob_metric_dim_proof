@@ -1,4 +1,5 @@
 import ProbMetricDimProof.Complexity.CountReduction
+import ProbMetricDimProof.Complexity.SingleChoiceGadgetCounts
 import ProbMetricDimProof.AxiomAudit
 
 open ProbMetricDimProof.Counting ProbMetricDimProof.Hardness
@@ -22,6 +23,13 @@ open ProbMetricDimProof.Counting ProbMetricDimProof.Hardness
 #assert_standard_axioms countDecode_correct
 #assert_standard_axioms countPermanent_polyTimeOracleProgram
 #assert_standard_axioms resolvingSetCount_sharpPComplete
+
+-- One resolving-set count recovers the exact vertex-cover count for each gadget.
+#assert_standard_axioms singleChoiceHub_resolving_iff
+#assert_standard_axioms subsetCount_eq_sum_resolvingCount
+#assert_standard_axioms subsetCount_singleChoiceHub_div
+#assert_standard_axioms subsetCount_singleChoiceFork_edge_div
+#assert_standard_axioms subsetCount_singleChoiceFork_mixed_div
 
 -- `K_3`: `R = (0, 0, 3)` gives `(n - 1)! pdim = 2 · 5/2 = 5`.
 example : pdimFromCoefficients [0, 0, 3] = 5 := by decide +kernel

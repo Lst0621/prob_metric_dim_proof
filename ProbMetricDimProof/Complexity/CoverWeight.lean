@@ -227,13 +227,14 @@ theorem pendantCopies_spec (N t : Nat) :
     _ < 4 ^ (5 * K + 1) := hkey
     _ = 4 ^ pendantCopies N t := rfl
 
-/-- **Floor step**: with enough copies, integer division keeps exactly the vertex covers. -/
-theorem coverWeight_pendant_div (H : EdgeList α ε) (r t : Nat)
-    (hr : 3 ^ r * (3 * 16 ^ t + 15 ^ t) ^ Fintype.card α < 4 ^ r) :
-    coverWeight (pendantList H r t) / 4 ^ (r * Fintype.card ε) =
-      ∑ Y : Finset α, if H.IsVertexCover Y then
-        (3 * 16 ^ t) ^ Y.card * (15 ^ t) ^ (Fintype.card α - Y.card) else 0 := by
-  set a : Finset α → Nat := fun Y => (3 * 16 ^ t) ^ Y.card * (15 ^ t) ^ (Fintype.card α - Y.card)
+/-- Dividing the repeated-edge product keeps just the contributions from vertex covers
+when the total weight of subsets is small enough. -/
+theorem repeatedCoverProduct_div (H : EdgeList α ε) (r : Nat) (a : Finset α → Nat)
+    (hr : 3 ^ r * (∑ Y : Finset α, a Y) < 4 ^ r) :
+    (∑ Y : Finset α, a Y *
+      ∏ g : ε, (if H.src g ∈ Y ∨ H.dst g ∈ Y then 4 ^ r else 3 ^ r)) /
+        4 ^ (r * Fintype.card ε) =
+      ∑ Y : Finset α, if H.IsVertexCover Y then a Y else 0 := by
   set P : Finset α → Nat := fun Y =>
     ∏ g : ε, (if H.src g ∈ Y ∨ H.dst g ∈ Y then 4 ^ r else 3 ^ r)
   set C := ∑ Y : Finset α, if H.IsVertexCover Y then a Y else 0
@@ -244,15 +245,14 @@ theorem coverWeight_pendant_div (H : EdgeList α ε) (r t : Nat)
         (if H.src g ∈ Y ∨ H.dst g ∈ Y then 4 ^ r else 3 ^ r) = 4 ^ r :=
       fun g _ => ite_eq_left_of_eq_true _ _ (eq_true (hY g))
     rw [Finset.prod_congr rfl hfun, Finset.prod_const, Finset.card_univ, ← pow_mul]
-  have hsplit : coverWeight (pendantList H r t) = C * 4 ^ (r * Fintype.card ε) + E := by
-    rw [coverWeight_pendantList, Finset.sum_mul, ← Finset.sum_add_distrib]
+  have hsplit : (∑ Y : Finset α, a Y * P Y) = C * 4 ^ (r * Fintype.card ε) + E := by
+    rw [Finset.sum_mul, ← Finset.sum_add_distrib]
     apply Finset.sum_congr rfl
     intro Y _
     by_cases hY : H.IsVertexCover Y
     · have h := hcoverP Y hY
-      simp only [P] at h
-      simp only [hY, ↓reduceIte, a, h, add_zero]
-    · simp only [hY, ↓reduceIte, zero_mul, zero_add, a, P]
+      simp only [hY, ↓reduceIte, h, add_zero]
+    · simp only [hY, ↓reduceIte, zero_mul, zero_add]
   have hE : E < 4 ^ (r * Fintype.card ε) := by
     by_cases he : Fintype.card ε = 0
     · have hall : ∀ Y : Finset α, H.IsVertexCover Y := fun Y g =>
@@ -278,8 +278,6 @@ theorem coverWeight_pendant_div (H : EdgeList α ε) (r t : Nat)
             · exact Nat.pow_le_pow_left (by norm_num) r
         _ = 4 ^ (r * (Fintype.card ε - 1)) := by
             rw [Finset.card_erase_of_mem (Finset.mem_univ g), Finset.card_univ, ← pow_mul]
-    have hsum : ∑ Y : Finset α, a Y = (3 * 16 ^ t + 15 ^ t) ^ Fintype.card α :=
-      Fintype.sum_pow_mul_eq_add_pow α _ _
     calc E ≤ ∑ Y : Finset α, a Y * (3 ^ r * 4 ^ (r * (Fintype.card ε - 1))) := by
           apply Finset.sum_le_sum
           intro Y _
@@ -287,8 +285,8 @@ theorem coverWeight_pendant_div (H : EdgeList α ε) (r t : Nat)
           · simp [hY]
           · simp only [hY, ↓reduceIte]
             exact Nat.mul_le_mul_left _ (hbound Y hY)
-      _ = 3 ^ r * (3 * 16 ^ t + 15 ^ t) ^ Fintype.card α * 4 ^ (r * (Fintype.card ε - 1)) := by
-          rw [← Finset.sum_mul, hsum]
+      _ = 3 ^ r * (∑ Y : Finset α, a Y) * 4 ^ (r * (Fintype.card ε - 1)) := by
+          rw [← Finset.sum_mul]
           ring
       _ < 4 ^ r * 4 ^ (r * (Fintype.card ε - 1)) :=
           Nat.mul_lt_mul_of_pos_right hr (by positivity)
@@ -301,6 +299,17 @@ theorem coverWeight_pendant_div (H : EdgeList α ε) (r t : Nat)
           omega
   rw [hsplit, Nat.add_comm, Nat.add_mul_div_right _ _ (by positivity), Nat.div_eq_of_lt hE,
     Nat.zero_add]
+
+/-- **Floor step**: with enough copies, integer division keeps exactly the vertex covers. -/
+theorem coverWeight_pendant_div (H : EdgeList α ε) (r t : Nat)
+    (hr : 3 ^ r * (3 * 16 ^ t + 15 ^ t) ^ Fintype.card α < 4 ^ r) :
+    coverWeight (pendantList H r t) / 4 ^ (r * Fintype.card ε) =
+      ∑ Y : Finset α, if H.IsVertexCover Y then
+        (3 * 16 ^ t) ^ Y.card * (15 ^ t) ^ (Fintype.card α - Y.card) else 0 := by
+  rw [coverWeight_pendantList]
+  apply repeatedCoverProduct_div H r
+  rw [Fintype.sum_pow_mul_eq_add_pow α _ _]
+  exact hr
 
 omit [DecidableEq ε] in
 /-- The surviving sum, grouped by the size of the cover. -/

@@ -9,20 +9,20 @@ namespace ProbMetricDimProof.Hardness
 open ProbMetricDimProof.Graph SimpleGraph
 attribute [local instance] Classical.propDecidable
 
-variable {α ε : Type*} {m : Nat} (D : EdgeList α ε)
+variable {α ε : Type*} {m : Nat} {κ : Type} (D : EdgeList α ε)
 
-def forkCoreCovers (g : ε) : ForkVertex α ε m → Prop
+def forkCoreCovers (g : ε) : ForkVertex α ε m κ → Prop
   | some (.inr (.inl (a, _))) => a = D.src g ∨ a = D.dst g
   | some (.inr (.inr (.inl (h, _)))) => h = g
   | _ => False
 
 section Finite
 
-variable [Fintype α] [Fintype ε]
+variable [Fintype α] [Fintype ε] [Fintype κ] [Nonempty κ]
 
-theorem fork_critical_distinguishes_iff (g : ε) (s : ForkVertex α ε m) :
-    (edgeDist (forkGraph D m) s (forkCoreEdgeObject D (.inl (g, false))) ≠
-      edgeDist (forkGraph D m) s (forkCoreEdgeObject D (.inl (g, true)))) ↔
+theorem fork_critical_distinguishes_iff (g : ε) (s : ForkVertex α ε m κ) :
+    (edgeDist (forkGraph D m κ) s (forkCoreEdgeObject D (.inl (g, false))) ≠
+      edgeDist (forkGraph D m κ) s (forkCoreEdgeObject D (.inl (g, true)))) ↔
         forkCoreCovers D g s := by
   rcases s with _ | (⟨i, _ | b⟩ | s)
   · simp [forkCoreCovers, forkCoreEdgeObject, edgeDist_edgeOfAdj,
@@ -45,18 +45,19 @@ theorem fork_critical_distinguishes_iff (g : ε) (s : ForkVertex α ε m) :
     · rw [fork_critical_centre_dist, fork_critical_centre_dist]
       simp [forkCoreCovers]
 
-omit [Fintype α] [Fintype ε] in
+omit [Fintype α] [Fintype ε] [Fintype κ] [Nonempty κ] in
 theorem fork_critical_objects_ne (g : ε) :
-    forkCoreEdgeObject (m := m) D (.inl (g, false)) ≠ forkCoreEdgeObject D (.inl (g, true)) := by
+    forkCoreEdgeObject (m := m) (κ := κ) D (.inl (g, false)) ≠
+      forkCoreEdgeObject D (.inl (g, true)) := by
   intro h
   have hh := congrArg Subtype.val h
   simp [forkCoreEdgeObject, edgeOfAdj, forkCoreEdgeEnds, forkCoreVertex,
     forkCentre, forkArm] at hh
 
 theorem fork_critical_separated (g : ε) (b c : Bool) (hbc : b ≠ c)
-    (s : ForkVertex α ε m) (hs : forkCoreCovers D g s) :
-    edgeDist (forkGraph D m) s (forkCoreEdgeObject D (.inl (g, b))) ≠
-      edgeDist (forkGraph D m) s (forkCoreEdgeObject D (.inl (g, c))) := by
+    (s : ForkVertex α ε m κ) (hs : forkCoreCovers D g s) :
+    edgeDist (forkGraph D m κ) s (forkCoreEdgeObject D (.inl (g, b))) ≠
+      edgeDist (forkGraph D m κ) s (forkCoreEdgeObject D (.inl (g, c))) := by
   have hh := (fork_critical_distinguishes_iff D g s).mpr hs
   cases b <;> cases c
   · exact (hbc rfl).elim
@@ -64,23 +65,23 @@ theorem fork_critical_separated (g : ε) (b c : Bool) (hbc : b ≠ c)
   · exact Ne.symm hh
   · exact (hbc rfl).elim
 
-theorem fork_edge_cover_necessary (S : Finset (ForkVertex α ε m))
-    (hS : (edgeSystem (forkGraph D m)).Resolving S) :
+theorem fork_edge_cover_necessary (S : Finset (ForkVertex α ε m κ))
+    (hS : (edgeSystem (forkGraph D m κ)).Resolving S) :
     ∀ g, ∃ s ∈ S, forkCoreCovers D g s := by
   intro g
   obtain ⟨s, hs, hh⟩ := hS _ _ (fork_critical_objects_ne D g)
   exact ⟨s, hs, (fork_critical_distinguishes_iff D g s).mp hh⟩
 
 /-- A full resolving-family characterization, including both necessity and sufficiency. -/
-theorem fork_edge_resolving_iff (S : Finset (ForkVertex α ε m)) :
-    (edgeSystem (forkGraph D m)).Resolving S ↔
+theorem fork_edge_resolving_iff (S : Finset (ForkVertex α ε m κ)) :
+    (edgeSystem (forkGraph D m κ)).Resolving S ↔
       (∀ i, forkLeaf i false ∈ S ∨ forkLeaf i true ∈ S) ∧
         ∀ g, ∃ s ∈ S, forkCoreCovers D g s := by
   constructor
   · intro hS
     exact ⟨fork_edge_hits_leaf_pairs D S hS, fork_edge_cover_necessary D S hS⟩
   · rintro ⟨hleaves, hcover⟩
-    let f : ForkCoordinate α ε m → Bool := fun i => if forkLeaf i false ∈ S then false else true
+    let f : ForkCoordinate α ε m κ → Bool := fun i => if forkLeaf i false ∈ S then false else true
     have hf : ∀ i, forkLeaf i (f i) ∈ S := by
       intro i
       dsimp [f]
@@ -89,7 +90,7 @@ theorem fork_edge_resolving_iff (S : Finset (ForkVertex α ε m)) :
       · exact (hleaves i).resolve_left hi
     intro e e' hne
     by_contra hn
-    have heq : ∀ s ∈ S, edgeDist (forkGraph D m) s e = edgeDist (forkGraph D m) s e' := by
+    have heq : ∀ s ∈ S, edgeDist (forkGraph D m κ) s e = edgeDist (forkGraph D m κ) s e' := by
       intro s hs
       by_contra hd
       exact hn ⟨s, hs, hd⟩
