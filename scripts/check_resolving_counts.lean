@@ -1,4 +1,5 @@
 import ProbMetricDimProof.Complexity.CountReduction
+import ProbMetricDimProof.Complexity.UnifiedVertexResolving
 import ProbMetricDimProof.AxiomAudit
 
 open ProbMetricDimProof.Counting ProbMetricDimProof.Hardness
@@ -22,6 +23,15 @@ open ProbMetricDimProof.Counting ProbMetricDimProof.Hardness
 #assert_standard_axioms countDecode_correct
 #assert_standard_axioms countPermanent_polyTimeOracleProgram
 #assert_standard_axioms resolvingSetCount_sharpPComplete
+
+-- Shared graph and resolving constraints for the new construction.
+#assert_standard_axioms Unified.probe_vertex_dist_ne_iff
+#assert_standard_axioms Unified.probe_edge_dist_ne_iff
+#assert_standard_axioms Unified.vertex_resolving_iff
+#assert_standard_axioms Unified.edge_hits_leaf_pairs
+#assert_standard_axioms Unified.edge_hits_probes
+#assert_standard_axioms Unified.mixed_contains_leaves
+#assert_standard_axioms Unified.mixed_hits_probes
 
 -- `K_3`: `R = (0, 0, 3)` gives `(n - 1)! pdim = 2 · 5/2 = 5`.
 example : pdimFromCoefficients [0, 0, 3] = 5 := by decide +kernel
