@@ -8,12 +8,12 @@ open ProbMetricDimProof.Graph SimpleGraph
 
 attribute [local instance] Classical.propDecidable
 
-variable {α ε : Type*} {m : Nat} (D : EdgeList α ε)
+variable {α ε : Type*} {m : Nat} (D : Source α ε)
 
 def probeWitness (g : ε) (w : Vertex α ε m) : Prop :=
-  w = probe g true ∨ w = probe g false ∨ ∃ x, w = choice x ∧ incident D g x
+  w = probe g true ∨ w = probe g false ∨ ∃ x, w = choice x ∧ D.incident g x
 
-private theorem dist_choice_probe_true (g : ε) (x : α) (hx : incident D g x) :
+private theorem dist_choice_probe_true (g : ε) (x : α) (hx : D.incident g x) :
     (graph (m := m) D).dist (choice x) (probe g true) = 1 :=
   dist_eq_one_iff_adj.mpr ((probe_choice_adj D g true x).mpr ⟨rfl, hx⟩).symm
 

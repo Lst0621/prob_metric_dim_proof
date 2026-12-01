@@ -8,7 +8,7 @@ open ProbMetricDimProof.Graph SimpleGraph
 
 attribute [local instance] Classical.propDecidable
 
-variable {α ε : Type*} {m : Nat} (D : EdgeList α ε)
+variable {α ε : Type*} {m : Nat} (D : Source α ε)
 
 /-- Among the non-leaf vertices, just the two tests of a source edge have the
 same distances to all centres. -/
@@ -67,17 +67,14 @@ private theorem selected_leaf (S : Finset (Vertex α ε m)) (hS : HitsLeafPairs 
   · exact ⟨true, h⟩
 
 omit [Fintype α] [Fintype ε] in
-private theorem other_centre_near [Nonempty ε] (c : Centre α ε m) (v : Core α ε m)
+private theorem other_centre_near (c : Centre α ε m) (v : Core α ε m)
     (ha : (graph D).Adj (centre c) (.inl v)) :
     ∃ d : Centre α ε m, d ≠ c ∧ (graph D).dist (centre d) (.inl v) ≤ 1 := by
   cases v with
   | hub =>
-    let g : ε := Classical.choice inferInstance
-    by_cases hc : c = .test g
-    · refine ⟨.anchor (D.src g) false, by simp [hc], ?_⟩
-      rw [dist_eq_one_iff_adj.mpr (hub_centre_adj D _).symm]
-    · refine ⟨.test g, Ne.symm hc, ?_⟩
-      rw [dist_eq_one_iff_adj.mpr (hub_centre_adj D _).symm]
+    obtain ⟨i, hi⟩ := exists_other_spare c
+    refine ⟨.spare i, hi, ?_⟩
+    rw [dist_eq_one_iff_adj.mpr (hub_centre_adj D _).symm]
   | centre d =>
     exact ⟨d, fun he => ha.ne (by simp [he]), by simp⟩
   | choice x =>
@@ -89,12 +86,12 @@ private theorem other_centre_near [Nonempty ε] (c : Centre α ε m) (v : Core �
   | probe g b =>
     by_cases hc : c = .test g
     · refine ⟨.shield (D.src g), by simp [hc], ?_⟩
-      have h := (probe_shield_adj (m := m) D g b (D.src g)).mpr (Or.inl rfl)
+      have h := (probe_shield_adj (m := m) D g b (D.src g)).mpr (D.src_incident g)
       rw [dist_eq_one_iff_adj.mpr h.symm]
     · refine ⟨.test g, Ne.symm hc, ?_⟩
       rw [dist_eq_one_iff_adj.mpr (probe_centre_adj D g b).symm]
 
-private theorem leaf_vertex_separated [Nonempty ε] (S : Finset (Vertex α ε m))
+private theorem leaf_vertex_separated (S : Finset (Vertex α ε m))
     (hS : HitsLeafPairs S) (c : Centre α ε m) (b : Bool) (v : Vertex α ε m)
     (hne : leaf c b ≠ v) : (vertexSystem (graph D)).Separates S (leaf c b) v := by
   classical
@@ -136,7 +133,7 @@ private theorem leaf_vertex_separated [Nonempty ε] (S : Finset (Vertex α ε m)
       have hpos := (connected D).pos_dist_of_ne (u := centre c) (v := centre d) (by simpa using hcd)
       omega
 
-theorem vertex_resolving_iff [Nonempty ε] (S : Finset (Vertex α ε m)) :
+theorem vertex_resolving_iff (S : Finset (Vertex α ε m)) :
     (vertexSystem (graph D)).Resolving S ↔ HitsLeafPairs S ∧ HitsProbes D S := by
   classical
   constructor

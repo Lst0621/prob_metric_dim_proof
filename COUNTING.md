@@ -221,11 +221,19 @@ entry at level `N - n` is the permanent. `decodePermanent` reads that entry when
 (`permanent_eq_zero_of_lt`), while the level-`0` entry can be `1`: for example, a
 2 × 2 matrix with one true cell. It returns `1` for the empty matrix, whose recovered
 profile is empty.
-The earlier standalone theorem `coverCount_sharpPMetricHard`, #P-hardness of
-counting vertex covers by cloning matrix cells, has been retired. The graph
-reductions now start directly from the permanent. The manuscript counts vertex
-covers of the conflict graph only to read off the permanent (Lemma 7.7), not
-as a #P-hard source problem.
+The graph reductions start directly from the permanent. The manuscript counts
+vertex covers of the conflict graph to read off the permanent (Lemma 7.7).
+The standalone source theorem `Hardness.CoverSource.coverCount_sharpPMetricComplete`
+also proves that counting vertex covers is #P-complete under metric reductions.
+It uses the verified permanent theorem and clones matrix cells to encode the
+perfect-matching count.
+
+`Hardness.Unified` gives another set of reductions using a single graph
+construction for vertex, edge, and mixed resolution. Its
+`resolvingSetCount_sharpPComplete`, `resolvingCoefficient_sharpPComplete`,
+and `scaledPdim_sharpPComplete` theorems each apply to all three notions.
+The oracle programs use paired source choices, and the expectation reduction
+varies the number of spare centres to recover the cover profile.
 
 `Hardness.permanentReduction_correct` states
 

@@ -1,5 +1,6 @@
 import ProbMetricDimProof.Complexity.CountReduction
-import ProbMetricDimProof.Complexity.UnifiedVertexResolving
+import ProbMetricDimProof.Complexity.CoverCountSource
+import ProbMetricDimProof.Complexity.UnifiedReduction
 import ProbMetricDimProof.AxiomAudit
 
 open ProbMetricDimProof.Counting ProbMetricDimProof.Hardness
@@ -28,10 +29,24 @@ open ProbMetricDimProof.Counting ProbMetricDimProof.Hardness
 #assert_standard_axioms Unified.probe_vertex_dist_ne_iff
 #assert_standard_axioms Unified.probe_edge_dist_ne_iff
 #assert_standard_axioms Unified.vertex_resolving_iff
+#assert_standard_axioms Unified.edge_resolving_iff
+#assert_standard_axioms Unified.mixed_resolving_iff
+#assert_standard_axioms Unified.card_resolves
+#assert_standard_axioms Unified.pdim_resolves
 #assert_standard_axioms Unified.edge_hits_leaf_pairs
 #assert_standard_axioms Unified.edge_hits_probes
 #assert_standard_axioms Unified.mixed_contains_leaves
 #assert_standard_axioms Unified.mixed_hits_probes
+
+-- Verified source and the three reductions, each quantified over all notions.
+#assert_standard_axioms Cslib.Complexity.zeroOnePermanent_sharpPMetricComplete
+#assert_standard_axioms CoverSource.coverCount_sharpPMetricComplete
+#assert_standard_axioms Unified.countOracleProgram
+#assert_standard_axioms Unified.coefficientOracleProgram
+#assert_standard_axioms Unified.pdimOracleProgram
+#assert_standard_axioms Unified.resolvingSetCount_sharpPComplete
+#assert_standard_axioms Unified.resolvingCoefficient_sharpPComplete
+#assert_standard_axioms Unified.scaledPdim_sharpPComplete
 
 -- `K_3`: `R = (0, 0, 3)` gives `(n - 1)! pdim = 2 · 5/2 = 5`.
 example : pdimFromCoefficients [0, 0, 3] = 5 := by decide +kernel
