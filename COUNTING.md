@@ -31,6 +31,13 @@ Each theorem is quantified over all three notions.
 | (ii) Number of resolving sets of a given size | `Hardness.Unified.resolvingCoefficient_sharpPComplete` |
 | (iii) Total number of resolving sets | `Hardness.Unified.resolvingSetCount_sharpPComplete` |
 
+[`Complexity.MinimumReduction`](ProbMetricDimProof/Complexity/MinimumReduction.lean)
+proves the minimum-size hardness clause of Theorem 7.1 for all three notions.
+`Unified.resolvingCoefficient_sharpPHard_at_minimum` certifies a metric reduction
+whose query is a connected graph with its true minimum size supplied.
+`Unified.resolvingBasisCount_sharpPMetricHard` proves #P-hardness for the basis
+count given the graph alone.
+
 Proposition 7.4 is formalized by `Unified.vertex_resolving_iff`,
 `Unified.edge_resolving_iff`, and `Unified.mixed_resolving_iff` in
 `Complexity.UnifiedVertexResolving` and `Complexity.UnifiedResolving`.
@@ -58,9 +65,15 @@ certifies the encoder. All oracle queries are on connected graphs.
   with a constant times the cover weight. Pendant weights and Vandermonde
   interpolation extract the permanent from these counts.
 
-The minimum-size hardness proof in Section 7.4 and the moment argument in
-Section 7.5 are manuscript arguments. [STATUS.md](STATUS.md) gives the
-statement-by-statement map.
+- **Minimum-size counts.** One private pendant per source vertex gives a
+  bijection between all original covers and the covers of the new graph of
+  minimum size. The Lean reduction uses paired choices and `v + 1` copies of
+  each test, where `v` is the order of the original cover graph. The count of
+  minimum resolving sets is an explicit power of two times the original cover
+  count.
+
+The moment argument in Section 7.5 is a manuscript argument.
+[STATUS.md](STATUS.md) gives the statement-by-statement map.
 
 ## Membership and expectation semantics
 

@@ -129,4 +129,5 @@ import ProbMetricDimProof.Complexity.VandermondeSolve
 import ProbMetricDimProof.Complexity.CountReduction
 import ProbMetricDimProof.Complexity.CoverCountSource
 import ProbMetricDimProof.Complexity.UnifiedReduction
+import ProbMetricDimProof.Complexity.MinimumReduction
 import ProbMetricDimProof.AxiomAudit

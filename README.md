@@ -14,9 +14,13 @@ count, and the total resolving-set count are **#P-complete under polynomial-time
 Turing reductions**. Here $n(G)$ is the number of vertices. Lean accepts Boolean
 tables, including the empty table, and uses infinite distances across components.
 
+[The minimum-size reduction](ProbMetricDimProof/Complexity/MinimumReduction.lean)
+proves **#P-hardness** for counting vertex, edge, and mixed bases on connected
+graphs. It uses one query and certifies that the size supplied to the
+coefficient oracle is the graph's true minimum.
+
 [Proof coverage](STATUS.md#counting-complexity-section-7) maps the results to
-the manuscript, including the shared-gadget characterization in Proposition 7.4
-and the scope of the minimum-size hardness result.
+the manuscript, including the shared-gadget characterization in Proposition 7.4.
 
 ## Build
 

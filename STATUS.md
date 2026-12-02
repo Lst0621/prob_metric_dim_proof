@@ -49,6 +49,7 @@ statement; those distinctions are recorded below.
 | Tree extrema and path/star equality cases, Theorem 6.7 | `Tree.Extremal`, `Tree.AlmostAllCoupons` |
 | General-input #P-completeness of the scaled expectation, the coefficients `R_k`, and the number of resolving sets, Theorem 7.1(i)–(iii) | `Hardness.Unified.scaledPdim_sharpPComplete`, `Hardness.Unified.resolvingCoefficient_sharpPComplete`, `Hardness.Unified.resolvingSetCount_sharpPComplete` for all three notions |
 | Hardness already on connected graphs, Theorem 7.1 | `Hardness.Unified.pdimOracleProgram`, `Hardness.Unified.coefficientOracleProgram`, and `Hardness.Unified.countOracleProgram` require correct answers only on connected inputs |
+| Minimum-size hardness, Theorem 7.1 | `Hardness.Unified.resolvingCoefficient_sharpPHard_at_minimum` and `Hardness.Unified.resolvingBasisCount_sharpPMetricHard` in `Complexity.MinimumReduction`, for all three notions |
 | Membership, Proposition 7.3 | `Counting.scaledInfinityAdjacencyPdim_mem_SharpP`, `resolvingCoefficient_mem_SharpP`, `resolvingSetCount_mem_SharpP` |
 | Vertex-cover counting on general graphs, Section 7.1 | `Hardness.CoverSource.coverCount_sharpPMetricComplete` |
 | Shared-gadget resolving-set characterization, Proposition 7.4 | `Unified.vertex_resolving_iff`, `Unified.edge_resolving_iff`, and `Unified.mixed_resolving_iff` in `Complexity.UnifiedVertexResolving` and `Complexity.UnifiedResolving` |
@@ -126,6 +127,7 @@ translation. Every result in this table is proved in Lean.
 | Shared gadget, Proposition 7.4 | The two leaf conditions and the tests have the same geometry. `Source.ofEdgeList` gives the paper's construction, and `Source.paired` gives the version used in the oracle programs. |
 | Total counts, Section 7.3 | Lean computes cover weights on the shared gadget with paired choices and uses pendant weights and Vandermonde interpolation to recover the permanent. |
 | Size-specific counts, Section 7.4 | Lean computes scaled expectations from size-specific counts using `pdimFromCoefficients_eq`. |
+| Minimum-size counts, Section 7.4 | Both proofs add one private pendant per source vertex. Lean counts the first nonzero coefficient for the paired gadget with more test copies than source vertices. |
 | Scaled expectations, Section 7.5 | Both proofs vary the number of spare centres. Lean recovers a cover profile from paired choices, solves the exact system using CSLib's verified Bareiss elimination, and reads off the permanent. |
 | Hypercube comparison, Proposition 8.2 | Different: affine sections and coordinate-flip injections replace the probabilistic binomial calculation of equalizer sizes. |
 
@@ -186,7 +188,6 @@ bit `i` selects vertex `i`.
 | Conjecture 8.1: cycles uniquely minimize the mixed expectation | Open in the manuscript and unproved in Lean; this is not an existing paper proof awaiting translation. |
 | Questions 8.3–8.6: grids, local operations, simpler tree formulas, variance extrema | Open questions rather than proved results. |
 | Remark 7.2: non-resolving counterparts of Theorem 7.1 (ii)–(iii) | Not stated separately in Lean; each differs from a formalized function by one subtraction. |
-| Minimum-size hardness clause of Theorem 7.1 | Manuscript proof in Section 7.4. The Lean coefficient theorem covers general size inputs. |
 | Bernoulli integral and spare-centre moment argument, Equations (10)–(11) in Section 7.5 | Manuscript argument. Lean proves the polynomial integral of Section 3.2 and uses cover-profile recovery for Theorem 7.1(i). |
 
 ## Counting complexity, Section 7
@@ -263,6 +264,7 @@ composition, and the expectation identities. Kernel checks cover batch
 decoding, bit queries, true-cell enumeration, conflict counts, and the shape of
 the query row for empty and small matrix inputs. The complete theorem uses only standard Lean axioms.
 `lake env lean scripts/check_resolving_counts.lean` audits the completeness of
-resolving-polynomial coefficients and resolving-set counts, and checks the
+resolving-polynomial coefficients and resolving-set counts, the hardness of
+minimum-size counts, and the minimum-size query promise. It checks the
 coefficient formula, a Vandermonde solve, and a pendant input by kernel
 computation.

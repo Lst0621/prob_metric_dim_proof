@@ -82,10 +82,12 @@ def pendantVertexEquiv (v t : Nat) : Fin (v + v * t) ≃ Fin v ⊕ (Fin v × Fin
 def pendantEdgeEquiv (v e r t : Nat) : Fin (e * r + v * t) ≃ (Fin e × Fin r) ⊕ (Fin v × Fin t) :=
   finSumFinEquiv.symm.trans (Equiv.sumCongr finProdFinEquiv.symm finProdFinEquiv.symm)
 
-theorem coverWeight_pendantInput (s : CoverInput) (h : validCoverInput s = true) (r t : Nat) :
-    coverWeight (edgeListOfInput (pendantInput s r t) (pendantInput_valid s h r t)) =
-      coverWeight (pendantList (edgeListOfInput s h) r t) := by
-  apply coverWeight_congr _ _ (pendantVertexEquiv s.v t) (pendantEdgeEquiv s.v s.e r t)
+theorem pendantInput_endpoints (s : CoverInput) (h : validCoverInput s = true) (r t : Nat) :
+    let D := edgeListOfInput (pendantInput s r t) (pendantInput_valid s h r t)
+    let D' := pendantList (edgeListOfInput s h) r t
+    (∀ k, D'.src (pendantEdgeEquiv s.v s.e r t k) = pendantVertexEquiv s.v t (D.src k)) ∧
+    (∀ k, D'.dst (pendantEdgeEquiv s.v s.e r t k) = pendantVertexEquiv s.v t (D.dst k)) := by
+  refine ⟨?_, ?_⟩
   · intro k
     rw [← Equiv.symm_apply_eq]
     obtain ⟨x, rfl⟩ := finSumFinEquiv.surjective k
@@ -129,6 +131,12 @@ theorem coverWeight_pendantInput (s : CoverInput) (h : validCoverInput s = true)
       rw [pendantInput_dst s r t (by omega)]
       simp only [show ¬ (s.e * r + b.val < s.e * r) by omega, ↓reduceIte, Nat.add_sub_cancel_left,
         Nat.mod_add_div]
+
+theorem coverWeight_pendantInput (s : CoverInput) (h : validCoverInput s = true) (r t : Nat) :
+    coverWeight (edgeListOfInput (pendantInput s r t) (pendantInput_valid s h r t)) =
+      coverWeight (pendantList (edgeListOfInput s h) r t) :=
+  coverWeight_congr _ _ (pendantVertexEquiv s.v t) (pendantEdgeEquiv s.v s.e r t)
+    (pendantInput_endpoints s h r t).1 (pendantInput_endpoints s h r t).2
 
 theorem coverWeight_copies_one {v e : Nat} (D : EdgeList (Fin v) (Fin e)) :
     coverWeight (D.copies 1) = coverWeight D :=

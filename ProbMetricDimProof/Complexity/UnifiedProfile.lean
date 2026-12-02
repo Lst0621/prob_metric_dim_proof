@@ -188,7 +188,7 @@ private theorem idle_mixed_count :
   rw [card_paired_centre]
   omega
 
-private theorem plain_resolves (notion : PdimNotion) (hn : notion ≠ .mixed) (D : EdgeList α ε)
+theorem plain_resolves (notion : PdimNotion) (hn : notion ≠ .mixed) (D : EdgeList α ε)
     (S : Finset (PairedVertex α ε m)) : resolves notion (Source.paired D) S ↔
       requireLeft (Fintype.card (PairedCentre α ε m)) (coverConstraint D) (blocksHit pairOf S) := by
   cases notion
@@ -196,7 +196,7 @@ private theorem plain_resolves (notion : PdimNotion) (hn : notion ≠ .mixed) (D
   · exact (edge_resolving_iff _ S).trans (paired_required_iff D S).symm
   · exact (hn rfl).elim
 
-private theorem mixed_resolves (D : EdgeList α ε) (S : Finset (PairedVertex α ε m)) :
+theorem mixed_resolves (D : EdgeList α ε) (S : Finset (PairedVertex α ε m)) :
     resolves .mixed (Source.paired D) S ↔
       requireLeft (Fintype.card (PairedCentre α ε m × Bool)) (forkMixedFreeFamily D)
         (blocksHit mixedCouponOf S) :=

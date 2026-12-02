@@ -1,6 +1,7 @@
 import ProbMetricDimProof.Complexity.CountReduction
 import ProbMetricDimProof.Complexity.CoverCountSource
 import ProbMetricDimProof.Complexity.UnifiedReduction
+import ProbMetricDimProof.Complexity.MinimumReduction
 import ProbMetricDimProof.AxiomAudit
 
 open ProbMetricDimProof.Counting ProbMetricDimProof.Hardness
@@ -47,6 +48,14 @@ open ProbMetricDimProof.Counting ProbMetricDimProof.Hardness
 #assert_standard_axioms Unified.resolvingSetCount_sharpPComplete
 #assert_standard_axioms Unified.resolvingCoefficient_sharpPComplete
 #assert_standard_axioms Unified.scaledPdim_sharpPComplete
+
+-- Counting minimum resolving sets for all three notions.
+#assert_standard_axioms card_min_pendantCovers
+#assert_standard_axioms Unified.minimumQuery_coefficient
+#assert_standard_axioms Unified.permanentMinimumQuery_promise
+#assert_standard_axioms Unified.resolvingCoefficient_sharpPHard_at_minimum
+#assert_standard_axioms Unified.resolvingBasisCount_sharpPMetricHard
+#assert_standard_axioms Unified.resolvingBasisCount_sharpPHard
 
 -- `K_3`: `R = (0, 0, 3)` gives `(n - 1)! pdim = 2 · 5/2 = 5`.
 example : pdimFromCoefficients [0, 0, 3] = 5 := by decide +kernel
