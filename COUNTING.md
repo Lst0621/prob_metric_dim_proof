@@ -72,8 +72,9 @@ certifies the encoder. All oracle queries are on connected graphs.
   minimum resolving sets is an explicit power of two times the original cover
   count.
 
-The moment argument in Section 7.5 is a manuscript argument.
-[STATUS.md](STATUS.md) gives the statement-by-statement map.
+Section 7.5 of the manuscript uses alternating binomial sums to recover the
+test polynomial on the single-choice gadget. [STATUS.md](STATUS.md) gives the
+statement-by-statement map.
 
 ## Membership and expectation semantics
 

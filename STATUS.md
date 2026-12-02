@@ -128,7 +128,7 @@ translation. Every result in this table is proved in Lean.
 | Total counts, Section 7.3 | Lean computes cover weights on the shared gadget with paired choices and uses pendant weights and Vandermonde interpolation to recover the permanent. |
 | Size-specific counts, Section 7.4 | Lean computes scaled expectations from size-specific counts using `pdimFromCoefficients_eq`. |
 | Minimum-size counts, Section 7.4 | Both proofs add one private pendant per source vertex. Lean counts the first nonzero coefficient for the paired gadget with more test copies than source vertices. |
-| Scaled expectations, Section 7.5 | Both proofs vary the number of spare centres. Lean recovers a cover profile from paired choices, solves the exact system using CSLib's verified Bareiss elimination, and reads off the permanent. |
+| Scaled expectations, Section 7.5 | Both proofs use the closed formula and vary the number of spare centres. The manuscript recovers the test polynomial on the single-choice gadget by alternating binomial sums. Lean recovers a cover profile on the paired-choice gadget with a reciprocal-binomial system and CSLib's verified Bareiss elimination. |
 | Hypercube comparison, Proposition 8.2 | Different: affine sections and coordinate-flip injections replace the probabilistic binomial calculation of equalizer sizes. |
 
 ## Results cited from other sources
@@ -188,7 +188,6 @@ bit `i` selects vertex `i`.
 | Conjecture 8.1: cycles uniquely minimize the mixed expectation | Open in the manuscript and unproved in Lean; this is not an existing paper proof awaiting translation. |
 | Questions 8.3–8.6: grids, local operations, simpler tree formulas, variance extrema | Open questions rather than proved results. |
 | Remark 7.2: non-resolving counterparts of Theorem 7.1 (ii)–(iii) | Not stated separately in Lean; each differs from a formalized function by one subtraction. |
-| Bernoulli integral and spare-centre moment argument, Equations (10)–(11) in Section 7.5 | Manuscript argument. Lean proves the polynomial integral of Section 3.2 and uses cover-profile recovery for Theorem 7.1(i). |
 
 ## Counting complexity, Section 7
 
