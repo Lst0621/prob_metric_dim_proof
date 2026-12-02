@@ -21,11 +21,48 @@ Kernel checking and the mathematical statements are unchanged.
 
 ## Proved results
 
-Theorem 7.1 of the manuscript corresponds to
-`Hardness.scaledInfinityAdjacencyPdim_sharpPComplete` for part (i),
-`Hardness.resolvingCoefficient_sharpPComplete` for part (ii), and
-`Hardness.resolvingSetCount_sharpPComplete` for part (iii). `STATUS.md` maps the
-other results of Section 7 to Lean.
+The shared-gadget proofs of Theorem 7.1(i)–(iii) are in
+[`Complexity.UnifiedReduction`](ProbMetricDimProof/Complexity/UnifiedReduction.lean).
+Each theorem is quantified over all three notions.
+
+| Paper result | Lean theorem |
+| --- | --- |
+| (i) Factorial-scaled expected stopping time | `Hardness.Unified.scaledPdim_sharpPComplete` |
+| (ii) Number of resolving sets of a given size | `Hardness.Unified.resolvingCoefficient_sharpPComplete` |
+| (iii) Total number of resolving sets | `Hardness.Unified.resolvingSetCount_sharpPComplete` |
+
+Proposition 7.4 is formalized by `Unified.vertex_resolving_iff`,
+`Unified.edge_resolving_iff`, and `Unified.mixed_resolving_iff` in
+`Complexity.UnifiedVertexResolving` and `Complexity.UnifiedResolving`.
+`Source.ofEdgeList` gives the specialization with a single choice vertex
+per source vertex. `CoverCountSource.coverCount_sharpPMetricComplete`
+proves #P-completeness of vertex-cover counting on general edge-list inputs
+under metric reductions from the verified permanent theorem.
+
+## Shared-gadget reductions
+
+The oracle programs `Unified.pdimOracleProgram`,
+`Unified.coefficientOracleProgram`, and `Unified.countOracleProgram`
+begin with the permanent and use `Source.paired`, which gives each source
+vertex two choice vertices. `Unified.queryIso` identifies the generated
+Boolean table with the abstract gadget, and `Unified.polyTime_query`
+certifies the encoder. All oracle queries are on connected graphs.
+
+- **Scaled expectation.** `Unified.recoverCoverProfile_eq` varies the
+  number of spare centres and recovers the cover profile by an exact
+  binomial-coefficient system. The mixed case undoes the pair expansion
+  given by `X ↦ 2X + X²`.
+- **Size-specific counts.** `pdimFromCoefficients_eq` computes each scaled
+  expectation from a row of coefficient queries.
+- **Total counts.** `Unified.card_resolves` identifies the gadget count
+  with a constant times the cover weight. Pendant weights and Vandermonde
+  interpolation extract the permanent from these counts.
+
+The minimum-size hardness proof in Section 7.4 and the moment argument in
+Section 7.5 are manuscript arguments. [STATUS.md](STATUS.md) gives the
+statement-by-statement map.
+
+## Membership and expectation semantics
 
 For a graph on `n > 0` vertices, `Complexity.Integrality` proves that multiplying
 pdim by `(n - 1)!` gives the natural count `∑ₖ k! (n - 1 - k)! Nₖ`, where the
@@ -199,7 +236,7 @@ disconnected two-vertex counts by kernel computation. It rejects incorrect
 distance tables and noncanonical distance words, and accepts the explicit
 path-three distance certificate.
 
-## Hardness reduction
+## Original hub and fork reductions
 
 Hardness reduces directly from CSLib's verified 0/1 permanent. For an `n`-row
 Boolean table with `N` true cells, `permanentCoverInput` lists the rook
@@ -221,20 +258,6 @@ entry at level `N - n` is the permanent. `decodePermanent` reads that entry when
 (`permanent_eq_zero_of_lt`), while the level-`0` entry can be `1`: for example, a
 2 × 2 matrix with one true cell. It returns `1` for the empty matrix, whose recovered
 profile is empty.
-The graph reductions start directly from the permanent. The manuscript counts
-vertex covers of the conflict graph to read off the permanent (Lemma 7.7).
-The standalone source theorem `Hardness.CoverSource.coverCount_sharpPMetricComplete`
-also proves that counting vertex covers is #P-complete under metric reductions.
-It uses the verified permanent theorem and clones matrix cells to encode the
-perfect-matching count.
-
-`Hardness.Unified` gives another set of reductions using a single graph
-construction for vertex, edge, and mixed resolution. Its
-`resolvingSetCount_sharpPComplete`, `resolvingCoefficient_sharpPComplete`,
-and `scaledPdim_sharpPComplete` theorems each apply to all three notions.
-The oracle programs use paired source choices, and the expectation reduction
-varies the number of spare centres to recover the cover profile.
-
 `Hardness.permanentReduction_correct` states
 
 ```lean
@@ -287,11 +310,10 @@ The formal target is the natural-valued scaled graph function. This work does
 not claim parsimonious/single-query graph hardness or complexity theorems for
 without-replacement, PP, or approximation variants.
 
-## Resolving-polynomial coefficients and resolving-set counts
+### Original resolving-polynomial and total-count programs
 
-Two more counting problems are #P-complete for every notion, with the same
-infinity-aware semantics as `scaledInfinityAdjacencyPdim`. They are parts (ii)
-and (iii) of Theorem 7.1 in the manuscript:
+The hub and fork programs also prove parts (ii) and (iii) of Theorem 7.1,
+with the same infinity-aware semantics as `scaledInfinityAdjacencyPdim`.
 
 - `resolvingCoefficient notion (A, k)`, the coefficient `R_k` of the resolving
   polynomial, on `coefficientEncoding` (an adjacency table and a unary `k`):

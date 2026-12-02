@@ -7,12 +7,16 @@ Geneson, Haojun Lu, and Kyle Worley. It covers the general expected stopping-tim
 formula, exact formulas for graph families, disjoint unions, extremal results,
 and counting complexity, for standard, edge, and mixed resolution.
 
-For the counting complexity (Theorem 7.1 of the paper), Lean proves that three
-functions are **#P-complete under polynomial-time Turing reductions** for all
-three notions: $\mathrm{pdim}_\star(G)\cdot(n(G)-1)!$, where $n(G)$ is the
-number of vertices; the coefficients of the resolving polynomial; and the number
-of resolving sets. Inputs are nonempty adjacency matrices, and disconnected graphs
-have infinite distances between components.
+For each notion, [the shared-gadget reductions](ProbMetricDimProof/Complexity/UnifiedReduction.lean)
+prove the three general-input claims of Theorem 7.1(i)–(iii). The scaled
+expectation $\mathrm{pdim}_\star(G)\cdot(n(G)-1)!$, the size-specific resolving-set
+count, and the total resolving-set count are **#P-complete under polynomial-time
+Turing reductions**. Here $n(G)$ is the number of vertices. Lean accepts Boolean
+tables, including the empty table, and uses infinite distances across components.
+
+[Proof coverage](STATUS.md#counting-complexity-section-7) maps the results to
+the manuscript, including the shared-gadget characterization in Proposition 7.4
+and the scope of the minimum-size hardness result.
 
 ## Build
 

@@ -47,16 +47,11 @@ statement; those distinctions are recorded below.
 | Zubrilina's neighbourhood characterization following Proposition 6.3 | `Graph.CoTwoEdges`, `Graph.EdgeMaximum` (both directions, cardinality threshold, and edge-expectation maximum) |
 | Mixed low-level profiles, Proposition 6.5 | `Graph.Extremal` |
 | Tree extrema and path/star equality cases, Theorem 6.7 | `Tree.Extremal`, `Tree.AlmostAllCoupons` |
-| #P-completeness of the scaled expectation, the coefficients `R_k`, and the number of resolving sets, Theorem 7.1 (i)–(iii), all three notions | `Hardness.scaledInfinityAdjacencyPdim_sharpPComplete`, `resolvingCoefficient_sharpPComplete`, `resolvingSetCount_sharpPComplete` |
-| Hardness already on connected graphs, Theorem 7.1, and with the functions set to `0` on disconnected graphs | (i): `scaledInfinityAdjacencyPdim_sharpPHard_connected`, and `scaledAdjacencyPdim_sharpPComplete`, `scaledAdjacencyEdgePdim_sharpPComplete`, `scaledAdjacencyMixedPdim_sharpPComplete` for the zero-on-disconnected functions; (ii)–(iii): the permanent programs `coefficientPermanent_polyTimeOracleProgram` and `countPermanent_polyTimeOracleProgram` are correct against every oracle that answers correctly on connected graphs |
+| General-input #P-completeness of the scaled expectation, the coefficients `R_k`, and the number of resolving sets, Theorem 7.1(i)–(iii) | `Hardness.Unified.scaledPdim_sharpPComplete`, `Hardness.Unified.resolvingCoefficient_sharpPComplete`, `Hardness.Unified.resolvingSetCount_sharpPComplete` for all three notions |
+| Hardness already on connected graphs, Theorem 7.1 | `Hardness.Unified.pdimOracleProgram`, `Hardness.Unified.coefficientOracleProgram`, and `Hardness.Unified.countOracleProgram` require correct answers only on connected inputs |
 | Membership, Proposition 7.3 | `Counting.scaledInfinityAdjacencyPdim_mem_SharpP`, `resolvingCoefficient_mem_SharpP`, `resolvingSetCount_mem_SharpP` |
-| Block lumping, Lemma 7.4 | `Complexity.PairLumping` (`pdimClosedForm_blocksHit`), `Complexity.GadgetCounts` (`card_filter_blocksHit`) |
-| Required blocks and recovery of the profile, Lemmas 7.5–7.6 | `Complexity.RequiredBlock` (`pdimClosedForm_requireLeft`, `requiredMatrixAt_det_ne_zero`) |
-| Permanent from covers and from the repeated cover profile, Lemma 7.7 | `Complexity.PermanentProfile` (`conflictCover_iff`, `card_conflictCovers_eq_permanent`, `permanent_eq_conflictProfile`), `Complexity.VertexCover` (`resolvingCount_coverConstraint_copies`) |
-| Pendant cover weights, Lemma 7.8 | `Complexity.CoverWeight` (`coverWeight_pendantList`, `coverWeight_pendant_div`, `pendantCopies_spec`) |
-| Hub gadget, Lemma 7.9 / Proposition 7.10 | `Complexity.GadgetGraph` (`gadget_resolving_iff`), `GadgetPDim` (`gadget_pdimClosedForm`), `GadgetCounts` (`card_resolving_gadget`) |
-| Fork gadget, Lemmas 7.11–7.12 / Proposition 7.13, and the `b_k` recursion | `Complexity.ForkGadget`, `ForkEdgeResolving` (`fork_edge_resolving_iff`), `ForkMixedResolving` (`fork_mixed_resolving_iff`), `ForkProfile` (`fork_edge_pdimClosedForm`), `ForkMixedProfile` (`fork_mixed_pdimClosedForm`), `GadgetCounts` (`card_edgeResolving_fork`, `card_mixedResolving_fork`), `PairExpansionAlgorithm` |
-| The reductions in the proof of Theorem 7.1 | `Complexity.OracleReduction`, `ForkOracleReduction`, `CoefficientReduction` (`pdimFromCoefficients_eq`), `VandermondeSolve` (`solveCoverCounts_eq`), `CountReduction` (`countDecode_correct`) |
+| Vertex-cover counting on general graphs, Section 7.1 | `Hardness.CoverSource.coverCount_sharpPMetricComplete` |
+| Shared-gadget resolving-set characterization, Proposition 7.4 | `Unified.vertex_resolving_iff`, `Unified.edge_resolving_iff`, and `Unified.mixed_resolving_iff` in `Complexity.UnifiedVertexResolving` and `Complexity.UnifiedResolving` |
 | Hypercube equalizers, exact half-order count, and profile crossing, Proposition 8.2 | `Hypercube.GraphModel`, `Affine`, `Words`, `Shapes`, `MixedResolving`, `Triples`, `Comparison` |
 | Subdivision distance identities and edge-resolution reduction, Lemma 4.1 | `Graph.Subdivision` |
 | Polynomial integral representation and convergence, Section 3.2 | `PDim.PolynomialIntegral` |
@@ -127,11 +122,11 @@ translation. Every result in this table is proved in Lean.
 | Without-replacement union bounds, Section 5 | Different: polynomial-integral identities prove the slowing factors and bounds. |
 | General extrema, Theorem 6.2 / Propositions 6.3–6.5 | Same profile-comparison strategy; the needed path/complete recognition facts are proved directly. |
 | Tree extrema, Theorem 6.7 | Same leaf/terminal-branch comparisons, with explicit path and star recognition. |
-| Membership, Proposition 7.3 | Different: the verifier guesses a canonical distance certificate, of which exactly one is accepted, rather than computing distances by breadth-first search. The factorial weights of `f_∗` come from CSLib's closure of #P under weighted sums over subset masks, rather than from orderings in the witness. |
-| Block lumping, Lemma 7.4 | Different for the expectation: the first-step recurrence is lifted from blocks to the whole set (`recurrenceValue_blocksHit`), rather than conditioning on the useful draws. Same count of the sets. |
-| Required blocks, recovery, permanent, and pendant weights, Lemmas 7.5–7.8 | Same arguments; Lemma 7.6 is proved through the Vandermonde determinant of the rising-factorial evaluation matrix. |
-| Hub and fork gadgets, Lemmas 7.9–7.12 / Propositions 7.10 and 7.13 | Same constructions and separation arguments. |
-| Reductions, proof of Theorem 7.1 | Different packaging: the paper composes Turing reductions, while Lean builds one oracle program from the permanent for each function, because CSLib substitutes oracles only for Boolean functions. Linear systems are solved by CSLib's verified Bareiss elimination, and running times are certified on multitape Turing machines. |
+| Membership, Proposition 7.3 | Lean verifies a canonical distance certificate with exactly one accepted encoding. CSLib's weighted sums over subset masks implement the factorial weights of `f_∗`. |
+| Shared gadget, Proposition 7.4 | The two leaf conditions and the tests have the same geometry. `Source.ofEdgeList` gives the paper's construction, and `Source.paired` gives the version used in the oracle programs. |
+| Total counts, Section 7.3 | Lean computes cover weights on the shared gadget with paired choices and uses pendant weights and Vandermonde interpolation to recover the permanent. |
+| Size-specific counts, Section 7.4 | Lean computes scaled expectations from size-specific counts using `pdimFromCoefficients_eq`. |
+| Scaled expectations, Section 7.5 | Both proofs vary the number of spare centres. Lean recovers a cover profile from paired choices, solves the exact system using CSLib's verified Bareiss elimination, and reads off the permanent. |
 | Hypercube comparison, Proposition 8.2 | Different: affine sections and coordinate-flip injections replace the probabilistic binomial calculation of equalizer sizes. |
 
 ## Results cited from other sources
@@ -191,118 +186,35 @@ bit `i` selects vertex `i`.
 | Conjecture 8.1: cycles uniquely minimize the mixed expectation | Open in the manuscript and unproved in Lean; this is not an existing paper proof awaiting translation. |
 | Questions 8.3–8.6: grids, local operations, simpler tree formulas, variance extrema | Open questions rather than proved results. |
 | Remark 7.2: non-resolving counterparts of Theorem 7.1 (ii)–(iii) | Not stated separately in Lean; each differs from a formalized function by one subtraction. |
+| Minimum-size hardness clause of Theorem 7.1 | Manuscript proof in Section 7.4. The Lean coefficient theorem covers general size inputs. |
+| Bernoulli integral and spare-centre moment argument, Equations (10)–(11) in Section 7.5 | Manuscript argument. Lean proves the polynomial integral of Section 3.2 and uses cover-profile recovery for Theorem 7.1(i). |
 
 ## Counting complexity, Section 7
 
-The shared package proves the exact subset-witness counting identity and an
-executable observation-table count equal to the scaled pdim closed form.
+The counting functions in Theorem 7.1 use a framed list of Boolean rows.
+Distinct vertices are adjacent when either matrix entry supplies the edge.
+Part (ii) pairs the graph with a unary size. For positive-order graphs these
+inputs and the paper's encodings translate in polynomial time. Lean also
+handles the empty table. Disconnected graphs use genuinely infinite
+distances in all three functions.
 
-The unified project pins Lean/Mathlib `v4.36.0` and CSLib Frontier, with the
-tracked compatibility patch described in `COUNTING.md`.
-`Counting.scaledTablePdim_mem_SharpP` (through `tableCount_mem_SharpP`) proves actual membership in
-`Cslib.Complexity.SharpP` under a framed unary observation-table encoding,
-uniformly over input sizes. The polynomial-time nonresolution and factorial
-computations are certified against the library's multitape Turing-machine
-model. The theorem and its shared mathematical bridge use only the standard
-Lean axioms.
+The membership proofs for Proposition 7.3 use the unique canonical
+certificate of extended graph distances.
+`Counting.factorial_mul_infinity_pdimClosedForm_adjacency` gives the scaled
+count in Equation (8), and `Counting.scaledInfinityAdjacencyPdim_eq_integral`
+identifies it with the factorial-scaled stopping-time expectation on
+nonempty inputs.
 
-`Counting.scaledAdjacencyPdim_mem_SharpP` now proves #P membership for Boolean
-adjacency input. Exactly one `n³`-bit canonical distance certificate is accepted
-on a connected graph; empty and disconnected inputs return zero. The natural
-output is proved equal to `(n - 1)! * pdimClosedForm` of the actual represented
-graph. The local certificate verifies actual shortest distances, rather than
-assuming the observations match a graph. `Complexity.Expectation` states each
-scaled function as `(n - 1)!` times the integral of the actual first resolving
-time on the infinite i.i.d. sample space: on connected inputs for the
-`scaledAdjacency*` functions, and on every input with at least one vertex for the
-infinity-aware functions.
+The three completeness theorems in `Hardness.Unified` use the shared
+gadget of Proposition 7.4. Their bit-oracle programs query only connected
+graphs, so the reductions also apply when oracle values on disconnected
+graphs are set to zero. The programs start from CSLib's verified
+`zeroOnePermanent_sharpPMetricComplete`.
+`Hardness.CoverSource.coverCount_sharpPMetricComplete` separately certifies
+the general vertex-cover counting problem used in Section 7.1.
 
-`Counting.scaledAdjacencyEdgePdim_mem_SharpP` and
-`Counting.scaledAdjacencyMixedPdim_mem_SharpP` extend membership to the edge
-and mixed expectations, scaled by `(n - 1)!` with `n` the vertex count.
-Rectangular observation tables separate landmarks from objects. Canonical
-edge enumeration and the existing distance-matrix certificate identify every
-object with an actual graph edge or mixed object. The same unique distance
-certificate prevents extra counting multiplicity. Empty/disconnected inputs
-again return zero.
-
-Hardness reduces directly from CSLib's verified 0/1 permanent
-(`zeroOnePermanent_sharpPMetricComplete`). For an `n`-row table with `N` true
-cells, `permanentCoverInput` is the rook-conflict graph of the cells, and every
-conflict is repeated `max(N - n, 0) + 1` times (natural subtraction in Lean). For tables with `n ≤ N`,
-`permanent_eq_conflictProfile` proves that the permanent equals the
-level-`(N - n)` entry of the profile of the
-repeated cover constraint: below the multiplicity, a solution has a vertex cover
-as its vertex part (`resolvingCount_coverConstraint_copies`), and the complement
-of a cover is a partial matching (`conflictCover_iff`), so it has at most `n`
-cells. `decodePermanent` reads this entry when `0 < n ≤ N`. It returns `0` when
-`N < n` (`permanent_eq_zero_of_lt`); the level-`0` entry can then be `1`, as for a
-2 × 2 matrix with one true cell. It returns `1` for the empty matrix, whose
-recovered profile is empty.
-The earlier standalone theorem `coverCount_sharpPMetricHard`, #P-hardness of
-counting vertex covers by cloning matrix cells, has been retired. The graph
-reductions now start directly from the permanent. The manuscript counts vertex
-covers of the conflict graph only to read off the permanent (Lemma 7.7), not
-as a #P-hard source problem.
-
-`Hardness.permanentReduction_correct` proves that one row of concrete Boolean
-adjacency queries and a natural-valued decoder recover the permanent from the
-actual `scaledAdjacencyPdim` oracle. Both `polyTime_permanentQueries` and
-`polyTime_permanentDecode` use CSLib's multi-tape machine model. The
-implementation uses explicit landmark codes, verified Bareiss elimination, and
-binary rational arithmetic. `gadgetQueryIso` identifies every encoded query
-with the connected abstract gadget, and `permanent_connected_polyTimeOracleProgram`
-packages the queries and decoder as one strict polynomial-time bit-oracle program.
-
-`Complexity.ForkGadget` supplies a shared connected construction for edge and
-mixed hardness. `fork_edge_resolving_iff` and `fork_mixed_resolving_iff` prove
-the full cover-constraint characterizations, including necessity and sufficiency.
-Edge resolution requires one leaf from each pair; mixed resolution requires
-both. The only residual collisions encode source-edge cover constraints.
-`ForkQuery` proves the generated Boolean table is isomorphic to this graph.
-`recoverForkCoverProfile_forkAnswers` recovers the same cover-constraint profile
-from the actual graph oracle, and `forkPermanentReduction_correct` reads the
-permanent off it. Query construction, rational profile solving, and pair-profile
-inversion all have polynomial-time machine certificates.
-`scaledAdjacencyEdgePdim_sharpPComplete` and
-`scaledAdjacencyMixedPdim_sharpPComplete` give #P-completeness under polynomial-time
-Turing reductions. `scaledAdjacencyEdgeMixedPdim_sharpPHard_connected` proves
-hardness with answers constrained only on connected graphs.
-
-`Hardness.scaledAdjacencyPdim_sharpPComplete` proves #P membership and hardness
-under polynomial-time Turing reductions, explicitly quantified over every
-CSLib #P function and input encoding. The function is natural-valued: connected
-graphs return `(n - 1)! * pdim(G)`, while empty and disconnected inputs return
-zero. No parsimonious/single-query hardness, rational-valued #P membership,
-or without-replacement, PP, or approximation complexity theorem is claimed.
-`scaledAdjacencyPdim_sharpPHard_connected` strengthens the hardness result to
-an oracle whose answers are constrained only on connected graphs; arbitrary
-answers on disconnected inputs cannot affect the result.
-
-The genuine disconnected extension is also formalized for all three notions.
-`scaledInfinityAdjacencyPdim` is defined as `(n - 1)!` times the closed form for
-Mathlib's extended distances. `Graph.infinityDist` encodes unreachable pairs by
-the vertex count, and `decode_infinityDist` identifies this code with the
-extended distance. The encoding preserves edge minima and exactly the resolving
-families. `InfinityDistanceCertificate` proves existence and soundness of
-finite-distance and unreachability certificates. Selecting every vertex resolves
-every object, including on disconnected graphs.
-`Counting.scaledInfinityAdjacencyPdim_mem_SharpP` and
-`Hardness.scaledInfinityAdjacencyPdim_sharpPComplete` are shared theorems for
-vertex, edge, and mixed expectations. `scaledInfinityAdjacencyPdim_eq_connected`
-connects them to the older definitions, so the existing connected-query hardness
-constructions transfer unchanged. Empty inputs return zero; disconnected inputs
-receive their actual infinity-aware scaled expectation through these functions.
-The older zero-on-disconnected functions remain available.
-
-The coefficients of the resolving polynomial (`resolvingCoefficient`) and the
-number of resolving sets (`resolvingSetCount`) are also #P-complete, for all three
-notions and with the same infinity-aware semantics. The main theorems are
-`resolvingCoefficient_sharpPComplete` and `resolvingSetCount_sharpPComplete`,
-parts (ii) and (iii) of Theorem 7.1; `COUNTING.md` describes the reductions.
-The Lean input is CSLib's list encoding of Boolean rows, with `k` in unary for
-part (ii), rather than the manuscript's `n²`-bit strings; on graphs with at
-least one vertex the two encodings convert into each other in polynomial time.
+[COUNTING.md](COUNTING.md) describes the shared-gadget reductions, the
+original hub and fork proofs, and their machine-based certificates.
 
 ## Validation
 
