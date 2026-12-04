@@ -2,25 +2,22 @@
 
 [![Build Lean proof](https://github.com/Lst0621/prob_metric_dim_proof/actions/workflows/build-lean.yml/badge.svg?branch=main)](https://github.com/Lst0621/prob_metric_dim_proof/actions/workflows/build-lean.yml)
 
-Lean formalization of *Probabilistic metric dimension of graphs* by Jesse
-Geneson, Haojun Lu, and Kyle Worley. It covers the general expected stopping-time
-formula, exact formulas for graph families, disjoint unions, extremal results,
-and counting complexity, for standard, edge, and mixed resolution.
+This repository formalizes results from *Probabilistic metric dimension of
+graphs* by Jesse Geneson, Haojun Lu, and Kyle Worley. It covers expected
+stopping times, exact formulas for graph families, disjoint unions, extremal
+results, and counting complexity for standard, edge, and mixed resolution.
+Some results have multiple Lean proofs.
 
-For each notion, [the shared-gadget reductions](ProbMetricDimProof/Complexity/UnifiedReduction.lean)
-prove the three general-input claims of Theorem 7.1(i)–(iii). The scaled
-expectation $\mathrm{pdim}_\star(G)\cdot(n(G)-1)!$, the size-specific resolving-set
-count, and the total resolving-set count are **#P-complete under polynomial-time
-Turing reductions**. Here $n(G)$ is the number of vertices. Lean accepts Boolean
-tables, including the empty table, and uses infinite distances across components.
+For each notion, Theorem 7.1(i)–(iii) gives **#P-completeness under
+polynomial-time Turing reductions** for the factorial-scaled expectation,
+the number of resolving sets of a given size, and the total number of resolving
+sets. The formalization also proves **#P-hardness** for counting bases on
+connected graphs and certifies the minimum size supplied to the coefficient
+oracle. [Minimum-size reduction](ProbMetricDimProof/Complexity/ManuscriptMinimum.lean)
 
-[The minimum-size reduction](ProbMetricDimProof/Complexity/MinimumReduction.lean)
-proves **#P-hardness** for counting vertex, edge, and mixed bases on connected
-graphs. It uses one query and certifies that the size supplied to the
-coefficient oracle is the graph's true minimum.
-
-[Proof coverage](STATUS.md#counting-complexity-section-7) maps the results to
-the manuscript, including the shared-gadget characterization in Proposition 7.4.
+The single-choice reductions follow Sections 7.3–7.5 of the paper. The
+paired-choice reductions establish the same completeness results by another
+route. [Counting proofs](COUNTING.md#proved-results)
 
 ## Build
 

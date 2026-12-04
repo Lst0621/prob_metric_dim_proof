@@ -21,21 +21,19 @@ Kernel checking and the mathematical statements are unchanged.
 
 ## Proved results
 
-The shared-gadget proofs of Theorem 7.1(i)–(iii) are in
-[`Complexity.UnifiedReduction`](ProbMetricDimProof/Complexity/UnifiedReduction.lean).
+The single-choice proofs below follow Sections 7.3–7.5 of the manuscript.
+The paired-choice reductions also prove all three completeness statements.
 Each theorem is quantified over all three notions.
 
-| Paper result | Lean theorem |
-| --- | --- |
-| (i) Factorial-scaled expected stopping time | `Hardness.Unified.scaledPdim_sharpPComplete` |
-| (ii) Number of resolving sets of a given size | `Hardness.Unified.resolvingCoefficient_sharpPComplete` |
-| (iii) Total number of resolving sets | `Hardness.Unified.resolvingSetCount_sharpPComplete` |
+| Paper result | Lean theorem in `Hardness.Unified` | Module |
+| --- | --- | --- |
+| (i) Factorial-scaled expected stopping time | `manuscriptPdim_sharpPComplete` | [`ManuscriptExpectation`](ProbMetricDimProof/Complexity/ManuscriptExpectation.lean) |
+| (ii) Number of resolving sets of a given size | `manuscriptCoefficient_sharpPMetricComplete` | [`ManuscriptMinimum`](ProbMetricDimProof/Complexity/ManuscriptMinimum.lean) |
+| (iii) Total number of resolving sets | `manuscriptTotal_sharpPMetricComplete` | [`ManuscriptCountReduction`](ProbMetricDimProof/Complexity/ManuscriptCountReduction.lean) |
 
-[`Complexity.MinimumReduction`](ProbMetricDimProof/Complexity/MinimumReduction.lean)
-proves the minimum-size hardness clause of Theorem 7.1 for all three notions.
-`Unified.resolvingCoefficient_sharpPHard_at_minimum` certifies a metric reduction
+`Unified.manuscriptCoefficient_hardAtMinimum` certifies a metric reduction
 whose query is a connected graph with its true minimum size supplied.
-`Unified.resolvingBasisCount_sharpPMetricHard` proves #P-hardness for the basis
+`Unified.manuscriptBasis_sharpPMetricHard` proves #P-hardness for the basis
 count given the graph alone.
 
 Proposition 7.4 is formalized by `Unified.vertex_resolving_iff`,
@@ -46,7 +44,26 @@ per source vertex. `CoverCountSource.coverCount_sharpPMetricComplete`
 proves #P-completeness of vertex-cover counting on general edge-list inputs
 under metric reductions from the verified permanent theorem.
 
-## Shared-gadget reductions
+## Single-choice reductions
+
+`Unified.singleQueryIso` identifies the polynomial-time query encoder with
+the graph in the paper. All hardness queries are on connected graphs.
+
+- **Total counts (§7.3).** With `3v + 1` copies of each test, integer division
+  of the total count by the known factor yields the vertex-cover count.
+- **Size-specific and minimum-size counts (§7.4).** Attach one private pendant
+  to every source vertex. Two copies of each test make an uncovered edge cost
+  one extra vertex beyond the minimum resolving size. One coefficient query
+  at that size gives the cover count up to a known leaf factor.
+- **Scaled expectation (§7.5).** The coefficient functional
+  `coefficientAverage` sends `X^k` to `1/(k+1)`. Varying the number of spare
+  centres produces a rational system for the test failure quotient
+  `(1 - ψ)/X`. The decoder subtracts the binomial expansion of the leaves-only
+  term. The standard and edge matrices reduce to Vandermonde
+  evaluation, and the mixed matrix is Cauchy. Evaluating at `1/2` gives the
+  total count for the floor step.
+
+## Paired-choice reductions
 
 The oracle programs `Unified.pdimOracleProgram`,
 `Unified.coefficientOracleProgram`, and `Unified.countOracleProgram`
@@ -72,9 +89,7 @@ certifies the encoder. All oracle queries are on connected graphs.
   minimum resolving sets is an explicit power of two times the original cover
   count.
 
-Section 7.5 of the manuscript uses alternating binomial sums to recover the
-test polynomial on the single-choice gadget. [STATUS.md](STATUS.md) gives the
-statement-by-statement map.
+[STATUS.md](STATUS.md) gives the statement-by-statement map.
 
 ## Membership and expectation semantics
 

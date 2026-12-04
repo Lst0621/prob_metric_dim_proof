@@ -1,14 +1,11 @@
 # Paper-to-Lean status
 
 The reference manuscript is `../pdim/journal/main.tex` and its included files.
-The root Lean module imports every project proof module.
-
-Coverage below concerns the statements used in this manuscript, not every
-theorem in each cited reference. Some classical dimension statements are
-expressed by equivalent resolving-set criteria rather than a separately
-defined minimum-dimension function. A completed main theorem does not imply
-that every accompanying example or unnumbered consequence has its own Lean
-statement; those distinctions are recorded below.
+The root Lean module imports every project proof module. This page maps the
+manuscript's results to their Lean statements and records alternate proofs
+where available. Some classical dimension results are stated as equivalent
+resolving-set criteria. The coverage notes also track accompanying examples
+and unnumbered consequences.
 
 ## Completed main results
 
@@ -47,9 +44,9 @@ statement; those distinctions are recorded below.
 | Zubrilina's neighbourhood characterization following Proposition 6.3 | `Graph.CoTwoEdges`, `Graph.EdgeMaximum` (both directions, cardinality threshold, and edge-expectation maximum) |
 | Mixed low-level profiles, Proposition 6.5 | `Graph.Extremal` |
 | Tree extrema and path/star equality cases, Theorem 6.7 | `Tree.Extremal`, `Tree.AlmostAllCoupons` |
-| General-input #P-completeness of the scaled expectation, the coefficients `R_k`, and the number of resolving sets, Theorem 7.1(i)–(iii) | `Hardness.Unified.scaledPdim_sharpPComplete`, `Hardness.Unified.resolvingCoefficient_sharpPComplete`, `Hardness.Unified.resolvingSetCount_sharpPComplete` for all three notions |
-| Hardness already on connected graphs, Theorem 7.1 | `Hardness.Unified.pdimOracleProgram`, `Hardness.Unified.coefficientOracleProgram`, and `Hardness.Unified.countOracleProgram` require correct answers only on connected inputs |
-| Minimum-size hardness, Theorem 7.1 | `Hardness.Unified.resolvingCoefficient_sharpPHard_at_minimum` and `Hardness.Unified.resolvingBasisCount_sharpPMetricHard` in `Complexity.MinimumReduction`, for all three notions |
+| General-input #P-completeness of the scaled expectation, the coefficients `R_k`, and the number of resolving sets, Theorem 7.1(i)–(iii) | `Hardness.Unified.manuscriptPdim_sharpPComplete`, `Hardness.Unified.manuscriptCoefficient_sharpPMetricComplete`, `Hardness.Unified.manuscriptTotal_sharpPMetricComplete` for all three notions |
+| Hardness already on connected graphs, Theorem 7.1 | `Hardness.Unified.manuscriptPdimOracleProgram`, `Hardness.Unified.manuscriptCoefficient_hardAtMinimum`, and `Hardness.Unified.manuscriptTotalQuery_connected` |
+| Minimum-size hardness, Theorem 7.1 | `Hardness.Unified.manuscriptCoefficient_hardAtMinimum` and `Hardness.Unified.manuscriptBasis_sharpPMetricHard` in `Complexity.ManuscriptMinimum`, for all three notions |
 | Membership, Proposition 7.3 | `Counting.scaledInfinityAdjacencyPdim_mem_SharpP`, `resolvingCoefficient_mem_SharpP`, `resolvingSetCount_mem_SharpP` |
 | Vertex-cover counting on general graphs, Section 7.1 | `Hardness.CoverSource.coverCount_sharpPMetricComplete` |
 | Shared-gadget resolving-set characterization, Proposition 7.4 | `Unified.vertex_resolving_iff`, `Unified.edge_resolving_iff`, and `Unified.mixed_resolving_iff` in `Complexity.UnifiedVertexResolving` and `Complexity.UnifiedResolving` |
@@ -205,13 +202,15 @@ count in Equation (8), and `Counting.scaledInfinityAdjacencyPdim_eq_integral`
 identifies it with the factorial-scaled stopping-time expectation on
 nonempty inputs.
 
-The three completeness theorems in `Hardness.Unified` use the shared
-gadget of Proposition 7.4. Their bit-oracle programs query only connected
-graphs, so the reductions also apply when oracle values on disconnected
-graphs are set to zero. The programs start from CSLib's verified
-`zeroOnePermanent_sharpPMetricComplete`.
-`Hardness.CoverSource.coverCount_sharpPMetricComplete` separately certifies
-the general vertex-cover counting problem used in Section 7.1.
+The single-choice completeness theorems in `Hardness.Unified` use the shared
+gadget of Proposition 7.4 and follow Sections 7.3–7.5. The paired-choice proofs
+give another reduction for each of the same completeness statements. Both
+families query only connected graphs, so the reductions also apply when oracle
+values on disconnected graphs are set to zero.
+
+The paper cites Provan and Ball for vertex-cover counting hardness.
+`Hardness.CoverSource.coverCount_sharpPMetricComplete` proves completeness on
+general graphs from CSLib's verified `zeroOnePermanent_sharpPMetricComplete`.
 
 [COUNTING.md](COUNTING.md) describes the shared-gadget reductions, the
 original hub and fork proofs, and their machine-based certificates.
@@ -262,8 +261,8 @@ theorem, its Valiant source theorem, metric reduction, and strict oracle
 composition, and the expectation identities. Kernel checks cover batch
 decoding, bit queries, true-cell enumeration, conflict counts, and the shape of
 the query row for empty and small matrix inputs. The complete theorem uses only standard Lean axioms.
-`lake env lean scripts/check_resolving_counts.lean` audits the completeness of
-resolving-polynomial coefficients and resolving-set counts, the hardness of
-minimum-size counts, and the minimum-size query promise. It checks the
+`lake env lean scripts/check_resolving_counts.lean` audits both shared-gadget
+proofs of all nine completeness results and the minimum-size hardness and
+query promise. It checks the
 coefficient formula, a Vandermonde solve, and a pendant input by kernel
 computation.
