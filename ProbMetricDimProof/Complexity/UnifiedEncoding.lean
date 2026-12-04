@@ -330,4 +330,199 @@ theorem query_connected (s : CoverInput) (h : validCoverInput s = true) (r j : N
   rw [query_eq s h]
   exact (queryIso (edgeListOfInput s h) r j).connected_iff.mpr (connected _)
 
+section SingleChoice
+
+variable {v e r m : Nat}
+
+private def pickCentre : Centre (Fin v) (Fin e × Fin r) m → PairedCentre (Fin v) (Fin e × Fin r) m
+  | .anchor x b => .anchor (x, false) b
+  | .shield x => .shield (x, false)
+  | .test g => .test g
+  | .spare j => .spare j
+
+private def forgetCentre : PairedCentre (Fin v) (Fin e × Fin r) m → Centre (Fin v) (Fin e × Fin r) m
+  | .anchor x b => .anchor x.1 b
+  | .shield x => .shield x.1
+  | .test g => .test g
+  | .spare j => .spare j
+
+private def pickChoice : Vertex (Fin v) (Fin e × Fin r) m → PairedVertex (Fin v) (Fin e × Fin r) m
+  | .inl .hub => .inl .hub
+  | .inl (.choice x) => .inl (.choice (x, false))
+  | .inl (.centre c) => .inl (.centre (pickCentre c))
+  | .inl (.probe g b) => .inl (.probe g b)
+  | .inr (c, b) => .inr (pickCentre c, b)
+
+private def forgetChoice : PairedVertex (Fin v) (Fin e × Fin r) m → Vertex (Fin v) (Fin e × Fin r) m
+  | .inl .hub => .inl .hub
+  | .inl (.choice x) => .inl (.choice x.1)
+  | .inl (.centre c) => .inl (.centre (forgetCentre c))
+  | .inl (.probe g b) => .inl (.probe g b)
+  | .inr (c, b) => .inr (forgetCentre c, b)
+
+private def keepCentre (c : RawForkCoordinate) : Bool :=
+  if c.kind ≤ 2 then !c.core.flag else true
+
+private def keepChoice (v : RawForkVertex) : Bool :=
+  if v.kind = 1 ∨ v.kind = 2 then keepCentre v.coordinate
+  else if v.kind = 3 ∧ v.core.kind = 0 then !v.core.flag else true
+
+private theorem pick_forgetCentre (c : PairedCentre (Fin v) (Fin e × Fin r) m)
+    (hc : keepCentre (eraseCentre c) = true) : pickCentre (forgetCentre c) = c := by
+  rcases c with ⟨⟨x, a⟩, b⟩ | ⟨x, b⟩ | ⟨g, i⟩ | j
+  · cases a <;> cases b <;> simp_all [keepCentre, eraseCentre, pickCentre, forgetCentre]
+  · cases b <;> simp_all [keepCentre, eraseCentre, pickCentre, forgetCentre]
+  · rfl
+  · rfl
+
+private theorem pick_forgetChoice (u : PairedVertex (Fin v) (Fin e × Fin r) m)
+    (hu : keepChoice (eraseVertex u) = true) : pickChoice (forgetChoice u) = u := by
+  rcases u with (u | ⟨c, b⟩)
+  · rcases u with _ | c | ⟨x, b⟩ | ⟨g, i⟩
+    · rfl
+    · simp only [eraseVertex, keepChoice, true_or, ↓reduceIte] at hu
+      simp [pickChoice, forgetChoice, pick_forgetCentre c hu]
+    · cases b <;> simp_all [eraseVertex, keepChoice, pickChoice, forgetChoice]
+    · rfl
+  · simp only [eraseVertex, keepChoice] at hu
+    have hc : keepCentre (eraseCentre c) = true := by simpa using hu
+    simp [pickChoice, forgetChoice, pick_forgetCentre c hc]
+
+private theorem forget_pickChoice (u : Vertex (Fin v) (Fin e × Fin r) m) :
+    forgetChoice (pickChoice u) = u := by
+  rcases u with (u | ⟨c, b⟩)
+  · rcases u with _ | c | x | g <;> try rfl
+    cases c <;> rfl
+  · cases c <;> rfl
+
+private theorem keep_pickChoice (u : Vertex (Fin v) (Fin e × Fin r) m) :
+    keepChoice (eraseVertex (pickChoice u)) = true := by
+  rcases u with (u | ⟨c, b⟩)
+  · rcases u with _ | c | x | ⟨g, i⟩ <;>
+      (try cases c) <;> simp [pickChoice, pickCentre, eraseVertex, eraseCentre, keepChoice, keepCentre]
+  · cases c <;> simp [pickChoice, pickCentre, eraseVertex, eraseCentre, keepChoice, keepCentre]
+
+private def singleRawVertices (p : GadgetParameters) : List RawForkVertex :=
+  (rawVertices p).filter keepChoice
+
+private def singleTypedVertices (p : GadgetParameters) : List (Vertex (Fin p.v) (Fin p.e × Fin p.r) p.m) :=
+  ((typedVertices p).filter (fun u => keepChoice (eraseVertex u))).map forgetChoice
+
+private theorem singleTyped_nodup (p : GadgetParameters) : (singleTypedVertices p).Nodup := by
+  apply List.Nodup.map_on _ ((typedVertices_nodup p).filter _)
+  intro u hu w hw h
+  exact (pick_forgetChoice u (List.mem_filter.mp hu).2).symm.trans
+    ((congrArg pickChoice h).trans (pick_forgetChoice w (List.mem_filter.mp hw).2))
+
+private theorem singleTyped_complete (p : GadgetParameters) : ∀ u, u ∈ singleTypedVertices p := by
+  intro u
+  exact List.mem_map.mpr ⟨pickChoice u,
+    List.mem_filter.mpr ⟨typedVertices_complete p _, keep_pickChoice u⟩, forget_pickChoice u⟩
+
+private theorem singleTyped_erase (p : GadgetParameters) :
+    (singleTypedVertices p).map (eraseVertex ∘ pickChoice) = singleRawVertices p := by
+  unfold singleTypedVertices singleRawVertices
+  rw [List.map_map, ← map_eraseVertices, List.filter_map]
+  apply List.map_congr_left
+  intro u hu
+  simp only [Function.comp_apply]
+  rw [pick_forgetChoice u (List.mem_filter.mp hu).2]
+
+private def singleAdjacencyTable (p : GadgetParameters) : List (List Bool) :=
+  (singleRawVertices p).map fun u => (singleRawVertices p).map fun w => rawAdj p u w
+
+def singleQuery (s : CoverInput) (r j : Nat) : List (List Bool) :=
+  singleAdjacencyTable (forkCoverQueryParameters s r j)
+
+@[fun_prop] private theorem polyTime_keepChoice :
+    ComputableInPolyTime keepChoice RawForkVertex.enc encBool := by
+  unfold keepChoice keepCentre
+  fun_prop
+
+@[fun_prop] private theorem polyTime_singleRawVertices :
+    ComputableInPolyTime singleRawVertices GadgetParameters.enc (encList RawForkVertex.enc) := by
+  unfold singleRawVertices
+  fun_prop
+
+@[fun_prop] theorem polyTime_singleQuery : ComputableInPolyTime
+    (fun p : CoverInput × (Nat × Nat) => singleQuery p.1 p.2.1 p.2.2)
+      (encPair CoverInput.enc (encPair encUnary encUnary)) adjacencyEncoding := by
+  have ht : ComputableInPolyTime singleAdjacencyTable GadgetParameters.enc adjacencyEncoding := by
+    unfold singleAdjacencyTable adjacencyEncoding
+    fun_prop
+  exact ht.comp polyTime_forkCoverQueryParameters
+
+private theorem pick_spoke (D : EdgeList (Fin v) (Fin e)) (u w : Vertex (Fin v) (Fin e × Fin r) m) :
+    spoke (Source.paired (D.copies r)) (pickChoice u) (pickChoice w) ↔
+      spoke (Source.ofEdgeList (D.copies r)) u w := by
+  rcases u with (u | ⟨c, a⟩) <;> rcases w with (w | ⟨d, b⟩)
+  · rcases u with _ | c | x | ⟨g, a⟩ <;> rcases w with _ | d | y | ⟨h, b'⟩ <;>
+      (try cases c) <;> (try cases d) <;> (try cases a) <;>
+      simp [pickChoice, pickCentre, spoke, coreSpoke, Source.paired, Source.ofEdgeList]
+  · rcases u with _ | c | x | ⟨g, a⟩ <;> (try cases c) <;> cases d <;>
+      simp [pickChoice, pickCentre, spoke]
+  · cases w <;> simp [pickChoice, spoke]
+  · simp [pickChoice, spoke]
+
+private noncomputable def singleEnum (p : GadgetParameters) :
+    Fin (singleAdjacencyTable p).length ≃ Vertex (Fin p.v) (Fin p.e × Fin p.r) p.m :=
+  (finCongr (by
+    unfold singleAdjacencyTable
+    rw [List.length_map, ← singleTyped_erase p, List.length_map])).trans
+    (List.Nodup.getEquivOfForallMemList (singleTypedVertices p) (singleTyped_nodup p)
+      (singleTyped_complete p))
+
+private theorem erase_singleEnum (p : GadgetParameters) (i : Fin (singleAdjacencyTable p).length) :
+    eraseVertex (pickChoice (singleEnum p i)) = (singleRawVertices p).getD i.val {} := by
+  change eraseVertex (pickChoice ((singleTypedVertices p).get ⟨i.val, _⟩)) = _
+  have hi : i.val < (singleTypedVertices p).length := by
+    have h := i.isLt
+    simpa only [singleAdjacencyTable, List.length_map, ← singleTyped_erase p] using h
+  have hr : i.val < (singleRawVertices p).length := by
+    simpa only [singleAdjacencyTable, List.length_map] using i.isLt
+  rw [List.getD_eq_getElem _ _ hr]
+  have hh := congrArg (fun xs : List RawForkVertex => xs[i.val]?) (singleTyped_erase p)
+  simpa only [List.getElem?_map, List.getElem?_eq_getElem,
+    hi, hr, Option.map_some, Option.some.injEq, Function.comp_apply, List.get_eq_getElem] using hh
+
+set_option maxHeartbeats 600000 in
+private theorem singleAdjacencyTable_entry (p : GadgetParameters) (i k : Fin (singleAdjacencyTable p).length) :
+    ((singleAdjacencyTable p).getD i.val []).getD k.val false =
+      rawAdj p (eraseVertex (pickChoice (singleEnum p i))) (eraseVertex (pickChoice (singleEnum p k))) := by
+  have hi : i.val < (singleRawVertices p).length := by simpa only [singleAdjacencyTable, List.length_map] using i.isLt
+  have hk : k.val < (singleRawVertices p).length := by simpa only [singleAdjacencyTable, List.length_map] using k.isLt
+  rw [erase_singleEnum, erase_singleEnum]
+  simp [singleAdjacencyTable, List.getD, hi, hk]
+
+noncomputable def singleQueryIso (s : CoverInput) (h : validCoverInput s = true) (r j : Nat) :
+    adjacencyGraph (singleQuery s r j) ≃g graph (m := j) (Source.ofEdgeList ((edgeListOfInput s h).copies r)) := by
+  unfold singleQuery
+  rw [forkCoverQueryParameters_eq s h]
+  let D := edgeListOfInput s h
+  let p := forkQueryParameters D r j
+  refine ⟨singleEnum p, ?_⟩
+  intro i k
+  change (graph (Source.ofEdgeList (D.copies r))).Adj (singleEnum p i) (singleEnum p k) ↔
+    adjacent (singleAdjacencyTable p) i.val k.val = true
+  have hadj (u w : Vertex (Fin s.v) (Fin s.e × Fin r) j) :
+      rawAdj p (eraseVertex (pickChoice u)) (eraseVertex (pickChoice w)) = true ↔
+        (graph (Source.ofEdgeList (D.copies r))).Adj u w := by
+    dsimp only [p]
+    simp only [rawAdj, Bool.or_eq_true, rawSpoke_correct D r j, pick_spoke D]
+    rfl
+  simp only [adjacent, singleAdjacencyTable_entry, Bool.and_eq_true, Bool.or_eq_true, decide_eq_true_eq]
+  rw [hadj, hadj]
+  constructor
+  · intro ha
+    exact ⟨fun h => ha.ne (congrArg (singleEnum p) (Fin.ext h)), Or.inl ha⟩
+  · rintro ⟨_, h | h⟩
+    · exact h
+    · exact h.symm
+
+theorem singleQuery_connected (s : CoverInput) (h : validCoverInput s = true) (r j : Nat) :
+    (adjacencyGraph (singleQuery s r j)).Connected :=
+  (singleQueryIso s h r j).connected_iff.mpr (connected _)
+
+end SingleChoice
+
 end ProbMetricDimProof.Hardness.Unified

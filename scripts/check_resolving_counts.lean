@@ -2,6 +2,8 @@ import ProbMetricDimProof.Complexity.CountReduction
 import ProbMetricDimProof.Complexity.CoverCountSource
 import ProbMetricDimProof.Complexity.UnifiedReduction
 import ProbMetricDimProof.Complexity.MinimumReduction
+import ProbMetricDimProof.Complexity.ManuscriptMinimum
+import ProbMetricDimProof.Complexity.ManuscriptExpectation
 import ProbMetricDimProof.AxiomAudit
 
 open ProbMetricDimProof.Counting ProbMetricDimProof.Hardness
@@ -56,6 +58,25 @@ open ProbMetricDimProof.Counting ProbMetricDimProof.Hardness
 #assert_standard_axioms Unified.resolvingCoefficient_sharpPHard_at_minimum
 #assert_standard_axioms Unified.resolvingBasisCount_sharpPMetricHard
 #assert_standard_axioms Unified.resolvingBasisCount_sharpPHard
+
+-- The paper's single-choice reductions in Sections 7.3–7.5.
+#assert_standard_axioms Unified.singleQueryIso
+#assert_standard_axioms singleChoiceCoverCount_copies_div
+#assert_standard_axioms Unified.manuscriptTotalDecode_correct
+#assert_standard_axioms Unified.manuscriptTotalQuery_connected
+#assert_standard_axioms Unified.manuscriptTotal_sharpPMetricComplete
+#assert_standard_axioms coronaCover_original
+#assert_standard_axioms Unified.twoTestGraph_attains
+#assert_standard_axioms Unified.twoTestGraph_count
+#assert_standard_axioms Unified.manuscriptMinimum_isMinimum
+#assert_standard_axioms Unified.manuscriptCoefficient_hardAtMinimum
+#assert_standard_axioms Unified.manuscriptCoefficient_sharpPMetricComplete
+#assert_standard_axioms Unified.manuscriptBasis_sharpPMetricHard
+#assert_standard_axioms Unified.coefficientAverage_bernstein
+#assert_standard_axioms Unified.manuscriptMatrix_injective
+#assert_standard_axioms Unified.manuscriptCountFromPdim_correct
+#assert_standard_axioms Unified.manuscriptPdimOracleProgram
+#assert_standard_axioms Unified.manuscriptPdim_sharpPComplete
 
 -- `K_3`: `R = (0, 0, 3)` gives `(n - 1)! pdim = 2 · 5/2 = 5`.
 example : pdimFromCoefficients [0, 0, 3] = 5 := by decide +kernel

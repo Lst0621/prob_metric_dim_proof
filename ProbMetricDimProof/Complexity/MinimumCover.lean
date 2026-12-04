@@ -128,6 +128,21 @@ theorem coronaCover_card_ge (S : Finset (Fin (coronaInput s).v))
   simpa only [Fintype.card_fin, Finset.card_map] using
     pendantCover_card_ge _ _ ((corona_iff_map s h S).mp hS)
 
+/-- Taking every original vertex gives a cover of the corona at the lower bound. -/
+theorem coronaCover_original :
+    ∃ Y : Finset (Fin (coronaInput s).v), (coronaList s h).IsVertexCover Y ∧ Y.card = s.v := by
+  let X := (Finset.univ : Finset (Fin s.v)).disjSum (∅ : Finset (Fin s.v × Fin 1))
+  let e := pendantVertexEquiv s.v 1
+  refine ⟨X.map e.symm.toEmbedding, (corona_iff_map s h _).mpr ?_, ?_⟩
+  · have hmap : (X.map e.symm.toEmbedding).map e.toEmbedding = X := by
+      ext x
+      simp only [Finset.mem_map_equiv, Equiv.symm_symm, Equiv.apply_symm_apply]
+    rw [hmap]
+    rintro (⟨g, i⟩ | ⟨x, i⟩)
+    · exact Or.inl (by simp [X, pendantList])
+    · exact Or.inl (by simp [X, pendantList])
+  · simp [X]
+
 theorem card_min_coronaCovers :
     ((Finset.univ : Finset (Finset (Fin (coronaInput s).v))).filter
       fun S => (coronaList s h).IsVertexCover S ∧ S.card = s.v).card =

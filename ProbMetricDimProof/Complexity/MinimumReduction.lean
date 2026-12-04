@@ -19,12 +19,12 @@ section Profile
 
 variable {α ε : Type*} {m : Nat} [Fintype α] [Fintype ε]
 
-private theorem clone_blocks {Q : Type*} [Fintype Q] [DecidableEq Q]
+theorem clone_blocks {Q : Type*} [Fintype Q] [DecidableEq Q]
     (S : Finset (Q × Bool)) : blocksHit (fun v => some v.1) S = cloneSupport S := by
   ext q
   simp [mem_blocksHit, cloneSupport, Finset.mem_image, eq_comm]
 
-private theorem clone_block_size {Q : Type*} [Fintype Q] [DecidableEq Q] (q : Q) :
+theorem clone_block_size {Q : Type*} [Fintype Q] [DecidableEq Q] (q : Q) :
     Fintype.card {v : Q × Bool // some v.1 = some q} = 2 := by
   rw [Fintype.card_subtype]
   have hf : (Finset.univ.filter fun v : Q × Bool => some v.1 = some q) =
@@ -165,7 +165,7 @@ open ProbMetricDimProof.Counting ProbMetricDimProof.Graph
 open scoped CoverInput
 attribute [local instance] Classical.propDecidable
 
-private theorem resolvingCount_map_equiv {V W : Type*} [Fintype V] [Fintype W]
+theorem resolvingCount_map_equiv {V W : Type*} [Fintype V] [Fintype W]
     [DecidableEq V] [DecidableEq W] (e : V ≃ W) (C : Finset V → Prop) (D : Finset W → Prop)
     (h : ∀ S, C S ↔ D (S.map e.toEmbedding)) (k : Nat) :
     resolvingCount V C k = resolvingCount W D k := by
@@ -221,7 +221,7 @@ private theorem card_minimumCentres (s : CoverInput) :
       (Fin (coronaInput s).e × Fin (minimumCopies s)) 0) = minimumCentres s := by
   simp [card_paired_centre, minimumCentres]
 
-private theorem resolvingCount_decidable_congr {V : Type*} [Fintype V]
+theorem resolvingCount_decidable_congr {V : Type*} [Fintype V]
     (C : Finset V → Prop) (k : Nat) (d₁ d₂ : DecidableEq V) (p₁ p₂ : DecidablePred C) :
     @resolvingCount V _ d₁ C p₁ k = @resolvingCount V _ d₂ C p₂ k := by
   rw [Subsingleton.elim d₁ d₂, Subsingleton.elim p₁ p₂]
