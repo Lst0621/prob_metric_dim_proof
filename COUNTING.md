@@ -36,11 +36,11 @@ whose query is a connected graph with its true minimum size supplied.
 `Unified.manuscriptBasis_sharpPMetricHard` proves #P-hardness for the basis
 count given the graph alone.
 
-Proposition 7.4 is formalized by `Unified.vertex_resolving_iff`,
-`Unified.edge_resolving_iff`, and `Unified.mixed_resolving_iff` in
-`Complexity.UnifiedVertexResolving` and `Complexity.UnifiedResolving`.
-`Source.ofEdgeList` gives the specialization with a single choice vertex
-per source vertex. `CoverCountSource.coverCount_sharpPMetricComplete`
+Proposition 7.4 in the paper's single-choice gadget is
+`Unified.single_resolves_iff` in `Complexity.SingleChoiceFamily`. It
+specializes the general lemmas `Unified.vertex_resolving_iff`,
+`Unified.edge_resolving_iff`, and `Unified.mixed_resolving_iff` to
+`Source.ofEdgeList`. `CoverCountSource.coverCount_sharpPMetricComplete`
 proves #P-completeness of vertex-cover counting on general edge-list inputs
 under metric reductions from the verified permanent theorem.
 
@@ -96,6 +96,15 @@ certifies the encoder. All oracle queries are on connected graphs.
 For a graph on `n > 0` vertices, `Complexity.Integrality` proves that multiplying
 pdim by `(n - 1)!` gives the natural count `∑ₖ k! (n - 1 - k)! Nₖ`, where the
 sum runs over `0 ≤ k < n` and `Nₖ` counts non-resolving subsets of size `k`.
+
+The single-choice completeness theorems use the verifier from Proposition 7.3.
+For the scaled expectation its witness consists of the mask of a non-resolving
+set `S` and a vertex ordering. The ordering starts with `S` and ends with the
+largest unmarked vertex. The verifier computes extended distances by
+breadth-first search, then checks the mask and the ordering. The two freely
+ordered blocks give exactly `|S|! (n - 1 - |S|)!` witnesses for each qualifying
+set. The coefficient and total counts use the same distance computation and a
+subset mask. [Membership proofs](ProbMetricDimProof/Complexity/PermutationMembership.lean)
 
 `ProbMetricDimProof.Hardness.scaledAdjacencyPdim_sharpPComplete` proves both
 membership in CSLib's #P and that every #P function, under every input encoding,
@@ -175,8 +184,8 @@ the finite-distance Lipschitz inequalities. The shared certificate theorem prove
 that an entry is finite exactly when its endpoints are reachable, and proves
 the exact shortest distance. Its canonical unary encoding has exactly one
 accepted certificate on every input, including disconnected and empty graphs.
-Thus the same weighted-subset witnesses establish #P membership for all three
-functions without a connectivity promise.
+This gives a second membership proof for all three notions using canonical
+distance certificates and weighted subsets.
 
 `scaledInfinityAdjacencyPdim_eq_connected` proves agreement with the existing
 connected functions. The connected-query hardness programs therefore transfer

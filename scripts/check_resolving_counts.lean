@@ -2,6 +2,7 @@ import ProbMetricDimProof.Complexity.CountReduction
 import ProbMetricDimProof.Complexity.CoverCountSource
 import ProbMetricDimProof.Complexity.UnifiedReduction
 import ProbMetricDimProof.Complexity.MinimumReduction
+import ProbMetricDimProof.Complexity.PermutationMembership
 import ProbMetricDimProof.Complexity.ManuscriptMinimum
 import ProbMetricDimProof.Complexity.ManuscriptExpectation
 import ProbMetricDimProof.AxiomAudit
@@ -11,6 +12,25 @@ open ProbMetricDimProof.Counting ProbMetricDimProof.Hardness
 -- Membership: coefficients and the number of resolving sets, for every notion.
 #assert_standard_axioms resolvingCoefficient_mem_SharpP
 #assert_standard_axioms resolvingSetCount_mem_SharpP
+
+-- The paper's subset and ordering witnesses, with deterministic distances.
+#assert_standard_axioms breadthDistanceTable_eq
+#assert_standard_axioms polyTime_breadthDistanceTable
+#assert_standard_axioms verifyWitnessOrder_perm
+#assert_standard_axioms verifyWitnessOrder_last
+#assert_standard_axioms card_witnessOrders_ofFn
+#assert_standard_axioms polyTime_verifyPermutationWitness
+#assert_standard_axioms permutationWitnessCount_eq
+#assert_standard_axioms scaledInfinityAdjacencyPdim_mem_SharpP_permutation
+#assert_standard_axioms resolvingCoefficient_mem_SharpP_breadthFirst
+#assert_standard_axioms resolvingSetCount_mem_SharpP_breadthFirst
+
+example : verifyPermutationWitness .vertex [[false, true], [true, false]]
+    [false, false, false, false, true, false] = true := by decide +kernel
+
+example : verifyPermutationWitness .vertex [[false, true], [true, false]]
+    [false, false, true, false, false, false] = false := by decide +kernel
+
 -- The coefficients of the resolving polynomial are #P-complete.
 #assert_standard_axioms pdimFromCoefficients_eq
 #assert_standard_axioms coefficientPermanent_polyTimeOracleProgram

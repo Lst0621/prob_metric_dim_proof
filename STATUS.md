@@ -47,9 +47,9 @@ and unnumbered consequences.
 | General-input #P-completeness of the scaled expectation, the coefficients `R_k`, and the number of resolving sets, Theorem 7.1(i)–(iii) | `Hardness.Unified.manuscriptPdim_sharpPComplete`, `Hardness.Unified.manuscriptCoefficient_sharpPMetricComplete`, `Hardness.Unified.manuscriptTotal_sharpPMetricComplete` for all three notions |
 | Hardness already on connected graphs, Theorem 7.1 | `Hardness.Unified.manuscriptPdimOracleProgram`, `Hardness.Unified.manuscriptCoefficient_hardAtMinimum`, and `Hardness.Unified.manuscriptTotalQuery_connected` |
 | Minimum-size hardness, Theorem 7.1 | `Hardness.Unified.manuscriptCoefficient_hardAtMinimum` and `Hardness.Unified.manuscriptBasis_sharpPMetricHard` in `Complexity.ManuscriptMinimum`, for all three notions |
-| Membership, Proposition 7.3 | `Counting.scaledInfinityAdjacencyPdim_mem_SharpP`, `resolvingCoefficient_mem_SharpP`, `resolvingSetCount_mem_SharpP` |
+| Membership, Proposition 7.3 | `Counting.scaledInfinityAdjacencyPdim_mem_SharpP_permutation`, `resolvingCoefficient_mem_SharpP_breadthFirst`, and `resolvingSetCount_mem_SharpP_breadthFirst` in `Complexity.PermutationMembership` |
 | Vertex-cover counting on general graphs, Section 7.1 | `Hardness.CoverSource.coverCount_sharpPMetricComplete` |
-| Shared-gadget resolving-set characterization, Proposition 7.4 | `Unified.vertex_resolving_iff`, `Unified.edge_resolving_iff`, and `Unified.mixed_resolving_iff` in `Complexity.UnifiedVertexResolving` and `Complexity.UnifiedResolving` |
+| Shared-gadget resolving-set characterization, Proposition 7.4 | `Unified.single_resolves_iff` in `Complexity.SingleChoiceFamily` specializes `Unified.vertex_resolving_iff`, `Unified.edge_resolving_iff`, and `Unified.mixed_resolving_iff` to the paper's single-choice gadget. |
 | Hypercube equalizers, exact half-order count, and profile crossing, Proposition 8.2 | `Hypercube.GraphModel`, `Affine`, `Words`, `Shapes`, `MixedResolving`, `Triples`, `Comparison` |
 | Subdivision distance identities and edge-resolution reduction, Lemma 4.1 | `Graph.Subdivision` |
 | Polynomial integral representation and convergence, Section 3.2 | `PDim.PolynomialIntegral` |
@@ -120,12 +120,11 @@ translation. Every result in this table is proved in Lean.
 | Without-replacement union bounds, Section 5 | Different: polynomial-integral identities prove the slowing factors and bounds. |
 | General extrema, Theorem 6.2 / Propositions 6.3–6.5 | Same profile-comparison strategy; the needed path/complete recognition facts are proved directly. |
 | Tree extrema, Theorem 6.7 | Same leaf/terminal-branch comparisons, with explicit path and star recognition. |
-| Membership, Proposition 7.3 | Lean verifies a canonical distance certificate with exactly one accepted encoding. CSLib's weighted sums over subset masks implement the factorial weights of `f_∗`. |
-| Shared gadget, Proposition 7.4 | The two leaf conditions and the tests have the same geometry. `Source.ofEdgeList` gives the paper's construction, and `Source.paired` gives the version used in the oracle programs. |
-| Total counts, Section 7.3 | Lean computes cover weights on the shared gadget with paired choices and uses pendant weights and Vandermonde interpolation to recover the permanent. |
-| Size-specific counts, Section 7.4 | Lean computes scaled expectations from size-specific counts using `pdimFromCoefficients_eq`. |
-| Minimum-size counts, Section 7.4 | Both proofs add one private pendant per source vertex. Lean counts the first nonzero coefficient for the paired gadget with more test copies than source vertices. |
-| Scaled expectations, Section 7.5 | Both proofs use the closed formula and vary the number of spare centres. The manuscript recovers the test polynomial on the single-choice gadget by alternating binomial sums. Lean recovers a cover profile on the paired-choice gadget with a reciprocal-binomial system and CSLib's verified Bareiss elimination. |
+| Membership, Proposition 7.3 | The paper-following proofs compute distances by breadth-first search and use subset and ordering witnesses for the scaled expectation. The earlier proofs use canonical distance certificates and factorial weights over subset masks. |
+| Shared gadget, Proposition 7.4 | `Source.ofEdgeList` gives the paper's construction. The general characterization also applies to `Source.paired` in the alternative reductions. |
+| Total counts, Section 7.3 | The single-choice proof uses one oracle query and a floor with `3v + 1` test copies, as in the paper. The paired-choice proof uses pendant weights and Vandermonde interpolation. |
+| Size-specific and minimum-size counts, Section 7.4 | The single-choice proof uses private pendants and two test copies to certify one query at the true minimum size. The paired-choice completeness proof computes scaled expectations from coefficient queries. The paired-choice minimum-size proof uses more test copies than source vertices. |
+| Scaled expectations, Section 7.5 | The single-choice proof uses the paper's alternating binomial sums and Vandermonde and Cauchy systems to recover the test polynomial. The paired-choice proof recovers a cover profile with a reciprocal-binomial system. |
 | Hypercube comparison, Proposition 8.2 | Different: affine sections and coordinate-flip injections replace the probabilistic binomial calculation of equalizer sizes. |
 
 ## Results cited from other sources
@@ -195,8 +194,10 @@ inputs and the paper's encodings translate in polynomial time. Lean also
 handles the empty table. Disconnected graphs use genuinely infinite
 distances in all three functions.
 
-The membership proofs for Proposition 7.3 use the unique canonical
-certificate of extended graph distances.
+The membership proofs for Proposition 7.3 use a certified breadth-first
+distance computation. The scaled expectation counts one witness per
+non-resolving subset and qualifying vertex ordering. The two resolving-set
+counts use the subset mask alone.
 `Counting.factorial_mul_infinity_pdimClosedForm_adjacency` gives the scaled
 count in Equation (8), and `Counting.scaledInfinityAdjacencyPdim_eq_integral`
 identifies it with the factorial-scaled stopping-time expectation on

@@ -1,6 +1,7 @@
 import ProbMetricDimProof.Complexity.UnifiedEncoding
 import ProbMetricDimProof.Complexity.SingleChoiceFamily
 import ProbMetricDimProof.Complexity.MinimumReduction
+import ProbMetricDimProof.Complexity.PermutationMembership
 
 set_option backward.isDefEq.respectTransparency false
 
@@ -376,7 +377,7 @@ theorem manuscriptCoefficient_hardAtMinimum (notion : PdimNotion)
 
 theorem manuscriptCoefficient_sharpPMetricComplete (notion : PdimNotion) :
     SharpPMetricComplete coefficientEncoding (resolvingCoefficient notion) := by
-  refine ⟨resolvingCoefficient_mem_SharpP notion, fun _ _ _ hf => ?_⟩
+  refine ⟨resolvingCoefficient_mem_SharpP_breadthFirst notion, fun _ _ _ hf => ?_⟩
   obtain ⟨q, decode, hq, hd, hcert⟩ := manuscriptCoefficient_hardAtMinimum notion hf
   exact ⟨q, decode, hq, hd, fun a => (hcert a).2.2⟩
 

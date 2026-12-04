@@ -408,7 +408,8 @@ theorem manuscriptPdimOracleProgram (notion : PdimNotion) :
     PolyTimeOracleProgram encBoolTable encNat (AnswersConnectedInfinityPdimBits notion)
       (· = ZeroOnePermanent) := by
   refine connected_polyTimeOracleProgram_of (queries := fun A => [permanentManuscriptPdimRow A])
-    (scaledInfinityAdjacencyPdim_mem_SharpP notion) ?_ (polyTime_permanentManuscriptPdimDecode notion) ?_ ?_
+    (scaledInfinityAdjacencyPdim_mem_SharpP_permutation notion) ?_
+      (polyTime_permanentManuscriptPdimDecode notion) ?_ ?_
   · exact ComputableInPolyTime.cons' polyTime_permanentManuscriptPdimRow (ComputableInPolyTime.const [])
   · intro A
     simp only [List.map_cons, List.map_nil, permanentManuscriptPdimDecode, List.getD_cons_zero,
@@ -427,7 +428,7 @@ theorem manuscriptPdim_sharpPComplete (notion : PdimNotion) :
       ∀ (α : Type) (enc : α ↪ List Bool) (f : α → ℕ), f ∈ SharpP enc →
         ComputableInPolyTimeWithOracle
           (bitGraph adjacencyEncoding (scaledInfinityAdjacencyPdim notion)) f enc encNat :=
-  ⟨scaledInfinityAdjacencyPdim_mem_SharpP notion, fun _ _ _ hf =>
+  ⟨scaledInfinityAdjacencyPdim_mem_SharpP_permutation notion, fun _ _ _ hf =>
     computableInPolyTimeWithGraphOracle
       (sharpPHard_of_permanentOracleProgram hf (manuscriptPdimOracleProgram notion))⟩
 

@@ -2,6 +2,7 @@ import ProbMetricDimProof.Complexity.UnifiedEncoding
 import ProbMetricDimProof.Complexity.SingleChoiceFamily
 import ProbMetricDimProof.Complexity.CoverCountSource
 import ProbMetricDimProof.Complexity.CountReduction
+import ProbMetricDimProof.Complexity.PermutationMembership
 
 set_option backward.isDefEq.respectTransparency false
 
@@ -144,7 +145,7 @@ theorem metricReducible_permanent_manuscriptTotal (notion : PdimNotion) :
 /-- The manuscript's total resolving-set count is #P-complete by metric reductions. -/
 theorem manuscriptTotal_sharpPMetricComplete (notion : PdimNotion) :
     SharpPMetricComplete adjacencyEncoding (resolvingSetCount notion) :=
-  ⟨resolvingSetCount_mem_SharpP notion, zeroOnePermanent_sharpPMetricComplete.2.trans
+  ⟨resolvingSetCount_mem_SharpP_breadthFirst notion, zeroOnePermanent_sharpPMetricComplete.2.trans
     (metricReducible_permanent_manuscriptTotal notion)⟩
 
 end ProbMetricDimProof.Hardness.Unified
