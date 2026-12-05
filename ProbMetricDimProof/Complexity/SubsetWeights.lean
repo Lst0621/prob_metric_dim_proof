@@ -129,7 +129,9 @@ theorem subsetWeight_support_full [DecidableEq V] (a b : R) :
   have hsmall : (∑ U : {U : Finset Bool // U.Nonempty}, a ^ U.val.card * b ^ (2 - U.val.card)) =
       2 * a * b + a ^ 2 := by
     rw [← Finset.sum_subtype (Finset.univ.erase (∅ : Finset Bool))
-      (by simp [Finset.nonempty_iff_ne_empty])
+      (by
+        intro U
+        simp only [Finset.mem_erase, Finset.mem_univ, and_true, Finset.ne_empty_iff_nonempty])
       (fun U : Finset Bool => a ^ U.card * b ^ (2 - U.card))]
     have he : Finset.univ.erase (∅ : Finset Bool) = {{false}, {true}, Finset.univ} := by decide
     rw [he, Finset.sum_insert (by decide), Finset.sum_insert (by decide), Finset.sum_singleton]

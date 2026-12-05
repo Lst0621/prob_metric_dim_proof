@@ -6,14 +6,10 @@ The project uses the existing class `Cslib.Complexity.SharpP` from
 contain implementations on multitape Turing machines. The project does not
 replace #P by an informal or locally weakened definition.
 
-The dependency is pinned to
-`eaa6d6a9af92ed5fce711f9d43356f9157351cc7`. The whole project uses stable Lean
-`v4.36.0` and Mathlib `v4.36.0`; exact revisions are recorded in
-`lake-manifest.json`. The pinned CSLib source still uses one rc2-era Mathlib
-signature, so `patches/cslib-frontier-lean436.patch` supplies a one-line
-compatibility change. It preserves the theorem statement and is checked by
-Lean with the rest of the dependency. `scripts/patch_dependencies.sh` applies
-it idempotently during dependency updates and cache setup.
+The project uses Lean `v4.37.0-rc1`, the toolchain of the pinned CSLib
+Frontier revision. The CSLib and Mathlib pins match that revision's manifest,
+so Lake can reuse its prebuilt proofs when the upstream cache is available.
+The exact revisions are recorded in `lake-manifest.json`.
 
 The project retains Lean's pre-4.36 elaborator unfolding behavior for the
 existing proofs through `backward.isDefEq.respectTransparency = false`.

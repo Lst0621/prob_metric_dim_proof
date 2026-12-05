@@ -52,7 +52,7 @@ theorem polyTime_forkPermanentQueries (notion : EdgeMixedNotion) :
 theorem polyTime_forkPermanentDecode (notion : EdgeMixedNotion) :
     ComputableInPolyTime
       (fun p : List (List Bool) × List (List Nat) => forkPermanentDecode notion p.1 p.2)
-      (encPair encBoolTable (encList (encList encNat))) encNat := by
+      (encProd encBoolTable (encList (encList encNat))) encNat := by
   have hA := ComputableInPolyTime.fst encBoolTable (encList (encList encNat))
   have hs := polyTime_permanentCoverInput.comp hA
   have hr := polyTime_permanentCopies.comp hA

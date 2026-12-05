@@ -336,7 +336,7 @@ private def permanentMinimumAnswer (notion : PdimNotion) (p : List (List Bool) �
     (p.2 / manuscriptMinimumFactor notion (CoverSource.permanentCoverInput p.1))
 
 private theorem polyTime_permanentMinimumAnswer (notion : PdimNotion) :
-    ComputableInPolyTime (permanentMinimumAnswer notion) (encPair encBoolTable encNat) encNat := by
+    ComputableInPolyTime (permanentMinimumAnswer notion) (encProd encBoolTable encNat) encNat := by
   have hA := ComputableInPolyTime.fst encBoolTable encNat
   have hD := (polyTime_manuscriptMinimumFactor notion).comp
     (CoverSource.polyTime_permanentCoverInput.comp hA)
@@ -358,7 +358,7 @@ theorem manuscriptCoefficient_hardAtMinimum (notion : PdimNotion)
     {α : Type} {enc : α ↪ List Bool} {f : α → ℕ} (hf : f ∈ SharpP enc) :
     ∃ (q : α → List (List Bool) × ℕ) (decode : α × ℕ → ℕ),
       ComputableInPolyTime q enc coefficientEncoding ∧
-      ComputableInPolyTime decode (encPair enc encNat) encNat ∧
+      ComputableInPolyTime decode (encProd enc encNat) encNat ∧
       ∀ a, (adjacencyGraph (q a).1).Connected ∧ IsMinimumResolvingSize notion (q a).1 (q a).2 ∧
         f a = decode (a, resolvingCoefficient notion (q a)) := by
   obtain ⟨r, post, hr, hpost, hcorrect⟩ := zeroOnePermanent_sharpPMetricComplete.2 _ _ hf

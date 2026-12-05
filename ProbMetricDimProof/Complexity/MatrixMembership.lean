@@ -24,14 +24,14 @@ open Turing.MultiTapeTM Cslib.Complexity
 /-- A row-major table, with each row framed and every entry written in unary. -/
 abbrev tableEncoding : List (List Nat) ↪ List Bool := encList (encList encUnary)
 
-abbrev rectangularTableEncoding := encPair encUnary tableEncoding
+abbrev rectangularTableEncoding := encProd encUnary tableEncoding
 
 @[fun_prop]
 theorem polyTime_rectangularNonresolving :
     ComputableInPolyTime
       (fun p : (Nat × List (List Nat)) × List Bool =>
         rectangularNonresolving p.1.1 p.1.2 p.2)
-      (encPair rectangularTableEncoding encBits) encBool := by
+      (encProd rectangularTableEncoding encBits) encBool := by
   unfold rectangularNonresolving entry rectangularTableEncoding tableEncoding
   fun_prop
 
@@ -40,19 +40,19 @@ theorem polyTime_rectangularSubsetWeight :
     ComputableInPolyTime
       (fun p : (Nat × List (List Nat)) × List Bool =>
         rectangularSubsetWeight p.1.1 p.1.2 p.2)
-      (encPair rectangularTableEncoding encBits) encNat := by
+      (encProd rectangularTableEncoding encBits) encNat := by
   have hn : ComputableInPolyTime
       (fun p : (Nat × List (List Nat)) × List Bool => p.1.1)
-      (encPair rectangularTableEncoding encBits) encUnary := by
+      (encProd rectangularTableEncoding encBits) encUnary := by
     unfold rectangularTableEncoding
     fun_prop
   have hk : ComputableInPolyTime
       (fun p : (Nat × List (List Nat)) × List Bool => (p.2.take p.1.1).countP id)
-      (encPair rectangularTableEncoding encBits) encUnary := by
+      (encProd rectangularTableEncoding encBits) encUnary := by
     fun_prop
   have hremaining : ComputableInPolyTime
       (fun p : (Nat × List (List Nat)) × List Bool => p.1.1 - 1 - (p.2.take p.1.1).countP id)
-      (encPair rectangularTableEncoding encBits) encUnary := by
+      (encProd rectangularTableEncoding encBits) encUnary := by
     fun_prop
   have hf := ComputableInPolyTime.binary_factorial.comp hk
   have hg := ComputableInPolyTime.binary_factorial.comp hremaining
@@ -61,12 +61,12 @@ theorem polyTime_rectangularSubsetWeight :
       (fun p : (Nat × List (List Nat)) × List Bool =>
         decide ((p.2.take p.1.1).countP id < p.1.1) &&
           rectangularNonresolving p.1.1 p.1.2 p.2)
-      (encPair rectangularTableEncoding encBits) encBool := by fun_prop
+      (encProd rectangularTableEncoding encBits) encBool := by fun_prop
   have hm : ComputableInPolyTime
       (fun p : (Nat × List (List Nat)) × List Bool =>
         ((p.2.take p.1.1).countP id).factorial *
           (p.1.1 - 1 - (p.2.take p.1.1).countP id).factorial)
-      (encPair rectangularTableEncoding encBits) encNat := by fun_prop
+      (encProd rectangularTableEncoding encBits) encNat := by fun_prop
   simpa only [rectangularSubsetWeight, Bool.and_eq_true, decide_eq_true_eq] using
     hc.ite' hm (ComputableInPolyTime.const 0)
 

@@ -86,14 +86,14 @@ theorem breadthDistanceTable_eq (A : List (List Bool)) :
 
 @[fun_prop] private theorem polyTime_breadthStep :
     ComputableInPolyTime (fun p : List (List Bool) × List Bool => breadthStep p.1 p.2)
-      (encPair adjacencyEncoding encBits) encBits := by
+      (encProd adjacencyEncoding encBits) encBits := by
   unfold breadthStep adjacencyEncoding
   fun_prop
 
 @[fun_prop] private theorem polyTime_breadthReached :
     ComputableInPolyTime (fun p : (List (List Bool) × ℕ) × ℕ => breadthReached p.1.1 p.1.2 p.2)
-      (encPair (encPair adjacencyEncoding encUnary) encUnary) encBits := by
-  let enc := encPair (encPair adjacencyEncoding encUnary) encUnary
+      (encProd (encProd adjacencyEncoding encUnary) encUnary) encBits := by
+  let enc := encProd (encProd adjacencyEncoding encUnary) encUnary
   have hA : ComputableInPolyTime (fun p : (List (List Bool) × ℕ) × ℕ => p.1.1) enc adjacencyEncoding :=
     (ComputableInPolyTime.fst _ _).comp (ComputableInPolyTime.fst _ _)
   have hlen : ComputableInPolyTime (fun p : (List (List Bool) × ℕ) × ℕ => p.1.1.length) enc encUnary := by
@@ -111,16 +111,16 @@ theorem breadthDistanceTable_eq (A : List (List Bool)) :
 
 @[fun_prop] private theorem polyTime_breadthDistance :
     ComputableInPolyTime (fun p : (List (List Bool) × ℕ) × ℕ => breadthDistance p.1.1 p.1.2 p.2)
-      (encPair (encPair adjacencyEncoding encUnary) encUnary) encUnary := by
-  let enc := encPair (encPair adjacencyEncoding encUnary) encUnary
+      (encProd (encProd adjacencyEncoding encUnary) encUnary) encUnary := by
+  let enc := encProd (encProd adjacencyEncoding encUnary) encUnary
   have hlist : ComputableInPolyTime (fun p : (List (List Bool) × ℕ) × ℕ =>
       List.range p.1.1.length) enc (encList encUnary) := by
     unfold enc adjacencyEncoding
     fun_prop
   have htest : ComputableInPolyTime (fun p : ((List (List Bool) × ℕ) × ℕ) × ℕ =>
-      !(breadthReached p.1.1.1 p.1.2 p.2).getD p.1.1.2 false) (encPair enc encUnary) encBool := by
+      !(breadthReached p.1.1.1 p.1.2 p.2).getD p.1.1.2 false) (encProd enc encUnary) encBool := by
     have hargs : ComputableInPolyTime (fun p : ((List (List Bool) × ℕ) × ℕ) × ℕ =>
-      ((p.1.1.1, p.1.2), p.2)) (encPair enc encUnary) enc := by unfold enc; fun_prop
+      ((p.1.1.1, p.1.2), p.2)) (encProd enc encUnary) enc := by unfold enc; fun_prop
     have hr := polyTime_breadthReached.comp hargs
     fun_prop
   exact (ComputableInPolyTime.length_list encUnary).comp (ComputableInPolyTime.filterWithInput hlist htest)

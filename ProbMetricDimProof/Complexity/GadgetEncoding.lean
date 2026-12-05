@@ -38,7 +38,7 @@ open scoped GadgetParameters
 
 /-- Tags 0, 1, 2, 3 mean hub, landmark, choice, and repeated edge. -/
 abbrev RawGadgetVertex := (Nat × Nat) × Bool
-abbrev rawGadgetVertexEncoding := encPair (encPair encUnary encUnary) encBool
+abbrev rawGadgetVertexEncoding := encProd (encProd encUnary encUnary) encBool
 
 def decodeGadgetVertex (p : GadgetParameters) (i : Nat) : RawGadgetVertex :=
   if i = 0 then ((0, 0), false) else
@@ -211,14 +211,14 @@ theorem gadgetAdjacencyTable_entry (p : GadgetParameters) {i j : Nat}
 @[fun_prop]
 theorem polyTime_decodeGadgetVertex :
     ComputableInPolyTime (fun p : GadgetParameters × Nat => decodeGadgetVertex p.1 p.2)
-      (encPair GadgetParameters.enc encUnary) rawGadgetVertexEncoding := by
+      (encProd GadgetParameters.enc encUnary) rawGadgetVertexEncoding := by
   unfold decodeGadgetVertex rawGadgetVertexEncoding
   fun_prop
 
 @[fun_prop]
 theorem polyTime_rawCodeIndex :
     ComputableInPolyTime (fun p : Nat × RawGadgetVertex => rawCodeIndex p.1 p.2)
-      (encPair encUnary rawGadgetVertexEncoding) encUnary := by
+      (encProd encUnary rawGadgetVertexEncoding) encUnary := by
   unfold rawCodeIndex rawGadgetVertexEncoding
   fun_prop
 
@@ -226,15 +226,15 @@ theorem polyTime_rawCodeIndex :
 theorem polyTime_rawGadgetAdj :
     ComputableInPolyTime (fun p : GadgetParameters × (RawGadgetVertex × RawGadgetVertex) =>
       rawGadgetAdj p.1 p.2.1 p.2.2)
-      (encPair GadgetParameters.enc
-        (encPair rawGadgetVertexEncoding rawGadgetVertexEncoding)) encBool := by
+      (encProd GadgetParameters.enc
+        (encProd rawGadgetVertexEncoding rawGadgetVertexEncoding)) encBool := by
   unfold rawGadgetAdj rawGadgetVertexEncoding
   fun_prop (config := { maxSteps := 1024 })
 
 @[fun_prop]
 theorem polyTime_landmarkBase :
     ComputableInPolyTime (fun p : (Nat × Nat) × Nat => landmarkBase p.1.1 p.1.2 p.2)
-      (encPair (encPair encUnary encUnary) encUnary) encUnary := by
+      (encProd (encProd encUnary encUnary) encUnary) encUnary := by
   unfold landmarkBase
   fun_prop
 

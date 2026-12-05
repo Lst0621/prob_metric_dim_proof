@@ -47,36 +47,36 @@ def forkAdjacencyTable (p : GadgetParameters) : List (List Bool) :=
 @[fun_prop] theorem polyTime_forkListProduct {A B : Type}
     (ea : A ↪ List Bool) (eb : B ↪ List Bool) :
     ComputableInPolyTime (fun p : List A × List B => p.1.product p.2)
-      (encPair (encList ea) (encList eb)) (encList (encPair ea eb)) := by
+      (encProd (encList ea) (encList eb)) (encList (encProd ea eb)) := by
   unfold List.product
   fun_prop
 
 @[fun_prop] theorem polyTime_rawForkChoice :
     ComputableInPolyTime (fun p : Nat × Bool => rawForkChoice p.1 p.2)
-      (encPair encUnary encBool) RawForkCore.enc := by fun_prop
+      (encProd encUnary encBool) RawForkCore.enc := by fun_prop
 
 @[fun_prop] theorem polyTime_rawForkArm :
     ComputableInPolyTime (fun p : (Nat × Nat) × Bool => rawForkArm p.1.1 p.1.2 p.2)
-      (encPair (encPair encUnary encUnary) encBool) RawForkCore.enc := by fun_prop
+      (encProd (encProd encUnary encUnary) encBool) RawForkCore.enc := by fun_prop
 
 @[fun_prop] theorem polyTime_rawForkCentre :
     ComputableInPolyTime (fun p : Nat × Nat => rawForkCentre p.1 p.2)
-      (encPair encUnary encUnary) RawForkCore.enc := by fun_prop
+      (encProd encUnary encUnary) RawForkCore.enc := by fun_prop
 
 @[fun_prop] theorem polyTime_rawForkCriticalColour :
     ComputableInPolyTime (fun p : Nat × Nat => rawForkCriticalColour p.1 p.2)
-      (encPair encUnary encUnary) RawForkColour.enc := by fun_prop
+      (encProd encUnary encUnary) RawForkColour.enc := by fun_prop
 
 @[fun_prop] theorem polyTime_rawForkAttachColour :
     ComputableInPolyTime (fun p : (Nat × Nat) × (Bool × Bool) => rawForkAttachColour p.1.1 p.1.2 p.2.1 p.2.2)
-      (encPair (encPair encUnary encUnary) (encPair encBool encBool)) RawForkColour.enc := by fun_prop
+      (encProd (encProd encUnary encUnary) (encProd encBool encBool)) RawForkColour.enc := by fun_prop
 
 @[fun_prop] theorem polyTime_rawForkLandmark :
     ComputableInPolyTime rawForkLandmark RawForkCoordinate.enc RawForkVertex.enc := by fun_prop
 
 @[fun_prop] theorem polyTime_rawForkLeaf :
     ComputableInPolyTime (fun p : RawForkCoordinate × Bool => rawForkLeaf p.1 p.2)
-      (encPair RawForkCoordinate.enc encBool) RawForkVertex.enc := by fun_prop
+      (encProd RawForkCoordinate.enc encBool) RawForkVertex.enc := by fun_prop
 
 @[fun_prop] theorem polyTime_rawForkCoreVertex :
     ComputableInPolyTime rawForkCoreVertex RawForkCore.enc RawForkVertex.enc := by fun_prop
@@ -118,7 +118,7 @@ def forkAdjacencyTable (p : GadgetParameters) : List (List Bool) :=
 
 @[fun_prop] theorem polyTime_rawForkEndpoint :
     ComputableInPolyTime (fun z : (GadgetParameters × Nat) × Bool => rawForkEndpoint z.1.1 z.1.2 z.2)
-      (encPair (encPair GadgetParameters.enc encUnary) encBool) encUnary := by
+      (encProd (encProd GadgetParameters.enc encUnary) encBool) encUnary := by
   unfold rawForkEndpoint
   fun_prop
 
@@ -132,35 +132,35 @@ def forkAdjacencyTable (p : GadgetParameters) : List (List Bool) :=
 @[fun_prop] theorem polyTime_rawForkIncident :
     ComputableInPolyTime
       (fun z : GadgetParameters × (RawForkColour × RawForkCore) => rawForkIncident z.1 z.2.1 z.2.2)
-      (encPair GadgetParameters.enc (encPair RawForkColour.enc RawForkCore.enc)) encBool := by
+      (encProd GadgetParameters.enc (encProd RawForkColour.enc RawForkCore.enc)) encBool := by
   unfold rawForkIncident
   fun_prop (config := { maxSteps := 4096 })
 
 @[fun_prop] theorem polyTime_rawForkMissing :
     ComputableInPolyTime
       (fun z : GadgetParameters × (RawForkCoordinate × RawForkCore) => rawForkMissing z.1 z.2.1 z.2.2)
-      (encPair GadgetParameters.enc (encPair RawForkCoordinate.enc RawForkCore.enc)) encBool := by
+      (encProd GadgetParameters.enc (encProd RawForkCoordinate.enc RawForkCore.enc)) encBool := by
   unfold rawForkMissing
   fun_prop
 
 @[fun_prop] theorem polyTime_rawForkCoreSpoke :
     ComputableInPolyTime
       (fun z : GadgetParameters × (RawForkCore × RawForkCore) => rawForkCoreSpoke z.1 z.2.1 z.2.2)
-      (encPair GadgetParameters.enc (encPair RawForkCore.enc RawForkCore.enc)) encBool := by
+      (encProd GadgetParameters.enc (encProd RawForkCore.enc RawForkCore.enc)) encBool := by
   unfold rawForkCoreSpoke
   fun_prop (config := { maxSteps := 4096 })
 
 @[fun_prop] theorem polyTime_rawForkSpoke :
     ComputableInPolyTime
       (fun z : GadgetParameters × (RawForkVertex × RawForkVertex) => rawForkSpoke z.1 z.2.1 z.2.2)
-      (encPair GadgetParameters.enc (encPair RawForkVertex.enc RawForkVertex.enc)) encBool := by
+      (encProd GadgetParameters.enc (encProd RawForkVertex.enc RawForkVertex.enc)) encBool := by
   unfold rawForkSpoke
   fun_prop
 
 @[fun_prop] theorem polyTime_rawForkAdj :
     ComputableInPolyTime
       (fun z : GadgetParameters × (RawForkVertex × RawForkVertex) => rawForkAdj z.1 z.2.1 z.2.2)
-      (encPair GadgetParameters.enc (encPair RawForkVertex.enc RawForkVertex.enc)) encBool := by
+      (encProd GadgetParameters.enc (encProd RawForkVertex.enc RawForkVertex.enc)) encBool := by
   unfold rawForkAdj
   fun_prop
 

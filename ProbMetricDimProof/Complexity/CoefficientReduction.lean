@@ -66,7 +66,7 @@ open ProbMetricDimProof.Counting
 /-- Only bits of coefficients of connected graphs are constrained. -/
 def AnswersConnectedCoefficientBits (notion : PdimNotion) (O : Set (List Bool)) : Prop :=
   ∀ G : List (List Bool), (adjacencyGraph G).Connected → ∀ k i,
-    encPair coefficientEncoding encNat ((G, k), i) ∈ O ↔
+    encProd coefficientEncoding encNat ((G, k), i) ∈ O ↔
       (resolvingCoefficient notion (G, k)).testBit i
 
 /-- One row of coefficient queries per graph of a pdim query row. -/
@@ -96,7 +96,7 @@ theorem coefficient_polyTimeOracleProgram_of (notion : PdimNotion) {α : Type}
     {decode : α → List (List Nat) → Nat}
     (hrow : ComputableInPolyTime row enc (encList adjacencyEncoding))
     (hdecode : ComputableInPolyTime (fun p : α × List (List Nat) => decode p.1 p.2)
-      (encPair enc (encList (encList encNat))) encNat)
+      (encProd enc (encList (encList encNat))) encNat)
     (hcorrect : ∀ a, decode a [(row a).map (scaledInfinityAdjacencyPdim notion)] = f a)
     (hconnected : ∀ a, ∀ G ∈ row a, (adjacencyGraph G).Connected) :
     PolyTimeOracleProgram enc encNat (AnswersConnectedCoefficientBits notion) (· = f) := by

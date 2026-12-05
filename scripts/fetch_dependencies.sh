@@ -5,9 +5,21 @@ cd "$(dirname "${BASH_SOURCE[0]}")/.."
 export LAKE_CACHE_DIR="${LAKE_CACHE_DIR:-$PWD/.lake/cache}"
 mkdir -p "$LAKE_CACHE_DIR"
 
-# Lake materializes dependencies from lake-manifest.json; this does not update pins.
-lake exe cache get
-bash scripts/patch_dependencies.sh
+case "${1:-}" in
+  ""|--packages-only)
+    # Lake materializes dependencies from lake-manifest.json without updating pins.
+    lake exe cache get
+    if [[ "${1:-}" == --packages-only ]]; then
+      exit 0
+    fi
+    ;;
+  --cslib-cache-only)
+    ;;
+  *)
+    printf 'Usage: %s [--packages-only | --cslib-cache-only]\n' "$0" >&2
+    exit 2
+    ;;
+esac
 
 # A proof cache is optional. Only use artifacts for the project's exact toolchain.
 for service in cslib-mit cslib-gcs; do

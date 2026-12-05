@@ -71,7 +71,7 @@ theorem adjacencyEdgeEnds_unique (A : List (List Bool))
 @[fun_prop]
 theorem polyTime_adjacencyEdges :
     ComputableInPolyTime adjacencyEdges adjacencyEncoding
-      (encList (encPair encUnary encUnary)) := by
+      (encList (encProd encUnary encUnary)) := by
   unfold adjacencyEdges List.product adjacencyEncoding
   fun_prop
 

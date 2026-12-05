@@ -90,14 +90,14 @@ theorem polyTime_harmonicAlgorithm :
 @[fun_prop]
 theorem polyTime_normalizeGadgetAnswer :
     ComputableInPolyTime (fun p : Nat × Nat => normalizeGadgetAnswer p.1 p.2)
-      (encPair encUnary encNat) encRat := by
+      (encProd encUnary encNat) encRat := by
   unfold normalizeGadgetAnswer
   fun_prop
 
 @[fun_prop]
 theorem polyTime_recoverCoverProfile :
     ComputableInPolyTime (fun p : (Nat × Nat) × List Nat => recoverCoverProfile p.1.1 p.1.2 p.2)
-      (encPair (encPair encUnary encUnary) (encList encNat)) (encList encRat) := by
+      (encProd (encProd encUnary encUnary) (encList encNat)) (encList encRat) := by
   unfold recoverCoverProfile
   apply polyTime_solveRequiredProfile' (by fun_prop) (by fun_prop)
   fun_prop

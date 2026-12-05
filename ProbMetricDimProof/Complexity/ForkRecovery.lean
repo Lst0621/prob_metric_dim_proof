@@ -157,7 +157,7 @@ theorem recoverForkCoverProfile_mixed_eq (D : EdgeList α ε) (answers : List Na
 @[fun_prop] theorem polyTime_normalizeForkAnswer (d : Nat) :
     ComputableInPolyTime
       (fun p : ((Nat × Nat) × Nat) × Nat => normalizeForkAnswer d p.1.1.1 p.1.1.2 p.1.2 p.2)
-      (encPair (encPair (encPair encUnary encUnary) encUnary) encNat) encRat := by
+      (encProd (encProd (encProd encUnary encUnary) encUnary) encNat) encRat := by
   unfold normalizeForkAnswer forkBlocks forkOrder forkBase
   fun_prop
 
@@ -171,7 +171,7 @@ theorem recoverForkCoverProfile_mixed_eq (D : EdgeList α ε) (answers : List Na
 
 @[fun_prop] theorem polyTime_recoverForkProfile (d : Nat) :
     ComputableInPolyTime (fun p : (Nat × Nat) × List Nat => recoverForkProfile d p.1.1 p.1.2 p.2)
-      (encPair (encPair encUnary encUnary) (encList encNat)) (encList encRat) := by
+      (encProd (encProd encUnary encUnary) (encList encNat)) (encList encRat) := by
   unfold recoverForkProfile forkBase
   have hn := polyTime_normalizeForkAnswer d
   fun_prop
@@ -179,7 +179,7 @@ theorem recoverForkCoverProfile_mixed_eq (D : EdgeList α ε) (answers : List Na
 @[fun_prop] theorem polyTime_recoverForkCoverProfile (notion : EdgeMixedNotion) :
     ComputableInPolyTime
       (fun p : (Nat × Nat) × List Nat => recoverForkCoverProfile notion p.1.1 p.1.2 p.2)
-      (encPair (encPair encUnary encUnary) (encList encNat)) (encList encRat) := by
+      (encProd (encProd encUnary encUnary) (encList encNat)) (encList encRat) := by
   cases notion <;> unfold recoverForkCoverProfile <;> fun_prop
 
 end ProbMetricDimProof.Hardness

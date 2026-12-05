@@ -365,26 +365,26 @@ theorem countQueries_connected (query : CoverInput → Nat → Nat → List (Lis
 @[fun_prop]
 theorem polyTime_pendantInput :
     ComputableInPolyTime (fun p : CoverInput × (Nat × Nat) => pendantInput p.1 p.2.1 p.2.2)
-      (encPair CoverInput.enc (encPair encUnary encUnary)) CoverInput.enc := by
+      (encProd CoverInput.enc (encProd encUnary encUnary)) CoverInput.enc := by
   unfold pendantInput
   fun_prop
 
 @[fun_prop]
 theorem polyTime_pendantCopies :
     ComputableInPolyTime (fun p : Nat × Nat => pendantCopies p.1 p.2)
-      (encPair encUnary encUnary) encUnary := by
+      (encProd encUnary encUnary) encUnary := by
   unfold pendantCopies
   fun_prop
 
 theorem polyTime_countQueries {query : CoverInput → Nat → Nat → List (List Bool)}
     (hquery : ComputableInPolyTime (fun p : CoverInput × (Nat × Nat) => query p.1 p.2.1 p.2.2)
-      (encPair CoverInput.enc (encPair encUnary encUnary)) adjacencyEncoding) :
+      (encProd CoverInput.enc (encProd encUnary encUnary)) adjacencyEncoding) :
     ComputableInPolyTime (countQueries query) encBoolTable (batchEncoding adjacencyEncoding) := by
   have hp : ComputableInPolyTime
       (fun p : CoverInput × (Nat × Nat) =>
         (pendantInput p.1 (pendantCopies p.1.v p.2.2) p.2.2, ((1 : Nat), (0 : Nat))))
-      (encPair CoverInput.enc (encPair encUnary encUnary))
-      (encPair CoverInput.enc (encPair encUnary encUnary)) := by
+      (encProd CoverInput.enc (encProd encUnary encUnary))
+      (encProd CoverInput.enc (encProd encUnary encUnary)) := by
     fun_prop
   have hrow0 := polyTime_profileQueryRow (size := fun s _ => s.v + 1)
     (query := fun s _ t => query (pendantInput s (pendantCopies s.v t) t) 1 0) (by fun_prop)
@@ -397,7 +397,7 @@ theorem polyTime_countQueries {query : CoverInput → Nat → Nat → List (List
   exact ComputableInPolyTime.replicate (ComputableInPolyTime.const 1) hrow
 
 abbrev countValueEncoding :=
-  encPair (encPair (encPair encUnary encUnary) encUnary) (encPair encNat encNat)
+  encProd (encProd (encProd encUnary encUnary) encUnary) (encProd encNat encNat)
 
 @[fun_prop]
 theorem polyTime_countValue :
@@ -427,35 +427,35 @@ theorem polyTime_countValue :
   unfold countValue
   exact ComputableInPolyTime.rat_div' hnumQ hdenQ
 
-abbrev countDecodeEncoding := encPair encBoolTable (encList (encList encNat))
+abbrev countDecodeEncoding := encProd encBoolTable (encList (encList encNat))
 
 theorem polyTime_countValueAt {const : Nat → Nat → Nat}
     (hconst : ComputableInPolyTime (fun p : Nat × Nat => const p.1 p.2)
-      (encPair encUnary encUnary) encNat) :
+      (encProd encUnary encUnary) encNat) :
     ComputableInPolyTime (fun q : (List (List Bool) × List (List Nat)) × Nat =>
-      countValueAt const q.1.1 q.1.2 q.2) (encPair countDecodeEncoding encUnary) encRat := by
+      countValueAt const q.1.1 q.1.2 q.2) (encProd countDecodeEncoding encUnary) encRat := by
   have hS : ComputableInPolyTime (fun q : (List (List Bool) × List (List Nat)) × Nat =>
-      permanentCoverInput q.1.1) (encPair countDecodeEncoding encUnary) CoverInput.enc := by
+      permanentCoverInput q.1.1) (encProd countDecodeEncoding encUnary) CoverInput.enc := by
     have h := polyTime_permanentCoverInput.comp
       ((ComputableInPolyTime.fst encBoolTable (encList (encList encNat))).comp
         (ComputableInPolyTime.fst countDecodeEncoding encUnary))
     exact h
   have hpv : ComputableInPolyTime (fun q : (List (List Bool) × List (List Nat)) × Nat =>
       (pendantInput (permanentCoverInput q.1.1) (pendantCopies (permanentCoverInput q.1.1).v q.2) q.2).v)
-      (encPair countDecodeEncoding encUnary) encUnary := by fun_prop
+      (encProd countDecodeEncoding encUnary) encUnary := by fun_prop
   have hpe : ComputableInPolyTime (fun q : (List (List Bool) × List (List Nat)) × Nat =>
       (pendantInput (permanentCoverInput q.1.1) (pendantCopies (permanentCoverInput q.1.1).v q.2) q.2).e)
-      (encPair countDecodeEncoding encUnary) encUnary := by fun_prop
+      (encProd countDecodeEncoding encUnary) encUnary := by fun_prop
   have hc := hconst.comp (hpv.prod hpe)
   have hentry : ComputableInPolyTime (fun q : (List (List Bool) × List (List Nat)) × Nat =>
-      ((q.1.2.getD 0 []).getD q.2 0)) (encPair countDecodeEncoding encUnary) encNat := by
+      ((q.1.2.getD 0 []).getD q.2 0)) (encProd countDecodeEncoding encUnary) encNat := by
     fun_prop
   have hsv : ComputableInPolyTime (fun q : (List (List Bool) × List (List Nat)) × Nat =>
-      (permanentCoverInput q.1.1).v) (encPair countDecodeEncoding encUnary) encUnary := by fun_prop
+      (permanentCoverInput q.1.1).v) (encProd countDecodeEncoding encUnary) encUnary := by fun_prop
   have hse : ComputableInPolyTime (fun q : (List (List Bool) × List (List Nat)) × Nat =>
-      (permanentCoverInput q.1.1).e) (encPair countDecodeEncoding encUnary) encUnary := by fun_prop
+      (permanentCoverInput q.1.1).e) (encProd countDecodeEncoding encUnary) encUnary := by fun_prop
   have ht : ComputableInPolyTime (fun q : (List (List Bool) × List (List Nat)) × Nat => q.2)
-      (encPair countDecodeEncoding encUnary) encUnary := ComputableInPolyTime.snd _ _
+      (encProd countDecodeEncoding encUnary) encUnary := ComputableInPolyTime.snd _ _
   have h := polyTime_countValue.comp (((hsv.prod hse).prod ht).prod (hc.prod hentry))
   exact h
 
@@ -470,7 +470,7 @@ theorem polyTime_countRange :
 
 theorem polyTime_countValues {const : Nat → Nat → Nat}
     (hconst : ComputableInPolyTime (fun p : Nat × Nat => const p.1 p.2)
-      (encPair encUnary encUnary) encNat) :
+      (encProd encUnary encUnary) encNat) :
     ComputableInPolyTime (fun p : List (List Bool) × List (List Nat) =>
       (List.range ((permanentCoverInput p.1).v + 1)).map (countValueAt const p.1 p.2))
       countDecodeEncoding (encList encRat) := by
@@ -480,9 +480,9 @@ theorem polyTime_countValues {const : Nat → Nat → Nat}
 
 theorem polyTime_countDecode {const : Nat → Nat → Nat}
     (hconst : ComputableInPolyTime (fun p : Nat × Nat => const p.1 p.2)
-      (encPair encUnary encUnary) encNat) :
+      (encProd encUnary encUnary) encNat) :
     ComputableInPolyTime (fun p : List (List Bool) × List (List Nat) => countDecode const p.1 p.2)
-      (encPair encBoolTable (encList (encList encNat))) encNat := by
+      (encProd encBoolTable (encList (encList encNat))) encNat := by
   have hA := ComputableInPolyTime.fst encBoolTable (encList (encList encNat))
   have hs := polyTime_permanentCoverInput.comp hA
   have hv : ComputableInPolyTime (fun p : List (List Bool) × List (List Nat) =>
@@ -504,9 +504,9 @@ theorem polyTime_countDecode {const : Nat → Nat → Nat}
 theorem countPermanent_polyTimeOracleProgram_of (notion : PdimNotion)
     (query : CoverInput → Nat → Nat → List (List Bool)) (const : Nat → Nat → Nat)
     (hquery : ComputableInPolyTime (fun p : CoverInput × (Nat × Nat) => query p.1 p.2.1 p.2.2)
-      (encPair CoverInput.enc (encPair encUnary encUnary)) adjacencyEncoding)
+      (encProd CoverInput.enc (encProd encUnary encUnary)) adjacencyEncoding)
     (hconst : ComputableInPolyTime (fun p : Nat × Nat => const p.1 p.2)
-      (encPair encUnary encUnary) encNat)
+      (encProd encUnary encUnary) encNat)
     (hpos : ∀ v e, 0 < const v e)
     (hanswer : ∀ (s : CoverInput) (h : validCoverInput s = true),
       resolvingSetCount notion (query s 1 0) = const s.v s.e * coverWeight (edgeListOfInput s h))

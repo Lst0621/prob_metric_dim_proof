@@ -56,7 +56,7 @@ private theorem encode_decodeWitnessOrder (n : ℕ) (word : List Bool) (hlen : w
 
 @[fun_prop] private theorem polyTime_decodeWitnessOrder :
     ComputableInPolyTime (fun p : ℕ × List Bool => decodeWitnessOrder p.1 p.2)
-      (encPair encUnary encBits) (encList encNat) := by
+      (encProd encUnary encBits) (encList encNat) := by
   unfold decodeWitnessOrder
   fun_prop
 

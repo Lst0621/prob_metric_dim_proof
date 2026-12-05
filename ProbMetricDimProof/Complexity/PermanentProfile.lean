@@ -163,7 +163,7 @@ theorem decodePermanent_eq (A : List (List Bool)) (profile : List Rat)
 @[fun_prop]
 theorem polyTime_matrixCellConflictTest :
     ComputableInPolyTime matrixCellConflictTest
-      (encPair (encPair encUnary encUnary) encUnary) encBool := by
+      (encProd (encProd encUnary encUnary) encUnary) encBool := by
   unfold matrixCellConflictTest
   fun_prop
 
@@ -184,7 +184,7 @@ theorem polyTime_permanentCoverInput :
     ComputableInPolyTime permanentCoverInput encBoolTable CoverInput.enc := by
   have he : ComputableInPolyTime
       (fun A => graphEdges (trueCells A).length (cellConflictAdj A))
-      encBoolTable (encList (encPair encUnary encUnary)) := by
+      encBoolTable (encList (encProd encUnary encUnary)) := by
     unfold graphEdges
     fun_prop
   unfold permanentCoverInput graphCoverInput
@@ -199,7 +199,7 @@ theorem polyTime_permanentCopies :
 @[fun_prop]
 theorem polyTime_decodePermanent :
     ComputableInPolyTime (fun p : List (List Bool) × List Rat => decodePermanent p.1 p.2)
-      (encPair encBoolTable (encList encRat)) encNat := by
+      (encProd encBoolTable (encList encRat)) encNat := by
   unfold decodePermanent
   have ht := polyTime_trueCells.comp (ComputableInPolyTime.fst encBoolTable (encList encRat))
   fun_prop

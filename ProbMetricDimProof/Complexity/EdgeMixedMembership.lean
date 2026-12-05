@@ -217,7 +217,7 @@ theorem edgeMixedWitnessCount_eq (notion : EdgeMixedNotion) (A : List (List Bool
 theorem polyTime_edgeObservationRows :
     ComputableInPolyTime
       (fun p : List (List Bool) × List (List Nat) => edgeObservationRows p.1 p.2)
-      (encPair adjacencyEncoding tableEncoding) tableEncoding := by
+      (encProd adjacencyEncoding tableEncoding) tableEncoding := by
   unfold edgeObservationRows tableEncoding adjacencyEncoding
   fun_prop
 
@@ -225,7 +225,7 @@ theorem polyTime_edgeObservationRows :
 theorem polyTime_vertexObservationRows :
     ComputableInPolyTime
       (fun p : List (List Bool) × List (List Nat) => vertexObservationRows p.1 p.2)
-      (encPair adjacencyEncoding tableEncoding) tableEncoding := by
+      (encProd adjacencyEncoding tableEncoding) tableEncoding := by
   unfold vertexObservationRows tableEncoding adjacencyEncoding
   fun_prop
 
@@ -233,7 +233,7 @@ theorem polyTime_vertexObservationRows :
 theorem polyTime_edgeMixedRows (notion : EdgeMixedNotion) :
     ComputableInPolyTime
       (fun p : List (List Bool) × List (List Nat) => edgeMixedRows notion p.1 p.2)
-      (encPair adjacencyEncoding tableEncoding) tableEncoding := by
+      (encProd adjacencyEncoding tableEncoding) tableEncoding := by
   cases notion with
   | edge => exact polyTime_edgeObservationRows
   | mixed =>
@@ -246,7 +246,7 @@ theorem rectangularDistanceWitnessContribution_mem_SharpP
     (hverify : ComputableInPolyTime (fun p : List (List Bool) × List Bool => verify p.1 p.2)
       adjacencyWordEncoding encBool)
     (hrows : ComputableInPolyTime (fun p : List (List Bool) × List (List Nat) => rows p.1 p.2)
-      (encPair adjacencyEncoding tableEncoding) tableEncoding) :
+      (encProd adjacencyEncoding tableEncoding) tableEncoding) :
     (fun p : List (List Bool) × List Bool => distanceWitnessContribution verify
       (fun A D => rectangularTableCount A.length (rows A D)) p.1 p.2) ∈ SharpP adjacencyWordEncoding :=
   distanceWitnessContribution_mem_SharpP (prepare := fun A D => (A.length, rows A D))

@@ -23,7 +23,7 @@ open scoped BigOperators
 abbrev adjacencyEncoding : List (List Bool) ↪ List Bool := encList (encList encBool)
 
 /-- An adjacency input paired with raw certificate bits. -/
-abbrev adjacencyWordEncoding := encPair adjacencyEncoding encBits
+abbrev adjacencyWordEncoding := encProd adjacencyEncoding encBits
 
 /-- Read one unary block by counting its true bits. -/
 def readDistance (n : Nat) (word : List Bool) (a : Nat) : Nat :=
@@ -236,14 +236,14 @@ theorem graphWitnessCount_eq_scaledAdjacencyPdim (A : List (List Bool)) :
 @[fun_prop]
 theorem polyTime_decodeDistanceTable :
     ComputableInPolyTime (fun p : Nat × List Bool => decodeDistanceTable p.1 p.2)
-      (encPair encUnary encBits) tableEncoding := by
+      (encProd encUnary encBits) tableEncoding := by
   unfold decodeDistanceTable readDistance tableEncoding
   fun_prop
 
 @[fun_prop]
 theorem polyTime_encodeDistanceTable :
     ComputableInPolyTime (fun p : Nat × List (List Nat) => encodeDistanceTable p.1 p.2)
-      (encPair encUnary tableEncoding) encBits := by
+      (encProd encUnary tableEncoding) encBits := by
   unfold encodeDistanceTable Cslib.Complexity.unaryBlocks entry tableEncoding
   fun_prop
 
@@ -274,7 +274,7 @@ theorem polyTime_adjacencyOrder {α : Type} {enc : α ↪ List Bool} {A : α →
 @[fun_prop]
 theorem polyTime_verifyDistances :
     ComputableInPolyTime (fun p : List (List Bool) × List (List Nat) => verifyDistances p.1 p.2)
-      (encPair adjacencyEncoding tableEncoding) encBool := by
+      (encProd adjacencyEncoding tableEncoding) encBool := by
   unfold verifyDistances
   fun_prop (config := { maxSteps := 1024 })
 
@@ -292,7 +292,7 @@ theorem distanceWitnessContribution_mem_SharpP {X : Type} {enc : X ↪ List Bool
       adjacencyWordEncoding encBool)
     (hcount : count ∈ SharpP enc)
     (hprepare : ComputableInPolyTime (fun p : List (List Bool) × List (List Nat) => prepare p.1 p.2)
-      (encPair adjacencyEncoding tableEncoding) enc) :
+      (encProd adjacencyEncoding tableEncoding) enc) :
     (fun p : List (List Bool) × List Bool => distanceWitnessContribution verify
       (fun A D => count (prepare A D)) p.1 p.2) ∈ SharpP adjacencyWordEncoding := by
   unfold distanceWitnessContribution

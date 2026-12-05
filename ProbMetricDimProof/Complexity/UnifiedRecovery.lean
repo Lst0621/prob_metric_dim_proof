@@ -108,7 +108,7 @@ theorem recoverCoverProfile_eq (notion : PdimNotion) (D : EdgeList α ε) (answe
 @[fun_prop] private theorem polyTime_normalizeAnswer (d : Nat) :
     ComputableInPolyTime
       (fun p : ((Nat × Nat) × Nat) × Nat => normalizeAnswer d p.1.1.1 p.1.1.2 p.1.2 p.2)
-      (encPair (encPair (encPair encUnary encUnary) encUnary) encNat) encRat := by
+      (encProd (encProd (encProd encUnary encUnary) encUnary) encNat) encRat := by
   unfold normalizeAnswer graphOrder activeBlocks centreCount
   fun_prop
 
@@ -122,14 +122,14 @@ theorem recoverCoverProfile_eq (notion : PdimNotion) (D : EdgeList α ε) (answe
 
 @[fun_prop] private theorem polyTime_recoverProfile (d : Nat) :
     ComputableInPolyTime (fun p : (Nat × Nat) × List Nat => recoverProfile d p.1.1 p.1.2 p.2)
-      (encPair (encPair encUnary encUnary) (encList encNat)) (encList encRat) := by
+      (encProd (encProd encUnary encUnary) (encList encNat)) (encList encRat) := by
   unfold recoverProfile centreCount
   fun_prop
 
 theorem polyTime_recoverCoverProfile (notion : PdimNotion) :
     ComputableInPolyTime
       (fun p : (Nat × Nat) × List Nat => recoverCoverProfile notion p.1.1 p.1.2 p.2)
-      (encPair (encPair encUnary encUnary) (encList encNat)) (encList encRat) := by
+      (encProd (encProd encUnary encUnary) (encList encNat)) (encList encRat) := by
   cases notion <;> simp [recoverCoverProfile, profileFactor] <;> fun_prop
 
 end ProbMetricDimProof.Hardness.Unified

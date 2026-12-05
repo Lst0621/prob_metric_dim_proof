@@ -50,7 +50,7 @@ def strideRequiredTable (M base step : Nat) : RatTable :=
 theorem strideRequiredTable_toMatrix (M base step : Nat) :
     (strideRequiredTable M base step).toMatrix = strideRequiredMatrix M base step := by
   ext j k
-  simp [strideRequiredTable, strideRequiredMatrix, requiredMatrixAt, RatTable.toMatrix, RatTable.entry]
+  simp [strideRequiredTable, strideRequiredMatrix, requiredMatrixAt, Cslib.RowTable.toMatrix, Cslib.RowTable.entry]
 
 def solveStrideRequiredProfile (M base step : Nat) (values : List Rat) : List Rat :=
   (ratSolve ⟨strideRequiredTable M base step, values⟩).solution.getD []
@@ -82,7 +82,7 @@ theorem polyTime_ratNatCast :
 @[fun_prop]
 theorem polyTime_strideRequiredTable :
     ComputableInPolyTime (fun p : (Nat × Nat) × Nat => strideRequiredTable p.1.1 p.1.2 p.2)
-      (encPair (encPair encUnary encUnary) encUnary) RatTable.enc := by
+      (encProd (encProd encUnary encUnary) encUnary) RatTable.enc := by
   unfold strideRequiredTable
   fun_prop
 
@@ -90,15 +90,15 @@ theorem polyTime_strideRequiredTable :
 theorem polyTime_solveStrideRequiredProfile :
     ComputableInPolyTime
       (fun p : ((Nat × Nat) × Nat) × List Rat => solveStrideRequiredProfile p.1.1.1 p.1.1.2 p.1.2 p.2)
-      (encPair (encPair (encPair encUnary encUnary) encUnary) (encList encRat))
+      (encProd (encProd (encProd encUnary encUnary) encUnary) (encList encRat))
       (encList encRat) := by
   have hm : ComputableInPolyTime
       (fun p : ((Nat × Nat) × Nat) × List Rat => strideRequiredTable p.1.1.1 p.1.1.2 p.1.2)
-      (encPair (encPair (encPair encUnary encUnary) encUnary) (encList encRat)) RatTable.enc :=
+      (encProd (encProd (encProd encUnary encUnary) encUnary) (encList encRat)) RatTable.enc :=
     polyTime_strideRequiredTable.comp (ComputableInPolyTime.fst _ _)
   have hz : ComputableInPolyTime
       (fun _ : ((Nat × Nat) × Nat) × List Rat => ([] : List Rat))
-      (encPair (encPair (encPair encUnary encUnary) encUnary) (encList encRat))
+      (encProd (encProd (encProd encUnary encUnary) encUnary) (encList encRat))
       (encList encRat) := ComputableInPolyTime.const _
   unfold solveStrideRequiredProfile
   fun_prop
@@ -127,7 +127,7 @@ theorem solveRequiredProfile_eq (M m₀ : Nat) (a : Nat → Rat) :
     solveStrideRequiredProfile_eq M m₀ 1 Nat.one_pos a
 
 /-- Unary dimensions and binary rational query values. -/
-abbrev profileInputEncoding := encPair (encPair encUnary encUnary) (encList encRat)
+abbrev profileInputEncoding := encProd (encProd encUnary encUnary) (encList encRat)
 
 /-- Machine-based polynomial-time recovery, using CSLib's exact rational solver. -/
 @[fun_prop]

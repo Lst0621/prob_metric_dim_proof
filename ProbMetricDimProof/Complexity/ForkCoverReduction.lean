@@ -42,13 +42,13 @@ theorem forkProfileRow_connected (notion : EdgeMixedNotion) (s : CoverInput)
 @[fun_prop] theorem polyTime_forkCoverQueryParameters :
     ComputableInPolyTime (fun p : CoverInput × (Nat × Nat) =>
       forkCoverQueryParameters p.1 p.2.1 p.2.2)
-      (encPair CoverInput.enc (encPair encUnary encUnary)) GadgetParameters.enc := by
+      (encProd CoverInput.enc (encProd encUnary encUnary)) GadgetParameters.enc := by
   unfold forkCoverQueryParameters coverQueryParameters landmarkBase
   fun_prop
 
 theorem polyTime_forkProfileRow (notion : EdgeMixedNotion) :
     ComputableInPolyTime (fun p : CoverInput × Nat => forkProfileRow notion p.1 p.2)
-      (encPair CoverInput.enc encUnary) (encList adjacencyEncoding) :=
+      (encProd CoverInput.enc encUnary) (encList adjacencyEncoding) :=
   polyTime_profileQueryRow (by fun_prop)
     (polyTime_forkAdjacencyTable.comp polyTime_forkCoverQueryParameters)
 

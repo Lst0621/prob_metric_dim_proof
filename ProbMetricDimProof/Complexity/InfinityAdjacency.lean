@@ -111,19 +111,19 @@ theorem verify_encoded_infinityGraphDistanceTable (A : List (List Bool)) :
 
 @[fun_prop] theorem polyTime_infinityEntryCheck :
     ComputableInPolyTime infinityEntryCheck
-      (encPair (encPair (encPair encUnary encUnary) encUnary) encUnary) encBool := by
+      (encProd (encProd (encProd encUnary encUnary) encUnary) encUnary) encBool := by
   unfold infinityEntryCheck
   fun_prop
 
 @[fun_prop] theorem polyTime_infinityNeighborCheck :
     ComputableInPolyTime infinityNeighborCheck
-      (encPair (encPair (encPair encUnary encUnary) encUnary) encBool) encBool := by
+      (encProd (encProd (encProd encUnary encUnary) encUnary) encBool) encBool := by
   unfold infinityNeighborCheck
   fun_prop
 
 @[fun_prop] theorem polyTime_verifyInfinityDistances :
     ComputableInPolyTime (fun p : List (List Bool) × List (List Nat) => verifyInfinityDistances p.1 p.2)
-      (encPair adjacencyEncoding tableEncoding) encBool := by
+      (encProd adjacencyEncoding tableEncoding) encBool := by
   unfold verifyInfinityDistances
   fun_prop (config := { maxSteps := 2048 })
 

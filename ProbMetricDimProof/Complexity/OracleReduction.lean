@@ -32,7 +32,7 @@ theorem connected_batch_entry {qs : List (List (List (List Bool)))}
 /-- Only bits of connected graph values are constrained. -/
 def AnswersConnectedGraphBits (g : List (List Bool) → Nat) (A : Set (List Bool)) : Prop :=
   ∀ G : List (List Bool), (adjacencyGraph G).Connected → ∀ i,
-    encPair adjacencyEncoding encNat (G, i) ∈ A ↔ (g G).testBit i
+    encProd adjacencyEncoding encNat (G, i) ∈ A ↔ (g G).testBit i
 
 /-- Assemble a connected-query reduction from its generator, decoder, and certificates. -/
 theorem connected_polyTimeOracleProgram_of {α : Type} {enc : α ↪ List Bool} {f : α → Nat}
@@ -41,7 +41,7 @@ theorem connected_polyTimeOracleProgram_of {α : Type} {enc : α ↪ List Bool} 
     (hg : g ∈ SharpP adjacencyEncoding)
     (hqueries : ComputableInPolyTime queries enc (batchEncoding adjacencyEncoding))
     (hdecode : ComputableInPolyTime (fun p : α × List (List Nat) => decode p.1 p.2)
-      (encPair enc (encList (encList encNat))) encNat)
+      (encProd enc (encList (encList encNat))) encNat)
     (hcorrect : ∀ a, decode a ((queries a).map (List.map g)) = f a)
     (hconnected : ∀ a, ∀ row ∈ queries a, ∀ G ∈ row, (adjacencyGraph G).Connected) :
     PolyTimeOracleProgram enc encNat (AnswersConnectedGraphBits g) (· = f) := by
@@ -98,7 +98,7 @@ theorem polyTime_permanentQueries :
 
 theorem polyTime_permanentDecode :
     ComputableInPolyTime (fun p : List (List Bool) × List (List Nat) => permanentDecode p.1 p.2)
-      (encPair encBoolTable (encList (encList encNat))) encNat := by
+      (encProd encBoolTable (encList (encList encNat))) encNat := by
   have hA := ComputableInPolyTime.fst encBoolTable (encList (encList encNat))
   have hs := polyTime_permanentCoverInput.comp hA
   have hr := polyTime_permanentCopies.comp hA

@@ -235,22 +235,22 @@ theorem card_witnessOrders_ofFn (n : ℕ) (w : Fin n → Bool) :
 
 @[fun_prop] private theorem polyTime_reorderCheck :
     ComputableInPolyTime (fun p : List ℕ × List ℕ => reorderCheck p.1 p.2)
-      (encPair (encList encNat) (encList encNat)) encBool := by
+      (encProd (encList encNat) (encList encNat)) encBool := by
   have hn := ComputableInPolyTime.decide_nodup (ComputableInPolyTime.fst (encList encNat) (encList encNat))
   unfold reorderCheck
   fun_prop
 
 @[fun_prop] private theorem polyTime_markedIndices :
     ComputableInPolyTime (fun p : ℕ × List Bool => markedIndices p.1 p.2)
-      (encPair encUnary encBits) (encList encUnary) := by unfold markedIndices; fun_prop
+      (encProd encUnary encBits) (encList encUnary) := by unfold markedIndices; fun_prop
 
 @[fun_prop] private theorem polyTime_missingIndices :
     ComputableInPolyTime (fun p : ℕ × List Bool => missingIndices p.1 p.2)
-      (encPair encUnary encBits) (encList encUnary) := by unfold missingIndices; fun_prop
+      (encProd encUnary encBits) (encList encUnary) := by unfold missingIndices; fun_prop
 
 private abbrev OrderBlocksInput := (List ℕ × List ℕ) × List ℕ
 private abbrev orderBlocksEncoding : OrderBlocksInput ↪ List Bool :=
-  encPair (encPair (encList encNat) (encList encNat)) (encList encNat)
+  encProd (encProd (encList encNat) (encList encNat)) (encList encNat)
 
 private theorem polyTime_verifyOrderBlocks :
     ComputableInPolyTime (fun p : OrderBlocksInput => verifyOrderBlocks p.1.1 p.1.2 p.2)
@@ -259,7 +259,7 @@ private theorem polyTime_verifyOrderBlocks :
       orderBlocksEncoding (encList encNat) := by unfold orderBlocksEncoding; fun_prop
   have hU : ComputableInPolyTime (fun p : OrderBlocksInput => p.1.2)
       orderBlocksEncoding (encList encNat) := by unfold orderBlocksEncoding; fun_prop
-  have hπ := ComputableInPolyTime.snd (encPair (encList encNat) (encList encNat)) (encList encNat)
+  have hπ := ComputableInPolyTime.snd (encProd (encList encNat) (encList encNat)) (encList encNat)
   have hlen := (ComputableInPolyTime.length_list encNat).comp hL
   have hmiddle := ComputableInPolyTime.unary_sub'
     ((ComputableInPolyTime.length_list encNat).comp hU) (ComputableInPolyTime.const 1)
@@ -269,8 +269,7 @@ private theorem polyTime_verifyOrderBlocks :
   have hlast := ComputableInPolyTime.listGetDWithInput hU hmiddle 0
   have hnonempty : ComputableInPolyTime (fun p : OrderBlocksInput => !p.1.2.isEmpty)
       orderBlocksEncoding encBool :=
-    ComputableInPolyTime.bool_not.comp
-      ((ComputableTidilyInPolyTime.listIsEmpty' encNat).computableInPolyTime.comp hU)
+    ComputableInPolyTime.bool_not.comp ((ComputableInPolyTime.listIsEmpty' encNat).comp hU)
   have hl := polyTime_reorderCheck.comp (ha.prod hL)
   have hr := polyTime_reorderCheck.comp (hb.prod ht)
   have hassembled := ComputableInPolyTime.listAppend'
@@ -281,15 +280,15 @@ private theorem polyTime_verifyOrderBlocks :
 
 @[fun_prop] theorem polyTime_verifyWitnessOrder :
     ComputableInPolyTime (fun p : (ℕ × List Bool) × List ℕ => verifyWitnessOrder p.1.1 p.1.2 p.2)
-      (encPair (encPair encUnary encBits) (encList encNat)) encBool := by
+      (encProd (encProd encUnary encBits) (encList encNat)) encBool := by
   have hmap : ComputableInPolyTime (fun x : List ℕ => x) (encList encUnary) (encList encNat) :=
     (ComputableInPolyTime.map ComputableInPolyTime.unary_to_binary).of_enc_eq (by simp)
   have hL := hmap.comp polyTime_markedIndices
   have hU := hmap.comp polyTime_missingIndices
-  have hf := ComputableInPolyTime.fst (encPair encUnary encBits) (encList encNat)
+  have hf := ComputableInPolyTime.fst (encProd encUnary encBits) (encList encNat)
   have hargs : ComputableInPolyTime (fun p : (ℕ × List Bool) × List ℕ =>
       ((markedIndices p.1.1 p.1.2, missingIndices p.1.1 p.1.2), p.2))
-      (encPair (encPair encUnary encBits) (encList encNat)) orderBlocksEncoding :=
+      (encProd (encProd encUnary encBits) (encList encNat)) orderBlocksEncoding :=
     ((hL.comp hf).prod (hU.comp hf)).prod (ComputableInPolyTime.snd _ _)
   exact polyTime_verifyOrderBlocks.comp hargs
 

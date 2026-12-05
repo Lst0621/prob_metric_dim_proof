@@ -54,7 +54,10 @@ theorem weighted_cloneFilter (C : Finset V → Prop) [DecidablePred C] (x : Int)
 theorem nonempty_bool_weight (x : Int) :
     (∑ U : {U : Finset Bool // U.Nonempty}, x ^ U.val.card) = 2 * x + x ^ 2 := by
   rw [← Finset.sum_subtype (Finset.univ.erase (∅ : Finset Bool))
-    (by simp [Finset.nonempty_iff_ne_empty]) (fun U => x ^ U.card)]
+    (by
+      intro U
+      simp only [Finset.mem_erase, Finset.mem_univ, and_true, Finset.ne_empty_iff_nonempty])
+    (fun U => x ^ U.card)]
   have hall : (∑ U : Finset Bool, x ^ U.card) = (x + 1) ^ 2 := by
     simpa using Fintype.sum_pow_mul_eq_add_pow Bool x 1
   rw [← Finset.sum_erase_add _ _ (Finset.mem_univ ∅)] at hall

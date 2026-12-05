@@ -64,22 +64,22 @@ private theorem adjacencyTable_length (p : GadgetParameters) :
 
 @[fun_prop] private theorem polyTime_rawAnchor :
     ComputableInPolyTime (fun p : (Nat × Bool) × Bool => rawAnchor p.1.1 p.1.2 p.2)
-      (encPair (encPair encUnary encBool) encBool) RawForkCoordinate.enc := by fun_prop
+      (encProd (encProd encUnary encBool) encBool) RawForkCoordinate.enc := by fun_prop
 @[fun_prop] private theorem polyTime_rawShield :
     ComputableInPolyTime (fun p : Nat × Bool => rawShield p.1 p.2)
-      (encPair encUnary encBool) RawForkCoordinate.enc := by fun_prop
+      (encProd encUnary encBool) RawForkCoordinate.enc := by fun_prop
 @[fun_prop] private theorem polyTime_rawTest :
     ComputableInPolyTime (fun p : Nat × Nat => rawTest p.1 p.2)
-      (encPair encUnary encUnary) RawForkCoordinate.enc := by fun_prop
+      (encProd encUnary encUnary) RawForkCoordinate.enc := by fun_prop
 @[fun_prop] private theorem polyTime_rawSpare :
     ComputableInPolyTime rawSpare encUnary RawForkCoordinate.enc := by fun_prop
 
 @[fun_prop] private theorem polyTime_rawChoices :
-    ComputableInPolyTime rawChoices GadgetParameters.enc (encList (encPair encUnary encBool)) := by
+    ComputableInPolyTime rawChoices GadgetParameters.enc (encList (encProd encUnary encBool)) := by
   unfold rawChoices
   fun_prop
 @[fun_prop] private theorem polyTime_rawTests :
-    ComputableInPolyTime rawTests GadgetParameters.enc (encList (encPair encUnary encUnary)) := by
+    ComputableInPolyTime rawTests GadgetParameters.enc (encList (encProd encUnary encUnary)) := by
   unfold rawTests
   fun_prop
 @[fun_prop] private theorem polyTime_rawCentres :
@@ -93,19 +93,19 @@ set_option maxHeartbeats 1200000 in
   fun_prop
 @[fun_prop] private theorem polyTime_rawIncident :
     ComputableInPolyTime (fun p : GadgetParameters × (Nat × Nat) => rawIncident p.1 p.2.1 p.2.2)
-      (encPair GadgetParameters.enc (encPair encUnary encUnary)) encBool := by
+      (encProd GadgetParameters.enc (encProd encUnary encUnary)) encBool := by
   unfold rawIncident
   fun_prop
 @[fun_prop] private theorem polyTime_rawSpoke :
     ComputableInPolyTime (fun p : GadgetParameters × (RawForkVertex × RawForkVertex) =>
       rawSpoke p.1 p.2.1 p.2.2)
-      (encPair GadgetParameters.enc (encPair RawForkVertex.enc RawForkVertex.enc)) encBool := by
+      (encProd GadgetParameters.enc (encProd RawForkVertex.enc RawForkVertex.enc)) encBool := by
   unfold rawSpoke
   fun_prop (config := { maxSteps := 4096 })
 @[fun_prop] private theorem polyTime_rawAdj :
     ComputableInPolyTime (fun p : GadgetParameters × (RawForkVertex × RawForkVertex) =>
       rawAdj p.1 p.2.1 p.2.2)
-      (encPair GadgetParameters.enc (encPair RawForkVertex.enc RawForkVertex.enc)) encBool := by
+      (encProd GadgetParameters.enc (encProd RawForkVertex.enc RawForkVertex.enc)) encBool := by
   unfold rawAdj
   fun_prop
 @[fun_prop] theorem polyTime_adjacencyTable :
@@ -221,7 +221,7 @@ def query (s : CoverInput) (r j : Nat) : List (List Bool) :=
 
 theorem polyTime_query : ComputableInPolyTime
     (fun p : CoverInput × (Nat × Nat) => query p.1 p.2.1 p.2.2)
-      (encPair CoverInput.enc (encPair encUnary encUnary)) adjacencyEncoding :=
+      (encProd CoverInput.enc (encProd encUnary encUnary)) adjacencyEncoding :=
   polyTime_adjacencyTable.comp polyTime_forkCoverQueryParameters
 
 set_option backward.isDefEq.respectTransparency true in
@@ -446,7 +446,7 @@ def singleQuery (s : CoverInput) (r j : Nat) : List (List Bool) :=
 
 @[fun_prop] theorem polyTime_singleQuery : ComputableInPolyTime
     (fun p : CoverInput × (Nat × Nat) => singleQuery p.1 p.2.1 p.2.2)
-      (encPair CoverInput.enc (encPair encUnary encUnary)) adjacencyEncoding := by
+      (encProd CoverInput.enc (encProd encUnary encUnary)) adjacencyEncoding := by
   have ht : ComputableInPolyTime singleAdjacencyTable GadgetParameters.enc adjacencyEncoding := by
     unfold singleAdjacencyTable adjacencyEncoding
     fun_prop

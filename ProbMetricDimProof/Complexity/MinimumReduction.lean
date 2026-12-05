@@ -295,7 +295,7 @@ private theorem polyTime_permanentMinimumQuery (notion : PdimNotion) :
   (polyTime_minimumQuery notion).comp CoverSource.polyTime_permanentCoverInput
 
 private theorem polyTime_permanentMinimumDecode (notion : PdimNotion) :
-    ComputableInPolyTime (permanentMinimumDecode notion) (encPair encBoolTable encNat) encNat := by
+    ComputableInPolyTime (permanentMinimumDecode notion) (encProd encBoolTable encNat) encNat := by
   have hA := ComputableInPolyTime.fst encBoolTable encNat
   have hs := CoverSource.polyTime_permanentCoverInput.comp hA
   have hd := (polyTime_minimumQueryDivisor notion).comp hs
@@ -318,7 +318,7 @@ theorem resolvingCoefficient_sharpPHard_at_minimum (notion : PdimNotion)
     {α : Type} {enc : α ↪ List Bool} {f : α → Nat} (hf : f ∈ SharpP enc) :
     ∃ (q : α → List (List Bool) × Nat) (decode : α × Nat → Nat),
       ComputableInPolyTime q enc coefficientEncoding ∧
-      ComputableInPolyTime decode (encPair enc encNat) encNat ∧
+      ComputableInPolyTime decode (encProd enc encNat) encNat ∧
       ∀ a, (adjacencyGraph (q a).1).Connected ∧ IsMinimumResolvingSize notion (q a).1 (q a).2 ∧
         f a = decode (a, resolvingCoefficient notion (q a)) := by
   obtain ⟨r, post, hr, hpost, hcorrect⟩ := zeroOnePermanent_sharpPMetricComplete.2 _ _ hf

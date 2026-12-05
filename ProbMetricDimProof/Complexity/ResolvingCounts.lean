@@ -95,11 +95,11 @@ theorem polyTime_rectangularCoefficientWeight :
     ComputableInPolyTime
       (fun p : ((Nat × Nat) × List (List Nat)) × List Bool =>
         rectangularCoefficientWeight p.1.1.1 p.1.1.2 p.1.2 p.2)
-      (encPair (encPair (encPair encUnary encUnary) tableEncoding) encBits) encNat := by
+      (encProd (encProd (encProd encUnary encUnary) tableEncoding) encBits) encNat := by
   have hnon : ComputableInPolyTime
       (fun p : ((Nat × Nat) × List (List Nat)) × List Bool =>
         rectangularNonresolving p.1.1.1 p.1.2 p.2)
-      (encPair (encPair (encPair encUnary encUnary) tableEncoding) encBits) encBool :=
+      (encProd (encProd (encProd encUnary encUnary) tableEncoding) encBits) encBool :=
     polyTime_rectangularNonresolving.comp
       (g := fun p : ((Nat × Nat) × List (List Nat)) × List Bool => ((p.1.1.1, p.1.2), p.2))
       (by unfold rectangularTableEncoding tableEncoding; fun_prop)
@@ -107,7 +107,7 @@ theorem polyTime_rectangularCoefficientWeight :
       (fun p : ((Nat × Nat) × List (List Nat)) × List Bool =>
         decide ((p.2.take p.1.1.1).countP id = p.1.1.2) &&
           !rectangularNonresolving p.1.1.1 p.1.2 p.2)
-      (encPair (encPair (encPair encUnary encUnary) tableEncoding) encBits) encBool := by
+      (encProd (encProd (encProd encUnary encUnary) tableEncoding) encBits) encBool := by
     fun_prop
   simpa only [rectangularCoefficientWeight, Bool.and_eq_true, decide_eq_true_eq,
     Bool.not_eq_true'] using
@@ -117,17 +117,17 @@ theorem polyTime_rectangularCoefficientWeight :
 theorem polyTime_rectangularResolvingWeight :
     ComputableInPolyTime
       (fun p : (Nat × List (List Nat)) × List Bool => rectangularResolvingWeight p.1.1 p.1.2 p.2)
-      (encPair rectangularTableEncoding encBits) encNat := by
+      (encProd rectangularTableEncoding encBits) encNat := by
   have hc : ComputableInPolyTime
       (fun p : (Nat × List (List Nat)) × List Bool => !rectangularNonresolving p.1.1 p.1.2 p.2)
-      (encPair rectangularTableEncoding encBits) encBool := by
+      (encProd rectangularTableEncoding encBits) encBool := by
     fun_prop
   simpa only [rectangularResolvingWeight, Bool.not_eq_true'] using
     hc.ite' (ComputableInPolyTime.const 1) (ComputableInPolyTime.const 0)
 
 theorem rectangularCoefficientCount_mem_SharpP :
     (fun p : (Nat × Nat) × List (List Nat) => rectangularCoefficientCount p.1.1 p.1.2 p.2) ∈
-      SharpP (encPair (encPair encUnary encUnary) tableEncoding) :=
+      SharpP (encProd (encProd encUnary encUnary) tableEncoding) :=
   SharpP.sum_bits_mem (mem_SharpP_of_polyTime polyTime_rectangularCoefficientWeight)
     (by unfold tableEncoding; fun_prop)
 
@@ -149,7 +149,7 @@ noncomputable def resolvingSetCount (notion : PdimNotion) (A : List (List Bool))
 
 /-- The input of a coefficient query: an adjacency table and a unary size. -/
 abbrev coefficientEncoding : List (List Bool) × Nat ↪ List Bool :=
-  encPair adjacencyEncoding encUnary
+  encProd adjacencyEncoding encUnary
 
 theorem infinityRows_resolving_iff_extended (notion : PdimNotion) (A : List (List Bool))
     (S : Finset (Fin A.length)) :
@@ -204,11 +204,11 @@ theorem resolvingWitnessCount_eq (notion : PdimNotion) (A : List (List Bool)) :
 theorem coefficientWitnessContribution_mem_SharpP (notion : PdimNotion) :
     (fun q : (List (List Bool) × Nat) × List Bool =>
         coefficientWitnessContribution notion q.1 q.2) ∈
-      SharpP (encPair coefficientEncoding encBits) := by
+      SharpP (encProd coefficientEncoding encBits) := by
   unfold coefficientWitnessContribution distanceWitnessContribution
   have hverify : ComputableInPolyTime
       (fun q : (List (List Bool) × Nat) × List Bool => verifyInfinityDistanceWord q.1.1 q.2)
-      (encPair coefficientEncoding encBits) encBool :=
+      (encProd coefficientEncoding encBits) encBool :=
     polyTime_verifyInfinityDistanceWord.comp
       (g := fun q : (List (List Bool) × Nat) × List Bool => (q.1.1, q.2))
       (by unfold coefficientEncoding adjacencyWordEncoding adjacencyEncoding; fun_prop)
@@ -216,16 +216,16 @@ theorem coefficientWitnessContribution_mem_SharpP (notion : PdimNotion) :
   have hD : ComputableInPolyTime
       (fun q : (List (List Bool) × Nat) × List Bool =>
         (q.1.1, decodeDistanceTable q.1.1.length q.2))
-      (encPair coefficientEncoding encBits) (encPair adjacencyEncoding tableEncoding) := by
+      (encProd coefficientEncoding encBits) (encProd adjacencyEncoding tableEncoding) := by
     unfold coefficientEncoding adjacencyEncoding
     fun_prop
   have hrows := (polyTime_infinityRows notion).comp hD
   have hn : ComputableInPolyTime (fun q : (List (List Bool) × Nat) × List Bool => q.1.1.length)
-      (encPair coefficientEncoding encBits) encUnary := by
+      (encProd coefficientEncoding encBits) encUnary := by
     unfold coefficientEncoding adjacencyEncoding
     fun_prop
   have hk : ComputableInPolyTime (fun q : (List (List Bool) × Nat) × List Bool => q.1.2)
-      (encPair coefficientEncoding encBits) encUnary := by
+      (encProd coefficientEncoding encBits) encUnary := by
     unfold coefficientEncoding
     fun_prop
   have hmem := SharpP.comp_mem rectangularCoefficientCount_mem_SharpP ((hn.prod hk).prod hrows)

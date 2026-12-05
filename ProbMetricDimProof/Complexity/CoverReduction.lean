@@ -94,18 +94,18 @@ theorem coverProfileRow_connected (s : CoverInput) (h : validCoverInput s = true
 theorem polyTime_coverQueryParameters :
     ComputableInPolyTime (fun p : CoverInput × (Nat × Nat) =>
       coverQueryParameters p.1 p.2.1 p.2.2)
-      (encPair CoverInput.enc (encPair encUnary encUnary)) GadgetParameters.enc := by
+      (encProd CoverInput.enc (encProd encUnary encUnary)) GadgetParameters.enc := by
   unfold coverQueryParameters landmarkBase
   fun_prop
 
 theorem polyTime_profileQueryRow {size : CoverInput → Nat → Nat}
     {query : CoverInput → Nat → Nat → List (List Bool)}
     (hsize : ComputableInPolyTime (fun p : CoverInput × Nat => size p.1 p.2)
-      (encPair CoverInput.enc encUnary) encUnary)
+      (encProd CoverInput.enc encUnary) encUnary)
     (hquery : ComputableInPolyTime (fun p : CoverInput × (Nat × Nat) => query p.1 p.2.1 p.2.2)
-      (encPair CoverInput.enc (encPair encUnary encUnary)) adjacencyEncoding) :
+      (encProd CoverInput.enc (encProd encUnary encUnary)) adjacencyEncoding) :
     ComputableInPolyTime (fun p : CoverInput × Nat => profileQueryRow size query p.1 p.2)
-      (encPair CoverInput.enc encUnary) (encList adjacencyEncoding) := by
+      (encProd CoverInput.enc encUnary) (encList adjacencyEncoding) := by
   unfold profileQueryRow
   apply ComputableInPolyTime.mapWithInput (encA := encUnary)
   · exact ComputableInPolyTime.unary_range' hsize
@@ -115,7 +115,7 @@ theorem polyTime_profileQueryRow {size : CoverInput → Nat → Nat}
 /-- Polynomial-time construction of the dense query tables. -/
 theorem polyTime_coverProfileRow :
     ComputableInPolyTime (fun p : CoverInput × Nat => coverProfileRow p.1 p.2)
-      (encPair CoverInput.enc encUnary) (encList adjacencyEncoding) :=
+      (encProd CoverInput.enc encUnary) (encList adjacencyEncoding) :=
   polyTime_profileQueryRow (by fun_prop)
     (polyTime_gadgetAdjacencyTable.comp polyTime_coverQueryParameters)
 

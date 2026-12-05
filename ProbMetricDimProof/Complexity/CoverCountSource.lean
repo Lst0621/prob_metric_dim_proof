@@ -133,7 +133,7 @@ theorem coverCount_eq (s : CoverInput) (h : validCoverInput s = true) :
 
 private theorem polyTime_coverMaskWeight :
     ComputableInPolyTime (fun p : CoverInput × List Bool => coverMaskWeight p.1 p.2)
-      (encPair CoverInput.enc encBits) encNat := by
+      (encProd CoverInput.enc encBits) encNat := by
   unfold coverMaskWeight
   fun_prop
 
@@ -267,7 +267,7 @@ theorem polyTime_cloneBase :
 @[fun_prop]
 theorem polyTime_clonedCellIndex :
     ComputableInPolyTime (fun p : List (List Bool) × Nat => clonedCellIndex p.1 p.2)
-      (encPair encBoolTable encUnary) encUnary := by
+      (encProd encBoolTable encUnary) encUnary := by
   unfold clonedCellIndex
   fun_prop
 
@@ -283,7 +283,7 @@ theorem polyTime_clonedCellIndex' {X : Type} {enc : X ↪ List Bool}
 theorem polyTime_clonedCellAdj :
     ComputableInPolyTime (fun p : List (List Bool) × (Nat × Nat) =>
       clonedCellAdj p.1 p.2.1 p.2.2)
-      (encPair encBoolTable (encPair encUnary encUnary)) encBool := by
+      (encProd encBoolTable (encProd encUnary encUnary)) encBool := by
   unfold clonedCellAdj
   apply polyTime_matrixCellConflictTest.comp
     (g := fun p : List (List Bool) × (Nat × Nat) =>
@@ -302,7 +302,7 @@ theorem polyTime_permanentCoverInput :
     ComputableInPolyTime permanentCoverInput encBoolTable CoverInput.enc := by
   have he : ComputableInPolyTime
       (fun A => graphEdges ((trueCells A).length * cloneWidth (trueCells A).length) (clonedCellAdj A))
-      encBoolTable (encList (encPair encUnary encUnary)) := by
+      encBoolTable (encList (encProd encUnary encUnary)) := by
     unfold graphEdges
     fun_prop
   unfold permanentCoverInput graphCoverInput
@@ -310,7 +310,7 @@ theorem polyTime_permanentCoverInput :
 
 theorem polyTime_permanentCoverDecode :
     ComputableInPolyTime (fun p : List (List Bool) × Nat => permanentCoverDecode p.1 p.2)
-      (encPair encBoolTable encNat) encNat := by
+      (encProd encBoolTable encNat) encNat := by
   unfold permanentCoverDecode
   fun_prop
 

@@ -58,7 +58,7 @@ def pairExpansionTable (M : Nat) : RatTable :=
 theorem pairExpansionTable_toMatrix (M : Nat) :
     (pairExpansionTable M).toMatrix = pairExpansionMatrix M := by
   ext k j
-  simp [pairExpansionTable, pairExpansionMatrix, RatTable.toMatrix, RatTable.entry]
+  simp [pairExpansionTable, pairExpansionMatrix, Cslib.RowTable.toMatrix, Cslib.RowTable.entry]
 
 def collapsePairProfile (M : Nat) (values : List Rat) : List Rat :=
   (ratSolve ⟨pairExpansionTable M, values⟩).solution.getD []
@@ -104,7 +104,7 @@ theorem collapsePairResolvingProfile {V W : Type*} [Fintype V] [Fintype W]
 @[fun_prop]
 theorem polyTime_pairExpansionCoeff :
     ComputableInPolyTime (fun p : Nat × Nat => pairExpansionCoeff p.1 p.2)
-      (encPair encUnary encUnary) encNat := by
+      (encProd encUnary encUnary) encNat := by
   unfold pairExpansionCoeff
   fun_prop
 
@@ -117,7 +117,7 @@ theorem polyTime_pairExpansionTable :
 @[fun_prop]
 theorem polyTime_collapsePairProfile :
     ComputableInPolyTime (fun p : Nat × List Rat => collapsePairProfile p.1 p.2)
-      (encPair encUnary (encList encRat)) (encList encRat) := by
+      (encProd encUnary (encList encRat)) (encList encRat) := by
   unfold collapsePairProfile
   fun_prop
 

@@ -23,7 +23,7 @@ theorem sharpPHard_of_permanentOracleProgram {α : Type} {enc : α ↪ List Bool
   obtain ⟨r, post, hr, hpost, heq⟩ := zeroOnePermanent_sharpPMetricComplete.2 enc f hf
   obtain ⟨program, hprogram, hcorrect⟩ := h
   refine ⟨fun a => (fun value => post (a, value)) <$> program (r a), ?_, ?_⟩
-  · simpa only [Cslib.OracleComp.interpret_map] using (hprogram.preprocess' hr).map_with' hpost
+  · simpa only [Cslib.OracleComp.interpret_map] using (hprogram.preprocess hr).map_with hpost
   · intro A hA
     funext a
     rw [Cslib.OracleComp.interpret_map, congrFun (hcorrect A hA) (r a)]

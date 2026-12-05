@@ -217,7 +217,7 @@ def manuscriptMatrixTable (notion : PdimNotion) (q base : ℕ) : RatTable :=
 theorem manuscriptMatrixTable_toMatrix (notion : PdimNotion) (q base : ℕ) :
     (manuscriptMatrixTable notion q base).toMatrix = manuscriptMatrix notion q base := by
   ext j k
-  simpa [manuscriptMatrixTable, RatTable.toMatrix, RatTable.entry] using manuscriptEntry_eq notion q base j k
+  simpa [manuscriptMatrixTable, Cslib.RowTable.toMatrix, Cslib.RowTable.entry] using manuscriptEntry_eq notion q base j k
 
 def solveManuscript (notion : PdimNotion) (q base : ℕ) (answers : List ℚ) : List ℚ :=
   (ratSolve ⟨manuscriptMatrixTable notion q base, answers⟩).solution.getD []
@@ -234,24 +234,24 @@ theorem solveManuscript_eq (notion : PdimNotion) (q base : ℕ) (answers : List 
 
 @[fun_prop] private theorem polyTime_standardDenominator :
     ComputableInPolyTime (fun p : ℕ × ℕ => standardDenominator p.1 p.2)
-      (encPair encUnary encUnary) encNat := by
+      (encProd encUnary encUnary) encNat := by
   unfold standardDenominator
   exact ComputableInPolyTime.binary_prod.comp (by fun_prop)
 
 @[fun_prop] private theorem polyTime_manuscriptEntry (notion : PdimNotion) :
     ComputableInPolyTime (fun p : ℕ × ℕ => manuscriptEntry notion p.1 p.2)
-      (encPair encUnary encUnary) encRat := by
+      (encProd encUnary encUnary) encRat := by
   cases notion <;> simp only [manuscriptEntry, reduceCtorEq, ite_true, ite_false] <;> fun_prop
 
 @[fun_prop] private theorem polyTime_manuscriptMatrixTable (notion : PdimNotion) :
     ComputableInPolyTime (fun p : ℕ × ℕ => manuscriptMatrixTable notion p.1 p.2)
-      (encPair encUnary encUnary) RatTable.enc := by
+      (encProd encUnary encUnary) RatTable.enc := by
   unfold manuscriptMatrixTable
   fun_prop
 
 @[fun_prop] theorem polyTime_solveManuscript (notion : PdimNotion) :
     ComputableInPolyTime (fun p : (ℕ × ℕ) × List ℚ => solveManuscript notion p.1.1 p.1.2 p.2)
-      (encPair (encPair encUnary encUnary) (encList encRat)) (encList encRat) := by
+      (encProd (encProd encUnary encUnary) (encList encRat)) (encList encRat) := by
   unfold solveManuscript
   fun_prop
 

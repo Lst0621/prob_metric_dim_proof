@@ -29,16 +29,21 @@ jobs:
           use-mathlib-cache: "false"
           use-github-cache: "false"
 
-      - name: Cache downloaded dependencies and compiled proofs
+      - name: Download pinned packages and Mathlib proofs
+        run: bash scripts/fetch_dependencies.sh --packages-only
+
+      - name: Cache compiled CSLib proofs
+        id: cslib-cache
         uses: actions/cache@v5
         with:
-          path: .lake
-          key: lake-${{ runner.os }}-${{ hashFiles('lean-toolchain', 'lake-manifest.json') }}-${{ github.sha }}
-          restore-keys: |
-            lake-${{ runner.os }}-${{ hashFiles('lean-toolchain', 'lake-manifest.json') }}-
+          path: |
+            .lake/packages/cslib/.lake/build
+            .lake/packages/cslib-frontier/.lake/build
+          key: cslib-${{ runner.os }}-${{ runner.arch }}-${{ hashFiles('lean-toolchain', 'lake-manifest.json', 'lakefile.lean') }}
 
-      - name: Download pinned packages and proof caches
-        run: bash scripts/fetch_dependencies.sh
+      - name: Try upstream CSLib proof caches
+        if: steps.cslib-cache.outputs.cache-hit != 'true'
+        run: bash scripts/fetch_dependencies.sh --cslib-cache-only
 
       - name: Build all Lean proofs
         run: lake build

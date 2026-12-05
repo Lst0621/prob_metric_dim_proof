@@ -9,20 +9,11 @@ package prob_metric_dim_proof where
 
 require «cslib-frontier» from git
   "https://github.com/cslib-community/cslib-frontier.git" @
-    "eaa6d6a9af92ed5fce711f9d43356f9157351cc7"
+    "187d0df4462d002abd2e3c309ecaad7897fb2229"
 require mathlib from git
   "https://github.com/leanprover-community/mathlib4.git" @
-    "fc4f59e577feb1a4956671bc04ac18aaaf8cd842"
+    "31ce06eaadf4a200c0e1407c5f10953cf606b8f8"
 
 @[default_target]
 lean_lib ProbMetricDimProof where
   allowNonModules := true
-
-post_update pkg do
-  let proc ← IO.Process.spawn {
-    cmd := "bash"
-    args := #[(pkg.dir / "scripts" / "patch_dependencies.sh").toString]
-    cwd := some pkg.dir
-  }
-  if (← proc.wait) != 0 then
-    error "Could not apply the tracked CSLib compatibility patch"

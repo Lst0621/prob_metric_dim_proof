@@ -36,7 +36,7 @@ def batchRequest (p : Polynomial Nat) (dummy : β) (qs : List (List β)) (i : Na
     List Bool :=
   let W := batchWidth enc p dummy qs
   let slots := batchSlots enc qs
-  encPair enc encNat
+  encProd enc encNat
     (((qs.getD ((i / W) / slots) []).getD ((i / W) % slots) dummy), i % W)
 
 /-- Keep the actual batch shape and discard padded entries. -/
@@ -51,7 +51,7 @@ def decodeBatch (p : Polynomial Nat) (dummy : β) (qs : List (List β))
 /-- Correct oracle answers are needed only for entries actually present in the batch. -/
 def AnswersBatchBits (dummy : β) (g : β → Nat) (qs : List (List β)) (A : Set (List Bool)) : Prop :=
   ∀ r, r < qs.length → ∀ j, j < (qs.getD r []).length → ∀ i,
-    encPair enc encNat (((qs.getD r []).getD j dummy), i) ∈ A ↔
+    encProd enc encNat (((qs.getD r []).getD j dummy), i) ∈ A ↔
       (g ((qs.getD r []).getD j dummy)).testBit i
 
 @[fun_prop]
@@ -74,7 +74,7 @@ theorem polyTime_batchBitCount (p : Polynomial Nat) (dummy : β) :
 
 theorem polyTime_batchRequest (p : Polynomial Nat) (dummy : β) :
     ComputableInPolyTime (fun q : List (List β) × Nat => batchRequest enc p dummy q.1 q.2)
-      (encPair (batchEncoding enc) encUnary) encBits := by
+      (encProd (batchEncoding enc) encUnary) encBits := by
   unfold batchRequest
   apply ComputableInPolyTime.encoding_comp
   apply ComputableInPolyTime.prod
@@ -87,7 +87,7 @@ theorem polyTime_batchRequest (p : Polynomial Nat) (dummy : β) :
 theorem polyTime_decodeBatch (p : Polynomial Nat) (dummy : β) :
     ComputableInPolyTime (fun q : List (List β) × List Bool =>
       decodeBatch enc p dummy q.1 q.2)
-      (encPair (batchEncoding enc) encBits) (encList (encList encNat)) := by
+      (encProd (batchEncoding enc) encBits) (encList (encList encNat)) := by
   unfold decodeBatch batchEncoding
   apply ComputableInPolyTime.mapWithInput (encA := encUnary) (by fun_prop)
   apply ComputableInPolyTime.mapWithInput (encA := encUnary) (by fun_prop)
@@ -133,7 +133,7 @@ theorem batchWidth_bound (p : Polynomial Nat) (dummy : β) (g : β → Nat)
 theorem batchRequest_at (p : Polynomial Nat) (dummy : β) (qs : List (List β))
     {r j k : Nat} (hj : j < batchSlots enc qs) (hk : k < batchWidth enc p dummy qs) :
     batchRequest enc p dummy qs ((r * batchSlots enc qs + j) * batchWidth enc p dummy qs + k) =
-      encPair enc encNat (((qs.getD r []).getD j dummy), k) := by
+      encProd enc encNat (((qs.getD r []).getD j dummy), k) := by
   let S := batchSlots enc qs
   let W := batchWidth enc p dummy qs
   change j < S at hj
@@ -146,7 +146,7 @@ theorem batchRequest_at (p : Polynomial Nat) (dummy : β) (qs : List (List β))
   have hrdiv : (r * S + j) / S = r := by
     rw [Nat.mul_comm r S, Nat.mul_add_div hS, Nat.div_eq_of_lt hj, Nat.add_zero]
   have hrmod : (r * S + j) % S = j := by simp [Nat.add_mod, Nat.mod_eq_of_lt hj]
-  change encPair enc encNat
+  change encProd enc encNat
     (((qs.getD ((((r * S + j) * W + k) / W) / S) []).getD
       ((((r * S + j) * W + k) / W) % S) dummy), (((r * S + j) * W + k) % W)) = _
   rw [hdiv, hmod, hrdiv, hrmod]
@@ -222,7 +222,7 @@ theorem batchReduction_polyTimeOracleProgram {α δ : Type}
     (hg : ∀ b, g b ≤ 2 ^ p.eval (enc b).length)
     (hqueries : ComputableInPolyTime queries input (batchEncoding enc))
     (hdecode : ComputableInPolyTime (fun x : α × List (List Nat) => decode x.1 x.2)
-      (encPair input (encList (encList encNat))) output)
+      (encProd input (encList (encList encNat))) output)
     (hcorrect : ∀ a, decode a ((queries a).map (List.map g)) = f a)
     (hbits : ∀ A, Admissible A → ∀ a, AnswersBatchBits enc dummy g (queries a) A) :
     PolyTimeOracleProgram input output Admissible (· = f) := by
@@ -233,9 +233,9 @@ theorem batchReduction_polyTimeOracleProgram {α δ : Type}
     (polyTime_batchBitCount enc p dummy)
   have hanswers : IsOraclePPTOn (batchEncoding enc) (encList (encList encNat))
       (fun qs => OracleComp.interpret ProbOracleComp.query (answers qs)) := by
-    simpa only [answers, OracleComp.interpret_map] using hread.map_with' (polyTime_decodeBatch enc p dummy)
+    simpa only [answers, OracleComp.interpret_map] using hread.map_with (polyTime_decodeBatch enc p dummy)
   refine ⟨fun a => decode a <$> answers (queries a), ?_, ?_⟩
-  · simpa only [OracleComp.interpret_map] using (hanswers.preprocess' hqueries).map_with' hdecode
+  · simpa only [OracleComp.interpret_map] using (hanswers.preprocess hqueries).map_with hdecode
   · intro A hA
     funext a
     simp only [answers, OracleComp.interpret_map]

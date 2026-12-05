@@ -203,7 +203,7 @@ theorem infinityWitnessCount_eq (notion : PdimNotion) (A : List (List Bool)) :
 @[fun_prop] theorem polyTime_infinityRows (notion : PdimNotion) :
     ComputableInPolyTime
       (fun p : List (List Bool) × List (List Nat) => infinityRows notion p.1 p.2)
-      (encPair adjacencyEncoding tableEncoding) tableEncoding := by
+      (encProd adjacencyEncoding tableEncoding) tableEncoding := by
   cases notion with
   | vertex => exact polyTime_vertexObservationRows
   | edge => exact polyTime_edgeObservationRows

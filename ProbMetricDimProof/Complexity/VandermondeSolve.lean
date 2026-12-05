@@ -43,7 +43,7 @@ theorem coverPointTable_toMatrix (N : Nat) :
   ext t k
   have ht : t.val < N + 1 := t.isLt
   have hk : k.val < N + 1 := k.isLt
-  simp [coverPointTable, RatTable.toMatrix, RatTable.entry, Matrix.vandermonde, coverPoint,
+  simp [coverPointTable, Cslib.RowTable.toMatrix, Cslib.RowTable.entry, Matrix.vandermonde, coverPoint,
     div_pow, ht, hk]
 
 /-- Solve for `c_0, …, c_N` from the values at the `N + 1` points. -/
@@ -82,12 +82,12 @@ theorem polyTime_coverPointTable :
 @[fun_prop]
 theorem polyTime_solveCoverCounts :
     ComputableInPolyTime (fun p : Nat × List Rat => solveCoverCounts p.1 p.2)
-      (encPair encUnary (encList encRat)) (encList encRat) := by
+      (encProd encUnary (encList encRat)) (encList encRat) := by
   have hm : ComputableInPolyTime (fun p : Nat × List Rat => coverPointTable p.1)
-      (encPair encUnary (encList encRat)) RatTable.enc :=
+      (encProd encUnary (encList encRat)) RatTable.enc :=
     polyTime_coverPointTable.comp (ComputableInPolyTime.fst _ _)
   have hz : ComputableInPolyTime (fun _ : Nat × List Rat => ([] : List Rat))
-      (encPair encUnary (encList encRat)) (encList encRat) := ComputableInPolyTime.const _
+      (encProd encUnary (encList encRat)) (encList encRat) := ComputableInPolyTime.const _
   unfold solveCoverCounts
   fun_prop
 

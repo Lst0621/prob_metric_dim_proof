@@ -43,7 +43,7 @@ private theorem query_count (notion : PdimNotion) (s : CoverInput) (h : validCov
 
 private theorem polyTime_countConst (notion : PdimNotion) :
     ComputableInPolyTime (fun p : Nat × Nat => countConst notion p.1 p.2)
-      (encPair encUnary encUnary) encNat := by
+      (encProd encUnary encUnary) encNat := by
   cases notion <;> simp [countConst, centreCount] <;> fun_prop
 
 theorem countOracleProgram (notion : PdimNotion) :
@@ -94,7 +94,7 @@ def queryRow (notion : PdimNotion) (s : CoverInput) (r : Nat) : List (List (List
 
 private theorem polyTime_queryRow (notion : PdimNotion) :
     ComputableInPolyTime (fun p : CoverInput × Nat => queryRow notion p.1 p.2)
-      (encPair CoverInput.enc encUnary) (encList adjacencyEncoding) :=
+      (encProd CoverInput.enc encUnary) (encList adjacencyEncoding) :=
   polyTime_profileQueryRow (by fun_prop) polyTime_query
 
 private theorem queryRow_correct (notion : PdimNotion) (s : CoverInput) (h : validCoverInput s = true)
@@ -147,7 +147,7 @@ private theorem polyTime_permanentRow (notion : PdimNotion) :
 
 private theorem polyTime_permanentDecode (notion : PdimNotion) :
     ComputableInPolyTime (fun p : List (List Bool) × List (List Nat) => permanentDecode notion p.1 p.2)
-      (encPair encBoolTable (encList (encList encNat))) encNat := by
+      (encProd encBoolTable (encList (encList encNat))) encNat := by
   have hA := ComputableInPolyTime.fst encBoolTable (encList (encList encNat))
   have hs := polyTime_permanentCoverInput.comp hA
   have hr := polyTime_permanentCopies.comp hA

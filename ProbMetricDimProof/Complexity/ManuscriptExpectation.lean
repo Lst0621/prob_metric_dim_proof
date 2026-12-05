@@ -256,13 +256,13 @@ theorem manuscriptCountFromPdim_correct (notion : PdimNotion) (s : CoverInput)
 
 @[fun_prop] private theorem polyTime_leafCorrectionCoefficient :
     ComputableInPolyTime (fun p : ℕ × ℕ => leafCorrectionCoefficient p.1 p.2)
-      (encPair encUnary encUnary) encRat := by
+      (encProd encUnary encUnary) encRat := by
   unfold leafCorrectionCoefficient
   fun_prop
 
 @[fun_prop] private theorem polyTime_leafCorrectionBlock :
     ComputableInPolyTime (fun p : ℕ × ℕ => leafCorrectionBlock p.1 p.2)
-      (encPair encUnary encUnary) encRat := by
+      (encProd encUnary encUnary) encRat := by
   unfold leafCorrectionBlock
   fun_prop
 
@@ -277,14 +277,14 @@ theorem manuscriptCountFromPdim_correct (notion : PdimNotion) (s : CoverInput)
 
 @[fun_prop] private theorem polyTime_evalHalf :
     ComputableInPolyTime (fun p : ℕ × List ℚ => evalHalf p.1 p.2)
-      (encPair encUnary (encList encRat)) encRat := by
+      (encProd encUnary (encList encRat)) encRat := by
   unfold evalHalf
   fun_prop
 
 private abbrev ExpectationDecodeInput := (ℕ × ℕ) × List ℕ
 
 private abbrev expectationDecodeEncoding : ExpectationDecodeInput ↪ List Bool :=
-  encPair (encPair encUnary encUnary) (encList encNat)
+  encProd (encProd encUnary encUnary) (encList encNat)
 
 private theorem polyTime_normalizedAnswers (notion : PdimNotion) :
     ComputableInPolyTime
@@ -292,7 +292,7 @@ private theorem polyTime_normalizedAnswers (notion : PdimNotion) :
       expectationDecodeEncoding (encList encRat) := by
   have hq : ComputableInPolyTime (fun p : ExpectationDecodeInput => manuscriptTestOrder p.1.1 p.1.2)
       expectationDecodeEncoding encUnary := by unfold manuscriptTestOrder; fun_prop
-  let enc := encPair expectationDecodeEncoding encUnary
+  let enc := encProd expectationDecodeEncoding encUnary
   have hcentres : ComputableInPolyTime (fun p : ExpectationDecodeInput × ℕ =>
       manuscriptCentres p.1.1.1 p.1.1.2 p.2) enc encUnary := by
     unfold manuscriptCentres enc
@@ -312,7 +312,7 @@ private theorem polyTime_normalizedAnswers (notion : PdimNotion) :
 
 private theorem polyTime_decodeTestCount :
     ComputableInPolyTime (fun p : ℕ × List ℚ => decodeTestCount p.1 p.2)
-      (encPair encUnary (encList encRat)) encNat := by
+      (encProd encUnary (encList encRat)) encNat := by
   unfold decodeTestCount
   fun_prop
 
@@ -330,7 +330,7 @@ private theorem polyTime_manuscriptCountFromPdim (notion : PdimNotion) :
       expectationDecodeEncoding (encList encRat) :=
     (polyTime_solveManuscript notion).comp ((hq.prod hb).prod (polyTime_normalizedAnswers notion))
   have hf : ComputableInPolyTime (fun p : ExpectationDecodeInput => (p.1, (0 : ℕ)))
-      expectationDecodeEncoding (encPair (encPair encUnary encUnary) encUnary) := by
+      expectationDecodeEncoding (encProd (encProd encUnary encUnary) encUnary) := by
     exact (ComputableInPolyTime.fst _ _).prod (ComputableInPolyTime.const 0)
   have hfactor := (polyTime_singleCountFactor notion).comp hf
   have hdecoded := polyTime_decodeTestCount.comp (hq.prod hs)
@@ -341,9 +341,9 @@ set_option maxHeartbeats 500000 in
 private theorem polyTime_manuscriptPdimRow :
     ComputableInPolyTime manuscriptPdimRow CoverInput.enc (encList adjacencyEncoding) := by
   have hq : ComputableInPolyTime (fun p : CoverInput × ℕ => manuscriptTestOrder p.1.v (p.1.e * p.2))
-      (encPair CoverInput.enc encUnary) encUnary := by unfold manuscriptTestOrder; fun_prop
+      (encProd CoverInput.enc encUnary) encUnary := by unfold manuscriptTestOrder; fun_prop
   have hin : ComputableInPolyTime (fun s : CoverInput => (s, singleChoiceCopies s.v))
-      CoverInput.enc (encPair CoverInput.enc encUnary) := by unfold singleChoiceCopies; fun_prop
+      CoverInput.enc (encProd CoverInput.enc encUnary) := by unfold singleChoiceCopies; fun_prop
   exact (polyTime_profileQueryRow hq polyTime_singleQuery).comp hin
 
 private def manuscriptPdimCoverDecode (notion : PdimNotion) (s : CoverInput) (xs : List ℕ) : ℕ :=
@@ -385,13 +385,13 @@ private theorem polyTime_permanentManuscriptPdimRow :
 private theorem polyTime_permanentManuscriptPdimDecode (notion : PdimNotion) :
     ComputableInPolyTime
       (fun p : List (List Bool) × List (List ℕ) => permanentManuscriptPdimDecode notion p.1 p.2)
-      (encPair encBoolTable (encList (encList encNat))) encNat := by
+      (encProd encBoolTable (encList (encList encNat))) encNat := by
   have hcover : ComputableInPolyTime
       (fun p : CoverInput × List ℕ => manuscriptPdimCoverDecode notion p.1 p.2)
-      (encPair CoverInput.enc (encList encNat)) encNat := by
+      (encProd CoverInput.enc (encList encNat)) encNat := by
     have hargs : ComputableInPolyTime
         (fun p : CoverInput × List ℕ => ((p.1.v, p.1.e * singleChoiceCopies p.1.v), p.2))
-        (encPair CoverInput.enc (encList encNat)) expectationDecodeEncoding := by
+        (encProd CoverInput.enc (encList encNat)) expectationDecodeEncoding := by
       unfold singleChoiceCopies expectationDecodeEncoding
       fun_prop
     have hcounts := (polyTime_manuscriptCountFromPdim notion).comp hargs
@@ -399,7 +399,7 @@ private theorem polyTime_permanentManuscriptPdimDecode (notion : PdimNotion) :
     fun_prop
   have hA := ComputableInPolyTime.fst encBoolTable (encList (encList encNat))
   have hget : ComputableInPolyTime (fun p : List (List Bool) × List (List ℕ) => p.2.getD 0 [])
-      (encPair encBoolTable (encList (encList encNat))) (encList encNat) := by fun_prop
+      (encProd encBoolTable (encList (encList encNat))) (encList encNat) := by fun_prop
   have hs := hcover.comp ((CoverSource.polyTime_permanentCoverInput.comp hA).prod hget)
   exact CoverSource.polyTime_permanentCoverDecode.comp (hA.prod hs)
 

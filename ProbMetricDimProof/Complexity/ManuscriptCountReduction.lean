@@ -56,7 +56,7 @@ def manuscriptTotalDecode (notion : PdimNotion) (s : CoverInput) (a : ℕ) : ℕ
 
 @[fun_prop] theorem polyTime_singleCountFactor (notion : PdimNotion) :
     ComputableInPolyTime (fun p : (ℕ × ℕ) × ℕ => singleCountFactor notion p.1.1 p.1.2 p.2)
-      (encPair (encPair encUnary encUnary) encUnary) encNat := by
+      (encProd (encProd encUnary encUnary) encUnary) encNat := by
   cases notion <;> simp [singleCountFactor, manuscriptCentres] <;> fun_prop
 
 theorem manuscriptTotalDecode_correct (notion : PdimNotion) (s : CoverInput)
@@ -85,22 +85,22 @@ theorem manuscriptTotalDecode_correct (notion : PdimNotion) (s : CoverInput)
   have hid : ComputableInPolyTime (fun s : CoverInput => s) CoverInput.enc CoverInput.enc :=
     ComputableInPolyTime.id'
   have hparams : ComputableInPolyTime (fun s : CoverInput => (s, (singleChoiceCopies s.v, 0)))
-      CoverInput.enc (encPair CoverInput.enc (encPair encUnary encUnary)) :=
+      CoverInput.enc (encProd CoverInput.enc (encProd encUnary encUnary)) :=
     hid.prod (hc.prod hzero)
   exact polyTime_singleQuery.comp hparams
 
 set_option maxHeartbeats 700000 in
 @[fun_prop] theorem polyTime_manuscriptTotalDecode (notion : PdimNotion) :
     ComputableInPolyTime (fun p : CoverInput × ℕ => manuscriptTotalDecode notion p.1 p.2)
-      (encPair CoverInput.enc encNat) encNat := by
+      (encProd CoverInput.enc encNat) encNat := by
   have hparams : ComputableInPolyTime
       (fun p : CoverInput × ℕ => ((p.1.v, p.1.e * singleChoiceCopies p.1.v), 0))
-      (encPair CoverInput.enc encNat) (encPair (encPair encUnary encUnary) encUnary) := by
+      (encProd CoverInput.enc encNat) (encProd (encProd encUnary encUnary) encUnary) := by
     unfold singleChoiceCopies
     fun_prop
   have hc := (polyTime_singleCountFactor notion).comp hparams
   have hr : ComputableInPolyTime (fun p : CoverInput × ℕ => p.1.e * singleChoiceCopies p.1.v)
-      (encPair CoverInput.enc encNat) encUnary := by unfold singleChoiceCopies; fun_prop
+      (encProd CoverInput.enc encNat) encUnary := by unfold singleChoiceCopies; fun_prop
   have hp := ComputableInPolyTime.binary_pow' (ComputableInPolyTime.const 4) hr
   exact ComputableInPolyTime.binary_div' (ComputableInPolyTime.snd _ _) (hc.binary_mul' hp)
 
@@ -123,16 +123,16 @@ private theorem permanentTotal_correct (notion : PdimNotion) (A : List (List Boo
   simpa only [permanentTotalAnswer, permanentTotalQuery, Prod.fst, Prod.snd] using hf
 
 private theorem polyTime_permanentTotalAnswer (notion : PdimNotion) :
-    ComputableInPolyTime (permanentTotalAnswer notion) (encPair encBoolTable encNat) encNat := by
+    ComputableInPolyTime (permanentTotalAnswer notion) (encProd encBoolTable encNat) encNat := by
   have hs := CoverSource.polyTime_permanentCoverInput
   have hfst := ComputableInPolyTime.fst encBoolTable encNat
   have hpair : ComputableInPolyTime
       (fun p : List (List Bool) × ℕ => (CoverSource.permanentCoverInput p.1, p.2))
-      (encPair encBoolTable encNat) (encPair CoverInput.enc encNat) :=
+      (encProd encBoolTable encNat) (encProd CoverInput.enc encNat) :=
     (hs.comp hfst).prod (ComputableInPolyTime.snd encBoolTable encNat)
   have hcover : ComputableInPolyTime
       (fun p : List (List Bool) × ℕ => manuscriptTotalDecode notion (CoverSource.permanentCoverInput p.1) p.2)
-      (encPair encBoolTable encNat) encNat := (polyTime_manuscriptTotalDecode notion).comp hpair
+      (encProd encBoolTable encNat) encNat := (polyTime_manuscriptTotalDecode notion).comp hpair
   exact CoverSource.polyTime_permanentCoverDecode.comp (hfst.prod hcover)
 
 theorem metricReducible_permanent_manuscriptTotal (notion : PdimNotion) :
