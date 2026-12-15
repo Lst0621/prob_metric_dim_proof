@@ -72,6 +72,9 @@ jobs:
       - name: Audit the mixed-cycle Markov proof and its independence
         run: lake env lean scripts/check_cycle_markov.lean
 
+      - name: Audit the mixed-cycle word-counting proof and its independence
+        run: lake env lean scripts/check_cycle_wordcount.lean
+
       - name: Audit the uniform mixed-cycle bound
         run: lake env lean scripts/check_cycle_bounds.lean
 

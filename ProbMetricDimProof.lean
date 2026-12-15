@@ -71,6 +71,8 @@ import ProbMetricDimProof.Hypercube.MixedResolving
 import ProbMetricDimProof.Hypercube.Triples
 import ProbMetricDimProof.Hypercube.Comparison
 import ProbMetricDimProof.Cycle.GeodesicGaps
+import ProbMetricDimProof.PDim.WordTailSum
+import ProbMetricDimProof.Cycle.WordCount
 import ProbMetricDimProof.Tree.StandardResolvingPolynomial
 import ProbMetricDimProof.Tree.GraphResolving
 import ProbMetricDimProof.Tree.LeafGeometry

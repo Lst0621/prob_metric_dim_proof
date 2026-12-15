@@ -29,6 +29,7 @@ and unnumbered consequences.
 | Mixed-cycle block criterion, profiles, exact formulas, and limit five, block form of Lemma 4.6 / Theorem 4.7 | `Cycle.GraphBridge`, `MixedResolving`, `ShapeCounts`, `MixedPDim`, `Asymptotics`, `Expectations` |
 | Uniform mixed-cycle upper bound `11/2` in Example 6.6 | `Cycle.Bounds` (all orders at least three, actual cycle graphs and i.i.d. expected hitting times; even cycles have value strictly below five) |
 | Independent span-state Markov proof of Theorem 4.7, with exact transition counts and actual quotient-chain probabilities | `Cycle.SpanGeometry`, `SpanTransitions`, `SpanTransitionCounts`, `OppositeTransitions`, `MarkovAlgebra`, `MarkovPotentials`, `MarkovProof`, `MarkovLumping`, and `PDim.Lumping` |
+| Independent word-counting proof of Theorem 4.7 in the unified form `1 + n²/((n-b)(n-b+1)) + [n even] n/((n-2)(n-1))`, `b = ⌈n/2⌉`, as a tail sum of i.i.d. non-resolution probabilities | `PDim.WordTailSum`, `Cycle.WordCount` |
 | Full standard non-path tree resolving criterion, Lemma 4.11 | `Tree.StandardCriterion` |
 | Equality of standard and edge resolving families for trees of order at least three, Proposition 4.12 | `Tree.EdgeResolving` |
 | Actual-tree terminal-branch product and standard/edge closed formulas, Theorem 4.13 | `Tree.CanonicalModel`, `StandardPDim`, `Expectations` |
@@ -220,9 +221,12 @@ original hub and fork proofs, and their machine-based certificates.
 
 `lake build` checks every module. Every audit script checks its main results
 with `#assert_standard_axioms` (`ProbMetricDimProof.AxiomAudit`). The command fails, and so fails CI, unless
-the axioms are among `propext`, `Classical.choice`, and `Quot.sound`. All 13
+the axioms are among `propext`, `Classical.choice`, and `Quot.sound`. All 14
 scripts run in CI.
 There are no `sorry`, `admit`, or custom axiom declarations in project sources.
+`lake env lean scripts/check_cycle_wordcount.lean` audits the word-counting
+proof of the mixed-cycle formula and checks that it depends on neither earlier
+cycle proof.
 `lake env lean scripts/check_cycle_markov.lean` additionally audits both
 mixed-cycle proofs and checks that the Markov proof does not transitively
 depend on the existing cycle expectation proofs.
