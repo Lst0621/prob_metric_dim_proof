@@ -51,6 +51,7 @@ and unnumbered consequences.
 | Membership, Proposition 7.3 | `Counting.scaledInfinityAdjacencyPdim_mem_SharpP_permutation`, `resolvingCoefficient_mem_SharpP_breadthFirst`, and `resolvingSetCount_mem_SharpP_breadthFirst` in `Complexity.PermutationMembership` |
 | Vertex-cover counting on general graphs, Section 7.1 | `Hardness.CoverSource.coverCount_sharpPMetricComplete` |
 | Shared-gadget resolving-set characterization, Proposition 7.4 | `Unified.single_resolves_iff` in `Complexity.SingleChoiceFamily` specializes `Unified.vertex_resolving_iff`, `Unified.edge_resolving_iff`, and `Unified.mixed_resolving_iff` to the paper's single-choice gadget. |
+| Referee remark on Section 7.3: the Bergougnoux–Defrain–Mc Inerney graph with `s` vertices, `m` edges and `b` twin pairs has `3^b((2^{2m}−1)2^s + τ)` resolving sets, `τ` the number of transversals; padding with singleton edges and isolated vertices multiplies `τ` by a power of two | `BDM.Data.resolving_iff`, `BDM.Data.card_resolving`, `BDM.Data.transversalCount_eq`, `BDM.transversalCount_padEdges`, `BDM.transversalCount_edgeList`, and the instance `BDM.unaryData_valid` in `Complexity.BDMCount` |
 | Hypercube equalizers, exact half-order count, and profile crossing, Proposition 8.2 | `Hypercube.GraphModel`, `Affine`, `Words`, `Shapes`, `MixedResolving`, `Triples`, `Comparison` |
 | Subdivision distance identities and edge-resolution reduction, Lemma 4.1 | `Graph.Subdivision` |
 | Polynomial integral representation and convergence, Section 3.2 | `PDim.PolynomialIntegral` |

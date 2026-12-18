@@ -135,4 +135,5 @@ import ProbMetricDimProof.Complexity.MinimumReduction
 import ProbMetricDimProof.Complexity.PermutationMembership
 import ProbMetricDimProof.Complexity.ManuscriptMinimum
 import ProbMetricDimProof.Complexity.ManuscriptExpectation
+import ProbMetricDimProof.Complexity.BDMCount
 import ProbMetricDimProof.AxiomAudit

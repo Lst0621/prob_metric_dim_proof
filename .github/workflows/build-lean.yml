@@ -89,3 +89,6 @@ jobs:
 
       - name: Audit the paper-form statements
         run: lake env lean scripts/check_paper_statements.lean
+
+      - name: Audit the resolving-set count of the Bergougnoux-Defrain-Mc Inerney graph
+        run: lake env lean scripts/check_bdm_count.lean
