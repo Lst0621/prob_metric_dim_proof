@@ -2,8 +2,11 @@
 
 [![Build Lean proof](https://github.com/Lst0621/prob_metric_dim_proof/actions/workflows/build-lean.yml/badge.svg?branch=main)](https://github.com/Lst0621/prob_metric_dim_proof/actions/workflows/build-lean.yml)
 
-This repository formalizes results from *Probabilistic metric dimension of
-graphs* by Jesse Geneson, Haojun Lu, and Kyle Worley. It covers expected
+This repository formalizes results from [*Probabilistic metric dimension of graphs*](https://arxiv.org/abs/2612.35538)
+by Jesse Geneson, Haojun Lu, and Kyle Worley.
+On Haojun Lu’s site: [PDF reader](https://www.haojunlu.com/paper/?id=2612.35538&title=Probabilistic+Metric+Dimension+of+Graphs) · [HTML reader](https://www.haojunlu.com/paper/?id=2612.35538&format=html).
+
+It covers expected
 stopping times, exact formulas for graph families, disjoint unions, extremal
 results, and counting complexity for standard, edge, and mixed resolution.
 Some results have multiple Lean proofs.
