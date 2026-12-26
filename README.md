@@ -1,4 +1,4 @@
-# Probabilistic Metric Dimension in Lean
+# Probabilistic Metric Dimension of Graphs in Lean 4
 
 [![Build Lean proof](https://github.com/Lst0621/prob_metric_dim_proof/actions/workflows/build-lean.yml/badge.svg?branch=main)](https://github.com/Lst0621/prob_metric_dim_proof/actions/workflows/build-lean.yml)
 
